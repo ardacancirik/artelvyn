@@ -10,7 +10,7 @@
   "geometry": {
     "height_m": 1.8,
     "build": "standard",
-    "sprite_px": 96,
+    "sprite_px": 128,
     "directions": [
       "n",
       "ne",
@@ -28,7 +28,8 @@
     ],
     "outfit": "hooded",
     "held": "staff",
-    "offhand": "orb"
+    "offhand": "orb",
+    "shading": "cel"
   },
   "generation": {
     "recipe": "blender-rig",

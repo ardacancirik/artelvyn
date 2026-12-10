@@ -164,6 +164,81 @@ def mcp_build(show, specs, port=18771):
     return {spec.asset_id: show.studio.asset_revision(PROJECT, spec.asset_id, 1).manifest for spec in specs}
 
 
+def painted_scene(show):
+    """The hand-painted hooded mage on black: idle, then a cast whose bolt bursts at the far side.
+
+    Every asset is created, checked and approved through the MCP server."""
+    specs = [spec_file(name) for name in ("hooded-mage-idle.json", "hooded-mage-cast.json", "void-bolt.json",
+                                          "void-burst.json")]
+    made = mcp_build(show, specs)
+    idle, idle_ms = show.frames(made["hooded-mage-idle"])
+    cast, cast_ms = show.frames(made["hooded-mage-cast"])
+    ball, _ = show.frames(made["void-bolt"])
+    burst, burst_ms = show.frames(made["void-burst"])
+    black = (0, 0, 0, 255)
+
+    portrait = Image.new("RGBA", idle[0].size, black)
+    portrait.alpha_composite(idle[0])
+    show.save(portrait.resize((portrait.width * 5, portrait.height * 5), Image.Resampling.NEAREST), "hooded-mage.png")
+    loop = []
+    for frame in idle:
+        canvas = Image.new("RGBA", frame.size, black)
+        canvas.alpha_composite(frame)
+        loop.append(canvas)
+    save_frames(loop * 2, idle_ms * 2, show.output / "hooded-mage-idle.gif", scale=4)
+    strip_frames = [Image.new("RGBA", frame.size, black) for frame in cast[:9]]
+    for canvas, frame in zip(strip_frames, cast):
+        canvas.alpha_composite(frame)
+    sheet = Image.new("RGBA", (sum(f.width for f in strip_frames), strip_frames[0].height), black)
+    for index, frame in enumerate(strip_frames):
+        sheet.alpha_composite(frame, (index * frame.width, 0))
+    show.save(sheet.resize((sheet.width * 3, sheet.height * 3), Image.Resampling.NEAREST), "hooded-mage-cast.png")
+
+    # Scene timeline at native resolution, scaled up whole so pixels stay square.
+    painted = json.loads((EXAMPLES / "hooded-mage-cast.json").read_text())["geometry"]
+    release = next(i for i, frame in enumerate(painted["frames"]) if "release-spell" in frame.get("events", ()))
+    thrown = next(p for p in painted["frames"][release]["layers"] if p["layer"] == "orb")
+    origin = (48 + thrown.get("dx", 0), 32 + thrown.get("dy", 0))
+    bolt = json.loads((EXAMPLES / "void-bolt.json").read_text())["geometry"]
+    core = (bolt["sprite_px"] * 0.7, bolt["sprite_px"] * 0.5)
+    width, height, x0 = 240, 72, 4
+    impact_x = width - 30
+    tick, speed = 40, 4
+    timeline = [(frame, ms, None) for frame, ms in zip(idle, idle_ms)]
+    timeline += [(frame, ms, i) for i, (frame, ms) in enumerate(zip(cast, cast_ms))]
+    scene, timing = [], []
+    position = burst_from = None
+    time, clock, index = 0, 0, 0
+    while True:
+        while index < len(timeline) - 1 and clock + timeline[index][1] <= time:
+            clock += timeline[index][1]
+            index += 1
+        frame, _, cast_index = timeline[index]
+        if index == len(timeline) - 1 and burst_from is not None:
+            frame = idle[(time // 140) % len(idle)] if time - clock > timeline[index][1] else frame
+        canvas = Image.new("RGBA", (width, height), black)
+        canvas.alpha_composite(frame, (x0, height - frame.height))
+        if cast_index is not None and cast_index >= release and position is None:
+            position = [x0 + origin[0], height - frame.height + origin[1]]
+        if position is not None and burst_from is None:
+            paste(canvas, ball[(time // 60) % len(ball)], position[0] - core[0], position[1] - core[1])
+            position[0] += speed
+            if position[0] >= impact_x:
+                burst_from = time
+        elif burst_from is not None:
+            elapsed = time - burst_from
+            if elapsed >= sum(burst_ms) + 600:
+                break
+            starts = [sum(burst_ms[:i]) for i in range(len(burst_ms))]
+            if elapsed < sum(burst_ms):
+                piece = burst[max(i for i, start in enumerate(starts) if start <= elapsed)]
+                paste(canvas, piece, position[0] - piece.width / 2, position[1] - piece.height / 2)
+        scene.append(canvas)
+        timing.append(tick)
+        time += tick
+    save_frames(scene, timing, show.output / "hooded-mage-spell.gif", scale=3)
+
+
 def wizard_scene(show, backdrop, target, name, rig_file, cast_file, bolt_file, burst_file, use_mcp=False):
     """A caster throws a spell at a boulder: real cast cels, the throwing hand from the rig, bolt and impact effects."""
     cast_spec = spec_file(cast_file)
@@ -354,8 +429,7 @@ def main():
                                   .model_copy(update={"asset_id": "target-boulder"})))["e"]
     backdrop = show.image(next(a for a in parallax.artifacts if a.role == "preview"))
     show.studio.add_style(StyleProfile.model_validate_json((EXAMPLES / "arcane-style.json").read_bytes()))
-    wizard_scene(show, backdrop, boulder, "shadow-mage", "shadow-mage-rig.json", "shadow-mage-cast-sprites.json",
-                 "void-bolt.json", "void-burst.json", use_mcp=True)
+    painted_scene(show)
     wizard_scene(show, backdrop, boulder, "wizard", "wizard-rig.json", "wizard-cast-sprites.json",
                  "fireball.json", "fire-burst.json")
 

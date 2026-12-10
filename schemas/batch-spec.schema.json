@@ -1329,6 +1329,7 @@
               "environment-prop": "#/$defs/PropSpec",
               "image-to-3d": "#/$defs/ImageMeshSpec",
               "mesh-refine": "#/$defs/MeshRefineSpec",
+              "painted-sprite": "#/$defs/PaintedSpriteSpec",
               "parallax-background": "#/$defs/ParallaxSpec",
               "pbr-material": "#/$defs/MaterialSpec",
               "pixel-sprite": "#/$defs/SpriteSpec",
@@ -1373,6 +1374,9 @@
             },
             {
               "$ref": "#/$defs/EffectSpec"
+            },
+            {
+              "$ref": "#/$defs/PaintedSpriteSpec"
             },
             {
               "$ref": "#/$defs/DatasetSpec"
@@ -2425,6 +2429,7 @@
                 "blender-prop",
                 "procedural-pbr",
                 "procedural-effect",
+                "pixel-paint",
                 "prepare-dataset",
                 "blender-retarget",
                 "procedural-parallax",
@@ -3314,6 +3319,242 @@
       "title": "PackSpec",
       "type": "object"
     },
+    "PaintedGeometry": {
+      "additionalProperties": false,
+      "properties": {
+        "width": {
+          "maximum": 256,
+          "minimum": 8,
+          "title": "Width",
+          "type": "integer"
+        },
+        "height": {
+          "maximum": 256,
+          "minimum": 8,
+          "title": "Height",
+          "type": "integer"
+        },
+        "pivot": {
+          "description": "Ground point in pixels, usually between the feet",
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "maximum": 256,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "maximum": 256,
+              "minimum": 0,
+              "type": "number"
+            }
+          ],
+          "title": "Pivot",
+          "type": "array"
+        },
+        "pixels_per_unit": {
+          "default": 32,
+          "exclusiveMinimum": 0,
+          "maximum": 4096,
+          "title": "Pixels Per Unit",
+          "type": "number"
+        },
+        "direction": {
+          "default": "s",
+          "enum": [
+            "n",
+            "ne",
+            "e",
+            "se",
+            "s",
+            "sw",
+            "w",
+            "nw"
+          ],
+          "title": "Direction",
+          "type": "string"
+        },
+        "legend": {
+          "maxProperties": 48,
+          "minProperties": 1,
+          "patternProperties": {
+            "^[!-~]$": {
+              "pattern": "^#[a-fA-F0-9]{6}$",
+              "type": "string"
+            }
+          },
+          "title": "Legend",
+          "type": "object"
+        },
+        "outline": {
+          "anyOf": [
+            {
+              "pattern": "^[!-~]$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Legend key drawn as a one-pixel line around each frame's silhouette after the layers are composed",
+          "title": "Outline"
+        },
+        "layers": {
+          "items": {
+            "$ref": "#/$defs/PixelLayer"
+          },
+          "maxItems": 24,
+          "minItems": 1,
+          "title": "Layers",
+          "type": "array"
+        },
+        "frames": {
+          "items": {
+            "$ref": "#/$defs/PixelFrame"
+          },
+          "maxItems": 64,
+          "minItems": 1,
+          "title": "Frames",
+          "type": "array"
+        },
+        "loop": {
+          "default": true,
+          "title": "Loop",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "width",
+        "height",
+        "pivot",
+        "legend",
+        "layers",
+        "frames"
+      ],
+      "title": "PaintedGeometry",
+      "type": "object"
+    },
+    "PaintedSpriteSpec": {
+      "additionalProperties": false,
+      "description": "Pixel art painted key by key, with layered frames. No model or image generator is involved.",
+      "properties": {
+        "schema_version": {
+          "const": "1.0.0",
+          "default": "1.0.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "project_id": {
+          "maxLength": 80,
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "title": "Project Id",
+          "type": "string"
+        },
+        "asset_id": {
+          "maxLength": 80,
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "title": "Asset Id",
+          "type": "string"
+        },
+        "name": {
+          "maxLength": 160,
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "description": {
+          "maxLength": 8000,
+          "minLength": 1,
+          "title": "Description",
+          "type": "string"
+        },
+        "style_id": {
+          "maxLength": 80,
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "title": "Style Id",
+          "type": "string"
+        },
+        "style_version": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Style Version"
+        },
+        "faction": {
+          "anyOf": [
+            {
+              "maxLength": 80,
+              "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Faction"
+        },
+        "family_id": {
+          "anyOf": [
+            {
+              "maxLength": 80,
+              "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Family Id"
+        },
+        "depends_on": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/AssetRevision"
+          },
+          "title": "Depends On",
+          "type": "array"
+        },
+        "art": {
+          "$ref": "#/$defs/Art"
+        },
+        "generation": {
+          "$ref": "#/$defs/Generation"
+        },
+        "output": {
+          "$ref": "#/$defs/OutputSpec"
+        },
+        "kind": {
+          "const": "painted-sprite",
+          "title": "Kind",
+          "type": "string"
+        },
+        "geometry": {
+          "$ref": "#/$defs/PaintedGeometry"
+        }
+      },
+      "required": [
+        "project_id",
+        "asset_id",
+        "name",
+        "description",
+        "style_id",
+        "kind",
+        "geometry"
+      ],
+      "title": "PaintedSpriteSpec",
+      "type": "object"
+    },
     "ParallaxGeometry": {
       "additionalProperties": false,
       "properties": {
@@ -3513,6 +3754,129 @@
         "kind"
       ],
       "title": "ParallaxSpec",
+      "type": "object"
+    },
+    "PixelFrame": {
+      "additionalProperties": false,
+      "properties": {
+        "duration_ms": {
+          "default": 100,
+          "maximum": 60000,
+          "minimum": 4,
+          "title": "Duration Ms",
+          "type": "integer"
+        },
+        "layers": {
+          "description": "Drawn in order, back to front",
+          "items": {
+            "$ref": "#/$defs/PixelPlacement"
+          },
+          "maxItems": 16,
+          "minItems": 1,
+          "title": "Layers",
+          "type": "array"
+        },
+        "events": {
+          "default": [],
+          "items": {
+            "maxLength": 80,
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+            "type": "string"
+          },
+          "maxItems": 16,
+          "title": "Events",
+          "type": "array"
+        }
+      },
+      "required": [
+        "layers"
+      ],
+      "title": "PixelFrame",
+      "type": "object"
+    },
+    "PixelLayer": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "maxLength": 80,
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "title": "Name",
+          "type": "string"
+        },
+        "x": {
+          "default": 0,
+          "maximum": 256,
+          "minimum": -256,
+          "title": "X",
+          "type": "integer"
+        },
+        "y": {
+          "default": 0,
+          "maximum": 256,
+          "minimum": -256,
+          "title": "Y",
+          "type": "integer"
+        },
+        "rows": {
+          "description": "Top-to-bottom rows of equal length. Each character is a legend key, or '.' for transparent.",
+          "items": {
+            "maxLength": 256,
+            "pattern": "^[!-~]+$",
+            "type": "string"
+          },
+          "maxItems": 256,
+          "minItems": 1,
+          "title": "Rows",
+          "type": "array"
+        }
+      },
+      "required": [
+        "name",
+        "rows"
+      ],
+      "title": "PixelLayer",
+      "type": "object"
+    },
+    "PixelPlacement": {
+      "additionalProperties": false,
+      "properties": {
+        "layer": {
+          "maxLength": 80,
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "title": "Layer",
+          "type": "string"
+        },
+        "dx": {
+          "default": 0,
+          "maximum": 256,
+          "minimum": -256,
+          "title": "Dx",
+          "type": "integer"
+        },
+        "dy": {
+          "default": 0,
+          "maximum": 256,
+          "minimum": -256,
+          "title": "Dy",
+          "type": "integer"
+        },
+        "swap": {
+          "description": "Repaint legend keys for this frame, such as a crystal that flares",
+          "maxProperties": 16,
+          "patternProperties": {
+            "^[!-~]$": {
+              "pattern": "^[!-~]$",
+              "type": "string"
+            }
+          },
+          "title": "Swap",
+          "type": "object"
+        }
+      },
+      "required": [
+        "layer"
+      ],
+      "title": "PixelPlacement",
       "type": "object"
     },
     "PoseCondition": {
@@ -4218,6 +4582,16 @@
             "staff"
           ],
           "title": "Held",
+          "type": "string"
+        },
+        "shading": {
+          "default": "smooth",
+          "description": "smooth: soft studio lighting. cel: flat 2D look with one key light and three hard bands per material, like hand-drawn pixel art.",
+          "enum": [
+            "smooth",
+            "cel"
+          ],
+          "title": "Shading",
           "type": "string"
         },
         "offhand": {

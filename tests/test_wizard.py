@@ -2,7 +2,10 @@ import json
 from pathlib import Path
 from uuid import uuid4
 
+from io import BytesIO
+
 import numpy as np
+from PIL import Image
 import pytest
 from pydantic import TypeAdapter, ValidationError
 
@@ -116,3 +119,45 @@ def test_pixel_art_finish_outlines_and_removes_noise():
     colours = {tuple(pixel[:3]) for pixel in outlined.reshape(-1, 4) if pixel[3]}
     assert colours <= {rgb(token) for token in palette}
     assert outlined[2, 2, 3] == 0  # corners stay open, so silhouettes keep their rounded read
+
+
+def test_painted_sprite_is_composed_from_pixel_keys(tmp_path):
+    from artelvyn.domain import PaintedGeometry
+
+    base = {"width": 8, "height": 8, "pivot": [4, 7], "legend": {"a": "#3A2152", "o": "#120B1A"}, "outline": "o",
+            "layers": [{"name": "dot", "x": 3, "y": 3, "rows": ["aa", "aa"]}],
+            "frames": [{"layers": [{"layer": "dot"}]}, {"layers": [{"layer": "dot", "dx": 1, "swap": {"a": "o"}}]}]}
+    for change, message in (({"layers": [{"name": "dot", "rows": ["aa", "a"]}]}, "same length"),
+                            ({"layers": [{"name": "dot", "rows": ["ab"]}]}, "not in the legend"),
+                            ({"frames": [{"layers": [{"layer": "ghost"}]}]}, "unknown layer")):
+        with pytest.raises(ValidationError, match=message):
+            PaintedGeometry.model_validate({**base, **change})
+
+    game = tmp_path / "game"
+    game.mkdir()
+    (game / "project.godot").write_text("config_version=5\n", encoding="utf-8")
+    studio = Studio(tmp_path / "home")
+    studio.register_project(game, ProjectConfig(project_id="medieval-strategy", destinations={"generated": "generated"}))
+    studio.add_style(STYLE)
+    worker = Worker(studio)
+    cast = example("hooded-mage-cast.json")
+    job = studio.submit(JobSubmission(request_id=uuid4(), spec=cast))
+    assert worker.serve(once=True) == 1
+    assert studio.status(job.job_id).state == "succeeded", studio.status(job.job_id).error
+    _, manifest = studio.manifest_for_job(job.job_id)
+    assert manifest.qa.passed, manifest.qa
+    sheet = next(item for item in manifest.artifacts if item.role == "sprite-sheet").atlas
+    assert not sheet.loop and len(sheet.frames) == len(cast.geometry.frames)
+    assert any("release-spell" in frame.events for frame in sheet.frames)
+    # Every visible pixel is one of the legend colours: nothing is filtered, shaded or resampled.
+    legend = {tuple(bytes.fromhex(value[1:])) for value in cast.geometry.legend.values()}
+    with Image.open(BytesIO(studio.blobs.read("medieval-strategy", next(
+            item for item in manifest.artifacts if item.role == "sprite-sheet").sha256))) as image:
+        pixels = np.asarray(image.convert("RGBA")).reshape(-1, 4)
+    assert {tuple(int(value) for value in pixel[:3]) for pixel in pixels if pixel[3]} <= legend
+    assert set(np.unique(pixels[:, 3])) <= {0, 255}
+
+    off_palette = cast.model_copy(update={"geometry": cast.geometry.model_copy(
+        update={"legend": {**cast.geometry.legend, "o": "#010203"}})})
+    with pytest.raises(Exception, match="legend color"):
+        studio.submit(JobSubmission(request_id=uuid4(), spec=off_palette))

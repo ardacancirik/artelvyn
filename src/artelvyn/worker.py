@@ -23,13 +23,14 @@ from .transitions import render_transition, validate_transition
 from .datasets import dataset_toml, prepare_dataset
 from .domain import (
     AnimatedCompositeSpec, AnimationSheet, AnimationSpec, AssetManifest, AssetRevision, AtlasAnimationSpec, BiomeSpec, CompositeSpec, DatasetSpec,
-    AttachmentTrack, AuthoredClipSpec, AuthoredRetargetSpec, EffectSpec, StructureTransitionSpec, MeshRefineSpec, Finding, ImageMeshSpec, LicenseEvidence,
+    AttachmentTrack, AuthoredClipSpec, AuthoredRetargetSpec, EffectSpec, PaintedSpriteSpec, StructureTransitionSpec, MeshRefineSpec, Finding, ImageMeshSpec, LicenseEvidence,
     ManifestArtifact, MaterialSpec,
     ExportTarget, PackIndex, PackMember, PackSpec, ParallaxSpec, PropSpec, Provenance, QAReport, ResolvedSpec, RetargetSpec,
     RigAnimationSpec, RigSpec, SpriteMetadata, SpriteSpec, STRUCTURE_FORMS, StructureModule, TerrainSheet, TerrainSpec,
     TowerSpec, TowerStateSpec, Workflow,
 )
 from .effects import generate_effect, validate_effect
+from .painting import paint_frames
 from .errors import ArtelvynError, JobCancelled
 from .godot import (animation_scene, biome_scene, layered_animation_scene, material_resource, parallax_scene, sprite_scene,
                     structure_scene, terrain_tileset)
@@ -309,6 +310,8 @@ class Worker:
                     products, qa, provenance = self._parallax(plan, context, job_id)
                 elif isinstance(plan.spec, EffectSpec):
                     products, qa, provenance = self._effect(plan, context, job_id)
+                elif isinstance(plan.spec, PaintedSpriteSpec):
+                    products, qa, provenance = self._painted(plan, context, job_id)
                 elif isinstance(plan.spec, MeshRefineSpec):
                     products, qa, provenance = self._refine_mesh(plan, context, job_id)
                 elif isinstance(plan.spec, StructureTransitionSpec):
@@ -860,6 +863,21 @@ class Worker:
                         for frame, data in zip(clip.sheet.frames, clip.pngs, strict=True))
         provenance = Provenance(provider="effect-generator", provider_version=__version__, input_sha256=digest(encode(plan)),
                                 workflow_sha256=sha256_file(Path(__file__).with_name("effects.py")))
+        return products, qa, provenance
+
+    def _painted(self, plan: ResolvedSpec, context: StepContext, job_id: str
+                 ) -> tuple[list[Product], QAReport, Provenance]:
+        spec = plan.spec
+        assert isinstance(spec, PaintedSpriteSpec) and plan.art.palette
+        clip = paint_frames(spec, context.check)
+        self._stage(job_id, "validate", "Checking painted frames, timing and palette")
+        qa = validate_effect(clip, plan.art.palette, context.check)
+        preview = animation_preview(clip.sheet, clip.cels, context.check)
+        products = self._animation_products(clip.sheet, clip.atlas, spec.output.target, preview)
+        products.extend(Product(f"frames/{frame.name}.png", "animation-frame", data, "image/png")
+                        for frame, data in zip(clip.sheet.frames, clip.pngs, strict=True))
+        provenance = Provenance(provider="pixel-painter", provider_version=__version__, input_sha256=digest(encode(plan)),
+                                workflow_sha256=sha256_file(Path(__file__).with_name("painting.py")))
         return products, qa, provenance
 
     def _refine_mesh(self, plan: ResolvedSpec, context: StepContext, job_id: str

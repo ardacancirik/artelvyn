@@ -23,7 +23,7 @@ from .domain import (
     BatchReceipt,
     BatchSubmission, BatchValidation, BatchValidationItem,
     BiomeInputs, BiomeSpec, ComparedSprite, CompositeLayer, CompositeLayout, CompositeSpec, DatasetAsset, DatasetInput, DatasetReference,
-    DatasetSpec, EffectSpec,
+    DatasetSpec, EffectSpec, PaintedSpriteSpec,
     ExportPlan, ExportPlanReceipt, ExportReceipt, ExportRequest, JobEvent, JobStatus, JobSubmission, LibraryItem, ManifestReceipt,
     ImageMeshSpec, MaterialSpec, PackSpec, ProjectConfig,
     PoseInputs, PropSpec, RegisteredReference, RegisteredRig, ResolvedSpec, RetargetInputs, RetargetSpec,
@@ -266,6 +266,8 @@ class Studio:
             raise ArtelvynError("INVALID_SPEC", "Terrain swatches must be colors from the resolved style palette")
         if isinstance(spec, (MaterialSpec, EffectSpec)) and spec.swatches and not set(spec.swatches) <= set(art.palette or ()):
             raise ArtelvynError("INVALID_SPEC", "Swatches must be colors from the resolved style palette")
+        if isinstance(spec, PaintedSpriteSpec) and not set(spec.geometry.legend.values()) <= set(art.palette or ()):
+            raise ArtelvynError("INVALID_SPEC", "Every legend color must be in the resolved style palette")
         dependencies = spec.depends_on
         if isinstance(spec, AnimationSpec):
             dependencies += (spec.character, *(frame.source for frame in spec.frames))

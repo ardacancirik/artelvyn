@@ -197,7 +197,18 @@ Use [soldier-motion-library.json](../examples/soldier-motion-library.json) to ge
 4. Generate [fireball.json](../examples/fireball.json) and [fire-burst.json](../examples/fire-burst.json). The fireball loops while flying east, and its pivot sits on the burning core. The burst is a one-shot impact with an `impact` event on its second frame.
 5. In the engine, spawn the fireball at the left-hand attachment on the `release-spell` event, move it east, and play the burst where it hits.
 
-For a hooded caster like the README's shadow mage, submit [shadow-mage-rig.json](../examples/shadow-mage-rig.json) with `outfit: hooded` and `offhand: orb`. The hood shades the face and adds glowing eyes, the staff crystal glows, and the orb rides on the raised left palm in idle and walk. The cast clip throws from that hand. Pair it with [void-bolt.json](../examples/void-bolt.json), the `fireball` pattern with green and violet swatches.
+## Paint pixel art directly
+
+The README's hooded mage is a `painted-sprite`: pure 2D pixel art with no model or renderer. Its spec, [hooded-mage-cast.json](../examples/hooded-mage-cast.json), has four parts:
+
+1. `legend`: one printable character per palette color. `.` is transparent.
+2. `layers`: named pixel grids, one string per row, placed at `x` and `y`.
+3. `frames`: each lists layers back to front, with `dx`/`dy` offsets and `swap` recolors such as a crystal that flares, plus timing and events like `release-spell`.
+4. `outline`: an optional legend key drawn around every frame's silhouette.
+
+Every legend color must be in the style palette. [scripts/paint_hooded_mage.py](../scripts/paint_hooded_mage.py) shows how the example was authored. An agent can also write the rows directly.
+
+For a Blender-rendered hooded caster, submit [shadow-mage-rig.json](../examples/shadow-mage-rig.json) with `outfit: hooded` and `offhand: orb`. The hood shades the face and adds glowing eyes, the staff crystal glows, and the orb rides on the raised left palm in idle and walk. The cast clip throws from that hand. Pair it with [void-bolt.json](../examples/void-bolt.json), the `fireball` pattern with green and violet swatches.
 
 Rig jobs refuse any clip that bends an elbow or knee against the joint, so poses written by an agent cannot produce reversed limbs. Blender sprites are cleaned like hand-made pixel art: lone pixels and one-pixel specks are absorbed, and a style with `outline: selective` or `full` draws a one-pixel outline around the silhouette.
 

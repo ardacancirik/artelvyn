@@ -30,7 +30,7 @@ STRUCTURE_FORMS: tuple[StructureForm, ...] = ("wall-section", "wall-corner", "ga
 BUILDING_FORMS: tuple[StructureForm, ...] = ("cottage", "longhouse", "storehouse")
 TowerSurface = Literal["stone", "timber", "roof"]
 ExportTarget = Literal["standard", "unity", "godot", "unreal"]
-AssetKind = Literal["pixel-sprite", "watchtower", "sprite-animation", "rigged-character", "terrain-tileset", "biome-layout",
+AssetKind = Literal["pixel-sprite", "painted-sprite", "watchtower", "sprite-animation", "rigged-character", "terrain-tileset", "biome-layout",
                     "environment-prop", "pbr-material", "sprite-effect", "training-dataset", "retargeted-rig",
                     "parallax-background", "asset-pack", "rig-sprite-animation", "sprite-composite", "animation-composite",
                     "tower-state", "atlas-animation", "authored-rig-animation", "authored-rig-retarget", "image-to-3d",
@@ -134,6 +134,9 @@ class RigGeometry(OrthographicViews):
         "armored: helmet, plate and tabard. robed: long robe, pointed hat and beard. hooded: long robe with a "
         "front panel and a deep hood that shades the face, with glowing eyes."))
     held: Literal["none", "staff"] = Field(default="none", description="A staff gripped in the right fist")
+    shading: Literal["smooth", "cel"] = Field(default="smooth", description=(
+        "smooth: soft studio lighting. cel: flat 2D look with one key light and three hard bands per material, "
+        "like hand-drawn pixel art."))
     offhand: Literal["none", "orb"] = Field(default="none", description=(
         "orb: a glowing spell orb carried over the raised left palm. The cast clip throws from that hand."))
 
@@ -146,6 +149,8 @@ class RigGeometry(OrthographicViews):
             data.pop("held", None)
         if self.offhand == "none":
             data.pop("offhand", None)
+        if self.shading == "smooth":
+            data.pop("shading", None)
         return data
 
     @model_validator(mode="after")
@@ -169,7 +174,7 @@ class PropGeometry(OrthographicViews):
 class Generation(Record):
     recipe: Literal["sdxl-pixel", "sdxl-pose", "sd15", "pixel-restore", "blender-tower", "blender-rig",
                     "sprite-animation", "terrain-corners", "compose-biome", "blender-prop", "procedural-pbr",
-                    "procedural-effect", "prepare-dataset", "blender-retarget", "procedural-parallax", "compose-pack",
+                    "procedural-effect", "pixel-paint", "prepare-dataset", "blender-retarget", "procedural-parallax", "compose-pack",
                     "blender-sprite-clip", "compose-sprite", "compose-animation", "blender-tower-state", "import-atlas",
                     "blender-authored-clip", "blender-authored-retarget", "triposr-mesh"] | None = None
     seed: Seed | None = None
@@ -495,6 +500,81 @@ class EffectSpec(AssetSpecBase):
         if any(index >= self.geometry.frames for index in self.markers):
             raise ValueError("An effect marker must refer to an existing frame")
         return self
+
+
+PixelKey = Annotated[str, StringConstraints(pattern=r"^[!-~]$")]
+PixelRow = Annotated[str, StringConstraints(pattern=r"^[!-~]+$", max_length=256)]
+
+
+class PixelLayer(Record):
+    name: Slug
+    x: Annotated[int, Field(ge=-256, le=256)] = 0
+    y: Annotated[int, Field(ge=-256, le=256)] = 0
+    rows: tuple[PixelRow, ...] = Field(min_length=1, max_length=256, description=(
+        "Top-to-bottom rows of equal length. Each character is a legend key, or '.' for transparent."))
+
+    @model_validator(mode="after")
+    def rectangular(self) -> PixelLayer:
+        if len({len(row) for row in self.rows}) != 1:
+            raise ValueError("Every row of a pixel layer must have the same length")
+        return self
+
+
+class PixelPlacement(Record):
+    layer: Slug
+    dx: Annotated[int, Field(ge=-256, le=256)] = 0
+    dy: Annotated[int, Field(ge=-256, le=256)] = 0
+    swap: dict[PixelKey, PixelKey] = Field(default_factory=dict, max_length=16, description=(
+        "Repaint legend keys for this frame, such as a crystal that flares"))
+
+
+class PixelFrame(Record):
+    duration_ms: Annotated[int, Field(ge=4, le=60_000)] = 100
+    layers: tuple[PixelPlacement, ...] = Field(min_length=1, max_length=16, description="Drawn in order, back to front")
+    events: tuple[Slug, ...] = Field(default=(), max_length=16)
+
+
+class PaintedGeometry(Record):
+    width: Annotated[int, Field(ge=8, le=256)]
+    height: Annotated[int, Field(ge=8, le=256)]
+    pivot: tuple[Annotated[float, Field(ge=0, le=256)], Annotated[float, Field(ge=0, le=256)]] = Field(
+        description="Ground point in pixels, usually between the feet")
+    pixels_per_unit: Annotated[float, Field(gt=0, le=4096)] = 32
+    direction: Direction = "s"
+    legend: dict[PixelKey, Color] = Field(min_length=1, max_length=48)
+    outline: PixelKey | None = Field(default=None, description=(
+        "Legend key drawn as a one-pixel line around each frame's silhouette after the layers are composed"))
+    layers: tuple[PixelLayer, ...] = Field(min_length=1, max_length=24)
+    frames: tuple[PixelFrame, ...] = Field(min_length=1, max_length=64)
+    loop: bool = True
+
+    @model_validator(mode="after")
+    def consistent(self) -> PaintedGeometry:
+        if "." in self.legend:
+            raise ValueError("'.' is reserved for transparent pixels")
+        names = [layer.name for layer in self.layers]
+        if len(set(names)) != len(names):
+            raise ValueError("Pixel layer names must be unique")
+        for layer in self.layers:
+            if set("".join(layer.rows)) - set(self.legend) - {"."}:
+                raise ValueError(f"Layer {layer.name} uses a key that is not in the legend")
+        for frame in self.frames:
+            for placement in frame.layers:
+                if placement.layer not in names:
+                    raise ValueError(f"A frame places unknown layer {placement.layer}")
+                if not set(placement.swap) | set(placement.swap.values()) <= set(self.legend):
+                    raise ValueError("Swapped keys must be in the legend")
+        if self.outline is not None and self.outline not in self.legend:
+            raise ValueError("The outline key must be in the legend")
+        if not (self.pivot[0] <= self.width and self.pivot[1] <= self.height):
+            raise ValueError("The pivot must lie inside the sprite")
+        return self
+
+
+class PaintedSpriteSpec(AssetSpecBase):
+    """Pixel art painted key by key, with layered frames. No model or image generator is involved."""
+    kind: Literal["painted-sprite"]
+    geometry: PaintedGeometry
 
 
 class DatasetReference(Record):
@@ -852,7 +932,7 @@ class StructureTransitionSpec(AssetSpecBase):
 
 
 AssetSpec = Annotated[SpriteSpec | TowerSpec | AnimationSpec | RigSpec | TerrainSpec | BiomeSpec | PropSpec | MaterialSpec |
-                      EffectSpec | DatasetSpec | RetargetSpec | ParallaxSpec | PackSpec | RigAnimationSpec | CompositeSpec |
+                      EffectSpec | PaintedSpriteSpec | DatasetSpec | RetargetSpec | ParallaxSpec | PackSpec | RigAnimationSpec | CompositeSpec |
                       AnimatedCompositeSpec | TowerStateSpec | AtlasAnimationSpec | AuthoredRigAnimationSpec |
                       AuthoredRetargetSpec | ImageMeshSpec | StructureTransitionSpec | MeshRefineSpec,
                       Field(discriminator="kind")]

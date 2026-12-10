@@ -346,6 +346,7 @@ def create_robed_body(rig, joints, height, width, palette, held, hooded=False, o
         parts[-1].select_set(True)
         bpy.context.view_layer.objects.active = parts[-1]
         bpy.ops.object.transform_apply(location=False, rotation=True, scale=False)
+        first_head_part = len(parts)
         part("Face", (0, -0.012, 0.872), (0.12, 0.115, 0.12), skin, "head", 0.026)
         eyes = glowing("Eyes", colors[8], 4.0)
         for x in (-0.026, 0.026):
@@ -357,6 +358,11 @@ def create_robed_body(rig, joints, height, width, palette, held, hooded=False, o
             part(f"Hood rim {side}", (side * 0.07, -0.082, 0.88), (0.016, 0.012, 0.15), lining, "head", 0.003)
         part("Hood rim top", (0, -0.082, 0.952), (0.155, 0.012, 0.016), lining, "head", 0.003)
         bind(cone("Hood peak", (0, 0.045, 1.0), 0.07, 0.004, 0.1, robe, 8, tilt=-0.7), "head")
+        # Sprite proportions: a larger hood and head read clearly at small sizes, as in hand-drawn pixel art.
+        pivot = height * Vector((0, 0, 0.8))
+        for mesh in parts[first_head_part:]:
+            mesh.location = pivot + (mesh.location - pivot) * 1.28
+            mesh.scale = mesh.scale * 1.28
     else:
         part("Face", (0, -0.02, 0.872), (0.13, 0.125, 0.13), skin, "head", 0.028)
         part("Nose", (0, -0.088, 0.87), (0.026, 0.03, 0.04), skin, "head", 0.006)
@@ -505,6 +511,62 @@ def set_view(camera, height, direction, width=0):
     bpy.context.view_layer.update()
 
 
+def _shade(color, factor, shift):
+    """Scale a linear colour and nudge it toward violet (shadows) or warm (highlights), as pixel artists hue-shift."""
+    r, g, b = (max(0.0, min(1.0, channel * factor)) for channel in color[:3])
+    return (min(1.0, r + shift * 0.4), min(1.0, g + shift * 0.15), min(1.0, b - shift * 0.25 if shift > 0 else b - shift), 1.0)
+
+
+def apply_cel_shading(scene, height):
+    """Flat 2D look: one sun from the viewer's upper left and three hard bands per material, no gradients.
+
+    Self-lit materials (crystals, eyes, spells) render as a flat bright colour."""
+    for light in [item for item in bpy.data.objects if item.type == "LIGHT"]:
+        bpy.data.objects.remove(light)
+    sun = bpy.data.objects.new("Cel key", bpy.data.lights.new("Cel key", "SUN"))
+    sun.data.energy = 3.0
+    sun.data.angle = 0.0
+    sun.rotation_euler = (math.radians(50), 0.0, math.radians(-40))
+    scene.collection.objects.link(sun)
+    for item in list(bpy.data.materials):
+        if not item.use_nodes:
+            continue
+        tree = item.node_tree
+        shader = tree.nodes.get("Principled BSDF")
+        if shader is None:
+            continue
+        color = tuple(shader.inputs["Base Color"].default_value)
+        glow = shader.inputs["Emission Strength"].default_value > 0
+        for node in [node for node in tree.nodes if node.type != "OUTPUT_MATERIAL"]:
+            tree.nodes.remove(node)
+        output = next(node for node in tree.nodes if node.type == "OUTPUT_MATERIAL")
+        emission = tree.nodes.new("ShaderNodeEmission")
+        emission.inputs["Strength"].default_value = 1.0
+        tree.links.new(emission.outputs["Emission"], output.inputs["Surface"])
+        if glow:
+            emission.inputs["Color"].default_value = color
+            continue
+        diffuse = tree.nodes.new("ShaderNodeBsdfDiffuse")
+        diffuse.inputs["Color"].default_value = (1, 1, 1, 1)
+        to_rgb = tree.nodes.new("ShaderNodeShaderToRGB")
+        ramp = tree.nodes.new("ShaderNodeValToRGB")
+        ramp.color_ramp.interpolation = "CONSTANT"
+        stops = ramp.color_ramp.elements
+        stops[0].position, stops[0].color = 0.0, _shade(color, 0.42, -0.05)
+        stops[1].position, stops[1].color = 0.22, color
+        stops.new(0.78).color = _shade(color, 1.45, 0.04)
+        tree.links.new(diffuse.outputs["BSDF"], to_rgb.inputs["Shader"])
+        tree.links.new(to_rgb.outputs["Color"], ramp.inputs["Fac"])
+        tree.links.new(ramp.outputs["Color"], emission.inputs["Color"])
+    for engine in ("BLENDER_EEVEE", "BLENDER_EEVEE_NEXT"):
+        try:
+            scene.render.engine = engine
+            break
+        except TypeError:
+            continue
+    scene.render.filter_size = 0.5
+
+
 def render_views(scene, shape, seed, output, width=0):
     height, sprite_px = shape["height_m"], shape["sprite_px"]
     target = (0, 0, height * 0.50)
@@ -530,6 +592,8 @@ def render_views(scene, shape, seed, output, width=0):
     scene.render.image_settings.color_mode = "RGBA"
     scene.render.film_transparent = True
     scene.view_settings.view_transform = "Standard"
+    if shape.get("shading", "smooth") == "cel":
+        apply_cel_shading(scene, height)
     scene.frame_set(1)
     # The camera orbits at one elevation around the same world-space target.
     ground_y = sprite_px * (0.5 + (height * 0.5 / camera_data.ortho_scale) * math.cos(math.atan2(0.49, 2.4)))

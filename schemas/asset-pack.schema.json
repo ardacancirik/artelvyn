@@ -32,6 +32,7 @@
         "kind": {
           "enum": [
             "pixel-sprite",
+            "painted-sprite",
             "watchtower",
             "sprite-animation",
             "rigged-character",

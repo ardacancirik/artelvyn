@@ -50,7 +50,7 @@ WORKFLOWS = {
         ),
     ),
     "blender-rig": Workflow(
-        workflow_id="blender-rig", version="1.4.0", kind="rigged-character",
+        workflow_id="blender-rig", version="1.5.0", kind="rigged-character",
         steps=(
             WorkflowStep(id="generate", operation="blender-rig", resource="cpu", timeout_s=360),
             WorkflowStep(id="process", operation="normalize-views", resource="cpu",
@@ -164,6 +164,14 @@ WORKFLOWS = {
                          depends_on=("generate",), timeout_s=15),
         ),
     ),
+    "pixel-paint": Workflow(
+        workflow_id="pixel-paint", version="1.0.0", kind="painted-sprite",
+        steps=(
+            WorkflowStep(id="paint", operation="compose-painted-frames", resource="cpu", timeout_s=30),
+            WorkflowStep(id="validate", operation="validate-animation-sheet", resource="cpu",
+                         depends_on=("paint",), timeout_s=15),
+        ),
+    ),
     "prepare-dataset": Workflow(
         workflow_id="prepare-dataset", version="1.0.0", kind="training-dataset",
         steps=(
@@ -211,6 +219,7 @@ def workflow_for(spec: AssetSpec) -> Workflow:
     default = {"pixel-sprite": "sdxl-pixel", "watchtower": "blender-tower", "sprite-animation": "sprite-animation",
                "rigged-character": "blender-rig", "terrain-tileset": "terrain-corners", "biome-layout": "compose-biome",
                "environment-prop": "blender-prop", "pbr-material": "procedural-pbr", "sprite-effect": "procedural-effect",
+               "painted-sprite": "pixel-paint",
                "training-dataset": "prepare-dataset", "retargeted-rig": "blender-retarget",
                "parallax-background": "procedural-parallax", "asset-pack": "compose-pack",
                "rig-sprite-animation": "blender-sprite-clip", "sprite-composite": "compose-sprite",

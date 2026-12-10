@@ -11,16 +11,15 @@ Ask Claude Code or Codex for a watchtower, a walking soldier or a forest road. A
 ![Blender 5.2](https://img.shields.io/badge/Blender-5.2-E87D0D.svg)
 ![MCP server](https://img.shields.io/badge/MCP-server-6E56CF.svg)
 
-<img src="docs/media/shadow-mage-spell.gif" width="640" alt="A hooded pixel-art mage throws a green spell orb that flies across a dusk forest and bursts on a boulder">
+<img src="docs/media/hooded-mage-spell.gif" width="720" alt="A hand-painted pixel-art hooded mage on black throws a green spell orb that bursts on the far side">
 
-<img src="docs/media/shadow-mage-turntable.gif" width="144" alt="Hooded mage turning through eight directions">
-<img src="docs/media/shadow-mage-walk.gif" width="144" alt="Hooded mage walking with a glowing staff">
+<img src="docs/media/hooded-mage-idle.gif" width="192" alt="Hooded mage idle: the crystal pulses and the orb floats">
 <img src="docs/media/wizard-walk.gif" width="144" alt="Wizard walking">
 <img src="docs/media/watchtower-turntable.gif" width="144" alt="Watchtower turning through eight directions">
 <img src="docs/media/watchtower-build.gif" width="144" alt="Watchtower being raised, finished, then collapsing">
 <img src="docs/media/soldier-attack.gif" width="144" alt="Rigged soldier attacking">
 
-<sub>Every image on this page was made by Artelvyn on a laptop CPU with Blender. No AI image model was used. The hooded mage above was created, checked and approved entirely through the MCP server, the way Claude Code or Codex drive it. Rebuild them with <code>scripts/build_readme_media.py</code>.</sub>
+<sub>Every image on this page was made by Artelvyn on a laptop CPU with Blender. No AI image model was used. The hooded mage above is pure 2D pixel art: every pixel is a key in its spec, painted layer by layer, with no 3D model or image generator. It was created, checked and approved entirely through the MCP server, the way Claude Code or Codex drive it. Rebuild them with <code>scripts/build_readme_media.py</code>.</sub>
 
 </div>
 
@@ -42,7 +41,7 @@ Nothing is uploaded. There are no accounts and no API keys. Model weights are ne
 
 | | |
 |---|---|
-| <img src="docs/media/shadow-mage-views.png" alt="Hooded mage from five directions"> | **Hooded casters.** A deep hood with glowing eyes, an embroidered robe panel, a glowing crystal staff gripped in the fist and a spell orb over the open palm. Every sprite gets a selective outline in darker swatches of the material it touches. |
+| <img src="docs/media/hooded-mage-cast.png" alt="Hand-painted hooded mage cast frames on black"> | **Hand-painted pixel art.** A `painted-sprite` spec holds a legend of palette keys, layers written one character per pixel, and frames that move, reorder and recolor those layers. Agents paint exactly the pixels they mean; Artelvyn composes the frames, adds the outline, checks the palette and exports the sheet. |
 | <img src="docs/media/wizard-cast.png" alt="Wizard cast animation frames"> | **Spellcasters.** A robed wizard with hat, beard and staff, rigged in Blender. The cast clip marks the release frame and records the throwing hand on every frame, so the game knows where to spawn the fireball. [How to make one](docs/guide.md#make-a-spellcaster-with-a-fireball) |
 | <img src="docs/media/watchtower-views.png" alt="Eight views of a watchtower"> | **Buildings in eight directions.** One shared pivot and pixels-per-unit, an editable `.blend`, and a GLB. |
 | <img src="docs/media/watchtower-states.png" alt="Watchtower from foundation to ruin"> | **Construction and damage states.** Foundation, framed, built, reinforced, damaged and ruined, plus animated build-up, collapse and dither transitions between any two. |
