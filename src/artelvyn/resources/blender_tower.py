@@ -272,7 +272,8 @@ def main(request_path):
     pivots = {}
     for direction in shape["directions"]:
         angle = directions.index(direction) * math.tau / len(directions)
-        camera.location = (math.sin(angle) * distance, math.cos(angle) * distance, height * 1.4)
+        # Directions name where the front faces on screen, matching characters: the camera sits on the mirrored side.
+        camera.location = (-math.sin(angle) * distance, math.cos(angle) * distance, height * 1.4)
         aim(camera, target)
         bpy.context.view_layer.update()
         ground = world_to_camera_view(scene, camera, Vector((0, 0, 0)))

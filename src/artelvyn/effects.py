@@ -54,6 +54,10 @@ def generate_effect(spec: EffectSpec, palette: tuple[str, ...], seed: int, check
             _smoke(painter, particles, colors, time, geometry.loop, size)
         elif geometry.pattern == "water-ripple":
             _ripples(painter, colors, time, geometry.loop, size)
+        elif geometry.pattern == "fireball":
+            _fireball(painter, particles, colors, time, size)
+        elif geometry.pattern == "fire-burst":
+            _fire_burst(painter, particles, colors, time, size)
         else:
             _leaves(painter, particles, colors, time, geometry.loop, size)
         x, y = index % columns * size, index // columns * size
@@ -66,7 +70,9 @@ def generate_effect(spec: EffectSpec, palette: tuple[str, ...], seed: int, check
         cel_images.append(image)
         prepared.append(png)
     pivot_y = size * (0.79 if geometry.pattern == "smoke" else 0.5)
-    metadata = SpriteMetadata(width=size, height=size, pivot_x=size * 0.5, pivot_y=pivot_y,
+    # A fireball's pivot sits on its burning core, ahead of the trail, so engines aim the core.
+    pivot_x = size * (FIREBALL_CORE if geometry.pattern == "fireball" else 0.5)
+    metadata = SpriteMetadata(width=size, height=size, pivot_x=pivot_x, pivot_y=pivot_y,
                               pixels_per_unit=geometry.pixels_per_unit, direction="e")
     sheet = AnimationSheet(width=atlas.width, height=atlas.height, cel=metadata, loop=geometry.loop,
                           duration_ms=geometry.duration_ms, frames=tuple(entries))
@@ -134,6 +140,83 @@ def _leaves(draw: ImageDraw.ImageDraw, particles: Sequence[tuple[float, float, f
                    round(y + sin(angle + index * pi / 2) * radius * (1.0 if index % 2 == 0 else 0.48)))
                   for index in range(4)]
         draw.polygon(points, fill=colors[min(len(colors) - 1, int(level * len(colors)))])
+
+
+FIREBALL_CORE = 0.7
+
+
+def _heat(colors: tuple[str, ...], heat: float) -> str:
+    """Pick a swatch by temperature. Swatches run from coolest (first) to hottest (last)."""
+    return colors[max(0, min(len(colors) - 1, int(heat * len(colors))))]
+
+
+def _fireball(draw: ImageDraw.ImageDraw, particles: Sequence[tuple[float, float, float, float]], colors: tuple[str, ...],
+              time: float, size: int) -> None:
+    cx, cy = size * FIREBALL_CORE, size * 0.5
+    # Embers leave the core and stream west, cooling and shrinking with age. Each one is drawn twice per cycle.
+    embers = []
+    for spread, level, delay, weight in particles:
+        for half in (0.0, 0.5):
+            embers.append(((time * 2 + delay + half) % 1, spread, level, weight))
+    for age, spread, level, weight in sorted(embers, reverse=True):
+        x = cx - size * 0.66 * age ** 0.8
+        y = cy + size * (spread - 0.5) * 0.3 * age + size * 0.04 * sin(tau * (age * 1.3 + level))
+        radius = size * 0.15 * (0.55 + 0.45 * weight) * (1 - age) ** 1.1
+        if radius < 0.7:
+            if age < 0.97 and weight > 0.8:
+                draw.point((round(x), round(y)), fill=_heat(colors, 0.5 - age * 0.5))
+            continue
+        _dot(draw, x, y, radius, _heat(colors, 0.95 - age * 1.1))
+    flicker = sin(tau * time * 2)
+    # Flame tongues wrap the shell, then three hot layers lean forward into the direction of travel.
+    for index in range(7):
+        angle = pi + (index - 3) * 0.36 + 0.16 * sin(tau * (time * 2 + index * 0.37))
+        length = size * (0.2 + 0.06 * sin(tau * (time * 2 + index * 0.61)))
+        tip = (cx + cos(angle) * length * 1.5, cy + sin(angle) * length * 1.05)
+        base = size * 0.1
+        draw.polygon([(round(cx + cos(angle + 1.1) * base), round(cy + sin(angle + 1.1) * base)),
+                      (round(tip[0]), round(tip[1])),
+                      (round(cx + cos(angle - 1.1) * base), round(cy + sin(angle - 1.1) * base))],
+                     fill=_heat(colors, 0.4 if index % 2 else 0.6))
+    for heat, scale, lead in ((0.5, 0.2, 0.0), (0.72, 0.15, 0.018), (0.88, 0.1, 0.03), (0.999, 0.055, 0.04)):
+        r = size * scale * (1 + 0.06 * flicker)
+        x = cx + size * lead
+        draw.ellipse((round(x - r * 1.15), round(cy - r), round(x + r * 0.9), round(cy + r)), fill=_heat(colors, heat))
+
+
+def _fire_burst(draw: ImageDraw.ImageDraw, particles: Sequence[tuple[float, float, float, float]], colors: tuple[str, ...],
+                time: float, size: int) -> None:
+    center = size * 0.5
+    if time < 0.1:
+        _dot(draw, center, center, size * 0.12, colors[-1])
+    # Sparks fly outward and fall.
+    for index, (spread, level, delay, weight) in enumerate(particles):
+        angle = tau * (index / len(particles) + spread * 0.13)
+        travel = min(1.0, time * 1.4) ** 0.55
+        if time > 0.35 + 0.6 * weight:
+            continue
+        x = center + cos(angle) * size * (0.1 + 0.36 * weight) * travel
+        y = center + sin(angle) * size * (0.08 + 0.3 * weight) * travel + size * 0.12 * time ** 2
+        draw.point((round(x), round(y)), fill=_heat(colors, 0.98 - time))
+        if weight > 0.7 and time < 0.5:
+            draw.point((round(x + cos(angle)), round(y + sin(angle))), fill=_heat(colors, 0.9 - time))
+    # Puffs of fire swell from the centre, rise and burn down from hot to smoke-dark.
+    puffs = []
+    for spread, level, delay, weight in particles[:11]:
+        angle = tau * level
+        offset = size * 0.16 * spread * min(1.0, time * 2.2)
+        x = center + cos(angle) * offset
+        y = center + sin(angle) * offset * 0.8 - size * 0.16 * time ** 1.3
+        grow = sin(pi * min(1.0, (time + 0.08) * (1.05 + 0.25 * delay))) ** 0.6
+        radius = size * (0.08 + 0.1 * weight) * grow
+        heat = 1.0 - time * (0.9 + 0.4 * delay) - spread * 0.25
+        puffs.append((heat, x, y, radius))
+    for heat, x, y, radius in sorted(puffs):
+        if radius >= 1 and heat > -0.05:
+            _dot(draw, x, y, radius * 1.25, _heat(colors, max(0.0, heat - 0.3)))
+    for heat, x, y, radius in sorted(puffs):
+        if radius >= 1 and heat > 0.2:
+            _dot(draw, x - radius * 0.15, y - radius * 0.15, radius * 0.75, _heat(colors, heat))
 
 
 def validate_effect(clip: EffectClip, palette: tuple[str, ...], check: Callable[[], None]) -> QAReport:

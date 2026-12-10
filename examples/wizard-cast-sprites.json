@@ -1,0 +1,31 @@
+{
+  "schema_version": "1.0.0",
+  "project_id": "medieval-strategy",
+  "asset_id": "fire-wizard-cast",
+  "name": "Fire wizard casting",
+  "kind": "rig-sprite-animation",
+  "description": "Render the wizard's cast clip facing east",
+  "style_id": "arcane",
+  "faction": "wizard",
+  "source": {
+    "asset_id": "fire-wizard-rig",
+    "revision": 1
+  },
+  "clip": "cast",
+  "direction": "e",
+  "frame_count": 12,
+  "loop": false,
+  "markers": {
+    "7": [
+      "release-spell"
+    ]
+  },
+  "generation": {
+    "recipe": "blender-sprite-clip",
+    "seed": 7
+  },
+  "output": {
+    "target": "godot",
+    "destination": "generated"
+  }
+}

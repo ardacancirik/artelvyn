@@ -130,11 +130,25 @@ class RigGeometry(OrthographicViews):
     directions: tuple[Direction, ...] = Field(default=("s", "se", "e"), min_length=1, max_length=8)
     clips: tuple[RigClip, ...] = Field(default=("idle", "walk"), min_length=1, max_length=10)
     pose_guides: RigPoseGuides | None = None
+    outfit: Literal["armored", "robed"] = Field(default="armored", description=(
+        "armored: helmet, plate and tabard. robed: long robe, pointed hat and beard for casters."))
+    held: Literal["none", "staff"] = Field(default="none", description="An item modelled into the right hand")
+
+    @model_serializer(mode="wrap")
+    def omit_default_outfit(self, handler):
+        data = handler(self)
+        if self.outfit == "armored":
+            data.pop("outfit", None)
+        if self.held == "none":
+            data.pop("held", None)
+        return data
 
     @model_validator(mode="after")
     def unique_clips(self) -> RigGeometry:
         if len(set(self.clips)) != len(self.clips):
             raise ValueError("Character animation clips must be unique")
+        if self.held == "staff" and self.outfit != "robed":
+            raise ValueError("A staff is modelled for the robed outfit")
         if self.pose_guides is not None and self.pose_guides.direction not in self.directions:
             raise ValueError("Select a pose guide direction included in the rig's rendered views")
         return self
@@ -448,7 +462,8 @@ class StructureModule(Versioned):
 
 
 class EffectGeometry(Record):
-    pattern: Literal["sparkle", "smoke", "water-ripple", "falling-leaves"]
+    pattern: Literal["sparkle", "smoke", "water-ripple", "falling-leaves", "fireball", "fire-burst"] = Field(description=(
+        "fireball is a looping projectile flying east with a trail. fire-burst is a one-shot impact."))
     sprite_px: Annotated[int, Field(ge=16, le=256)] = 64
     frames: Annotated[int, Field(ge=4, le=64)] = 12
     duration_ms: Annotated[int, Field(ge=4, le=60_000)] = 800

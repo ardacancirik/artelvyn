@@ -2479,11 +2479,14 @@
       "additionalProperties": false,
       "properties": {
         "pattern": {
+          "description": "fireball is a looping projectile flying east with a trail. fire-burst is a one-shot impact.",
           "enum": [
             "sparkle",
             "smoke",
             "water-ripple",
-            "falling-leaves"
+            "falling-leaves",
+            "fireball",
+            "fire-burst"
           ],
           "title": "Pattern",
           "type": "string"
@@ -5466,6 +5469,26 @@
             }
           ],
           "default": null
+        },
+        "outfit": {
+          "default": "armored",
+          "description": "armored: helmet, plate and tabard. robed: long robe, pointed hat and beard for casters.",
+          "enum": [
+            "armored",
+            "robed"
+          ],
+          "title": "Outfit",
+          "type": "string"
+        },
+        "held": {
+          "default": "none",
+          "description": "An item modelled into the right hand",
+          "enum": [
+            "none",
+            "staff"
+          ],
+          "title": "Held",
+          "type": "string"
         }
       },
       "title": "RigGeometry",

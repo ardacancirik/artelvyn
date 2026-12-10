@@ -30,7 +30,7 @@ WORKFLOWS = {
         ),
     ),
     "blender-tower": Workflow(
-        workflow_id="blender-tower", version="1.1.0", kind="watchtower",
+        workflow_id="blender-tower", version="1.2.0", kind="watchtower",
         steps=(
             WorkflowStep(id="generate", operation="blender-tower", resource="cpu", timeout_s=240),
             WorkflowStep(id="process", operation="normalize-views", resource="cpu",
@@ -40,7 +40,7 @@ WORKFLOWS = {
         ),
     ),
     "blender-tower-state": Workflow(
-        workflow_id="blender-tower-state", version="1.0.0", kind="tower-state",
+        workflow_id="blender-tower-state", version="1.1.0", kind="tower-state",
         steps=(
             WorkflowStep(id="generate", operation="blender-tower-state", resource="cpu", timeout_s=240),
             WorkflowStep(id="process", operation="normalize-views", resource="cpu",
@@ -50,7 +50,7 @@ WORKFLOWS = {
         ),
     ),
     "blender-rig": Workflow(
-        workflow_id="blender-rig", version="1.2.0", kind="rigged-character",
+        workflow_id="blender-rig", version="1.3.0", kind="rigged-character",
         steps=(
             WorkflowStep(id="generate", operation="blender-rig", resource="cpu", timeout_s=360),
             WorkflowStep(id="process", operation="normalize-views", resource="cpu",
@@ -60,7 +60,7 @@ WORKFLOWS = {
         ),
     ),
     "blender-retarget": Workflow(
-        workflow_id="blender-retarget", version="1.1.0", kind="retargeted-rig",
+        workflow_id="blender-retarget", version="1.2.0", kind="retargeted-rig",
         steps=(
             WorkflowStep(id="generate", operation="blender-retarget", resource="cpu", timeout_s=360),
             WorkflowStep(id="process", operation="normalize-views", resource="cpu",
@@ -70,7 +70,7 @@ WORKFLOWS = {
         ),
     ),
     "blender-prop": Workflow(
-        workflow_id="blender-prop", version="1.2.0", kind="environment-prop",
+        workflow_id="blender-prop", version="1.3.0", kind="environment-prop",
         steps=(
             WorkflowStep(id="generate", operation="blender-prop", resource="cpu", timeout_s=240),
             WorkflowStep(id="process", operation="normalize-views", resource="cpu",
@@ -95,7 +95,7 @@ WORKFLOWS = {
         ),
     ),
     "blender-sprite-clip": Workflow(
-        workflow_id="blender-sprite-clip", version="1.2.0", kind="rig-sprite-animation",
+        workflow_id="blender-sprite-clip", version="1.3.0", kind="rig-sprite-animation",
         steps=(
             WorkflowStep(id="generate", operation="render-rig-clip", resource="cpu", timeout_s=420),
             WorkflowStep(id="validate", operation="validate-animation-sheet", resource="cpu",
@@ -103,7 +103,7 @@ WORKFLOWS = {
         ),
     ),
     "blender-authored-clip": Workflow(
-        workflow_id="blender-authored-clip", version="1.1.0", kind="authored-rig-animation",
+        workflow_id="blender-authored-clip", version="1.2.0", kind="authored-rig-animation",
         steps=(
             WorkflowStep(id="generate", operation="render-authored-rig-clip", resource="cpu", timeout_s=420),
             WorkflowStep(id="validate", operation="validate-animation-sheet", resource="cpu", depends_on=("generate",), timeout_s=40),
@@ -157,7 +157,7 @@ WORKFLOWS = {
         ),
     ),
     "procedural-effect": Workflow(
-        workflow_id="procedural-effect", version="1.0.0", kind="sprite-effect",
+        workflow_id="procedural-effect", version="1.1.0", kind="sprite-effect",
         steps=(
             WorkflowStep(id="generate", operation="generate-sprite-effect", resource="cpu", timeout_s=45),
             WorkflowStep(id="validate", operation="validate-animation-sheet", resource="cpu",

@@ -252,6 +252,106 @@ def create_body(rig, joints, height, width, palette):
     return body
 
 
+def create_robed_body(rig, joints, height, width, palette, held):
+    """A caster: long robe that follows the legs, mantle, wide sleeves, pointed hat, beard and an optional staff."""
+    colors = [palette[index % len(palette)] for index in range(7)]
+    dark = material("Mantle and boots", colors[0], 0.9)
+    robe = material("Woven robe", colors[1], 0.95)
+    beard = material("Beard", colors[2], 0.97)
+    trim = material("Gold embroidery", colors[3], 0.55)
+    skin = material("Face and hands", colors[4], 0.83)
+    lining = material("Robe lining", colors[5], 0.9)
+    wood = material("Staff wood", colors[6], 0.8)
+    parts = []
+
+    def bind(mesh, bone):
+        weights = mesh.vertex_groups.new(name=bone)
+        weights.add(list(range(len(mesh.data.vertices))), 1.0, "REPLACE")
+        parts.append(mesh)
+        return mesh
+
+    def part(name, center, size, finish, bone, bevel):
+        return bind(block(name, height * Vector(center), height * Vector(size), finish, height * bevel), bone)
+
+    def cone(name, center, bottom, top, depth, finish, vertices=10, tilt=0.0, squash=1.0):
+        bpy.ops.mesh.primitive_cone_add(vertices=vertices, radius1=height * bottom, radius2=height * top,
+                                        depth=height * depth, location=height * Vector(center), rotation=(tilt, 0, 0))
+        mesh = bpy.context.object
+        mesh.name = name
+        mesh.scale.y = squash
+        bpy.ops.object.transform_apply(location=False, rotation=True, scale=True)
+        mesh.data.materials.append(finish)
+        return mesh
+
+    def skirt(mesh, top, bottom):
+        """Blend the hem toward each thigh so the robe swings with the stride and stays closed above."""
+        hips = mesh.vertex_groups.new(name="hips")
+        legs = {side: mesh.vertex_groups.new(name=f"thigh.{side}") for side in ("L", "R")}
+        for vertex in mesh.data.vertices:
+            world = mesh.matrix_world @ vertex.co
+            blend = max(0.0, min(1.0, (height * top - world.z) / (height * (top - bottom))))
+            hips.add([vertex.index], 1.0 - blend * 0.85, "REPLACE")
+            if abs(world.x) > height * 0.012:
+                legs["L" if world.x > 0 else "R"].add([vertex.index], blend * 0.85, "REPLACE")
+            else:
+                for group in legs.values():
+                    group.add([vertex.index], blend * 0.425, "REPLACE")
+        parts.append(mesh)
+
+    def segment(bone, breadth, depth, finish, length_pad, bevel):
+        head, tail, _ = joints[bone]
+        start, end = Vector(head), Vector(tail)
+        mesh = part(bone, (start + end) / 2, (breadth, depth, (end - start).length + length_pad), finish, bone, bevel)
+        mesh.rotation_mode = "QUATERNION"
+        mesh.rotation_quaternion = (end - start).to_track_quat("Z", "Y")
+
+    part("Robe body", (0, 0, 0.665), (width * 0.25, 0.15, 0.25), robe, "spine", 0.03)
+    part("Robe opening", (0, -0.076, 0.69), (width * 0.05, 0.012, 0.17), trim, "spine", 0.004)
+    part("Mantle", (0, 0.004, 0.756), (width * 0.33, 0.175, 0.06), dark, "spine", 0.02)
+    part("Sash", (0, -0.002, 0.565), (width * 0.24, 0.16, 0.032), trim, "hips", 0.006)
+    skirt(cone("Robe skirt", (0, 0.004, 0.32), width * 0.2, width * 0.125, 0.52, robe, 10, squash=0.82), 0.58, 0.06)
+    skirt(cone("Robe hem", (0, 0.004, 0.072), width * 0.205, width * 0.198, 0.03, trim, 10, squash=0.82), 0.58, 0.06)
+    part("Face", (0, -0.02, 0.872), (0.13, 0.125, 0.13), skin, "head", 0.028)
+    part("Nose", (0, -0.088, 0.87), (0.026, 0.03, 0.04), skin, "head", 0.006)
+    bind(cone("Beard", (0, -0.068, 0.79), 0.06, 0.012, 0.16, beard, 8, tilt=math.pi + 0.18, squash=0.7), "head")
+    bind(cone("Hat brim", (0, 0.005, 0.938), 0.145, 0.14, 0.014, robe, 12), "head")
+    bind(cone("Hat band", (0, 0.005, 0.955), 0.092, 0.088, 0.026, trim, 12), "head")
+    bind(cone("Pointed hat", (0, 0.04, 1.06), 0.09, 0.006, 0.24, robe, 10, tilt=-0.32), "head")
+    for side in ("L", "R"):
+        segment(f"upper_arm.{side}", width * 0.088, 0.09, robe, 0.012, 0.014)
+        segment(f"forearm.{side}", width * 0.115, 0.115, lining, 0.0, 0.016)
+        segment(f"hand.{side}", 0.06, 0.058, skin, 0.008, 0.01)
+        x = joints[f"foot.{side}"][0][0]
+        part(f"Boot.{side}", (x, -0.04, 0.035), (width * 0.085, 0.14, 0.07), dark, f"foot.{side}", 0.012)
+    if held == "staff":
+        wrist = Vector(joints["hand.R"][0])
+        bpy.ops.mesh.primitive_cylinder_add(vertices=6, radius=height * 0.014, depth=height * 1.1,
+                                            location=height * Vector((wrist.x, wrist.y - 0.03, 0.5)))
+        shaft = bpy.context.object
+        shaft.name = "Staff"
+        shaft.data.materials.append(wood)
+        bind(shaft, "hand.R")
+        bind(cone("Staff head", (wrist.x, wrist.y - 0.03, 1.075), 0.03, 0.012, 0.05, wood, 6), "hand.R")
+        bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=1, radius=height * 0.034,
+                                              location=height * Vector((wrist.x, wrist.y - 0.03, 1.125)))
+        gem = bpy.context.object
+        gem.name = "Staff crystal"
+        gem.data.materials.append(trim)
+        bind(gem, "hand.R")
+
+    bpy.ops.object.select_all(action="DESELECT")
+    for mesh in parts:
+        mesh.select_set(True)
+    bpy.context.view_layer.objects.active = parts[0]
+    bpy.ops.object.join()
+    body = bpy.context.object
+    body.name = "RobedCharacter"
+    bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
+    modifier = body.modifiers.new("Character skin", "ARMATURE")
+    modifier.object = rig
+    return body
+
+
 def cyclic_poses(clip):
     for index in range(5):
         phase = index * math.tau / 4
@@ -278,7 +378,20 @@ def cyclic_poses(clip):
         yield index * CLIP_INTERVALS[clip] // 4, hip_height, rotations
 
 
-def animate(rig, clips, height):
+STAFF_HOLD = {"upper_arm.R": (-0.32, 0.0, 0.0), "forearm.R": (-0.78, 0.0, 0.0)}
+
+
+def staff_pose(clip, rotations):
+    """Keep a held staff upright: the hand cancels the arm's swing. Casting plants the staff and throws with the left."""
+    rotations = dict(rotations)
+    if clip in ("cast", "attack", "shoot", "block"):
+        rotations.update(STAFF_HOLD)
+    pitch = sum(rotations.get(bone, (0.0, 0.0, 0.0))[0] for bone in ("upper_arm.R", "forearm.R"))
+    rotations["hand.R"] = (-pitch, 0.0, 0.0)
+    return rotations
+
+
+def animate(rig, clips, height, staff=False):
     scene = bpy.context.scene
     scene.render.fps = 24
     rig.animation_data_create()
@@ -287,6 +400,8 @@ def animate(rig, clips, height):
         rig.animation_data.action = None
         poses = ONE_SHOT_POSES[clip] if clip in ONE_SHOT_POSES else cyclic_poses(clip)
         for offset, hip_height, rotations in poses:
+            if staff:
+                rotations = staff_pose(clip, rotations)
             frame = 1 + offset
             rig.pose.bones["hips"].location = (0, height * hip_height, 0)
             for bone in animated_bones:
@@ -306,7 +421,9 @@ def animate(rig, clips, height):
 def set_view(camera, height, direction, width=0):
     angle = VIEWS.index(direction) * math.tau / len(VIEWS)
     extent = max(height, width)
-    camera.location = (math.sin(angle) * extent * 2.4, math.cos(angle) * extent * 2.4, height * 0.5 + extent * 0.49)
+    # Characters face -Y. A sprite facing east shows the face on screen right, so the camera sits west of the
+    # character: compass directions name the facing, mirrored onto the camera's position.
+    camera.location = (-math.sin(angle) * extent * 2.4, math.cos(angle) * extent * 2.4, height * 0.5 + extent * 0.49)
     aim(camera, (0, 0, height * 0.50))
     bpy.context.view_layer.update()
 
@@ -319,7 +436,9 @@ def render_views(scene, shape, seed, output, width=0):
     bpy.context.collection.objects.link(camera)
     scene.camera = camera
     camera_data.type = "ORTHO"
-    camera_data.ortho_scale = max(height * 1.18, width * 1.35)
+    # A pointed hat and staff reach about 20% above the head, so robed characters get a taller frame.
+    reach = 1.42 if shape.get("outfit", "armored") == "robed" else 1.18
+    camera_data.ortho_scale = max(height * reach, width * 1.35)
     add_area("Key", (-height, -height, height * 1.6), 49 * height**2, height * 0.7, target)
     add_area("Fill", (height, -height * 0.5, height * 1.35), 18 * height**2, height, target)
     add_area("Rim", (height * 0.25, height, height * 1.3), 25 * height**2, height, target)
@@ -398,11 +517,14 @@ def main(request_path):
     bpy.ops.object.delete(use_global=False)
     joints = skeleton(width)
     rig = create_rig(joints, height)
-    body = create_body(rig, joints, height, width, request["palette"])
+    if shape.get("outfit", "armored") == "robed":
+        body = create_robed_body(rig, joints, height, width, request["palette"], shape.get("held", "none"))
+    else:
+        body = create_body(rig, joints, height, width, request["palette"])
     triangles = sum(len(polygon.vertices) - 2 for polygon in body.data.polygons)
     if triangles > shape["triangle_limit"]:
         raise ValueError(f"Triangle budget exceeded ({triangles})")
-    animate(rig, shape["clips"], height)
+    animate(rig, shape["clips"], height, staff=shape.get("held", "none") == "staff")
     rig.select_set(True)
     bpy.ops.export_scene.gltf(filepath=str(output / "character.glb"), export_format="GLB", use_selection=True,
                               export_animations=True, export_animation_mode="ACTIONS", export_anim_slide_to_zero=True,

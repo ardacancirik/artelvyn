@@ -1,0 +1,39 @@
+{
+  "schema_version": "1.0.0",
+  "project_id": "medieval-strategy",
+  "asset_id": "fire-wizard-rig",
+  "name": "Fire wizard rig",
+  "kind": "rigged-character",
+  "description": "A robed wizard with a pointed hat, beard and crystal staff, rigged to idle, walk and cast",
+  "style_id": "arcane",
+  "faction": "wizard",
+  "geometry": {
+    "height_m": 1.8,
+    "build": "lean",
+    "directions": [
+      "n",
+      "ne",
+      "e",
+      "se",
+      "s",
+      "sw",
+      "w",
+      "nw"
+    ],
+    "clips": [
+      "idle",
+      "walk",
+      "cast"
+    ],
+    "outfit": "robed",
+    "held": "staff"
+  },
+  "generation": {
+    "recipe": "blender-rig",
+    "seed": 7
+  },
+  "output": {
+    "target": "standard",
+    "destination": "generated"
+  }
+}

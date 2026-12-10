@@ -120,6 +120,10 @@ Blender 5.2 refined a 29,888-triangle textured test mesh: a bumped sphere with a
 
 LoRA evaluation was tested with a registered fixture LoRA and a stand-in image generator, not live SDXL. A LoRA that moved away from the held-out style failed with a 0% win rate, and its activation was refused. A LoRA that matched the held-out image passed, could only be activated at its evaluated strength, and recorded the report digest in the recipe history. Activating without evaluation recorded a waiver.
 
+A robed wizard rig with a staff rendered eight views and idle, walk and cast clips in Blender 5.2.3. During the cast, the left hand moved more than 8 pixels in front of the pivot at the release frame, and the staff hand stayed within 15% of the cel height. Fireball and impact effects passed palette QA. The README showcase composes these real outputs, using the recorded hand positions.
+
+Rendering the wizard exposed mirrored lateral views: characters rendered for `e` faced screen left. Rig, sprite clip, authored clip, prop and tower cameras now share one convention, and their workflow versions were raised.
+
 Edge browser checks at 1440 and 390 pixels covered local authentication, scope restrictions, PNG reference registration, CPU generation, image comparison, and applying an exact export plan. The browser stored neither the token nor project data in Web Storage.
 
 In a separate Edge run, a read-only grant loaded the bundled 3D viewer and an authenticated GLB with all external requests blocked. The test checked rendered pixels, drove the camera with a mouse drag, played and paused the retargeted clip, and returned to a PNG preview.

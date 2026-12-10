@@ -81,6 +81,89 @@ class Showcase:
         print("wrote", name)
 
 
+def save_frames(frames, durations, path, scale=2):
+    rendered = [frame.convert("RGB").resize((frame.width * scale, frame.height * scale), Image.Resampling.NEAREST)
+                .quantize(colors=192, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE) for frame in frames]
+    rendered[0].save(path, save_all=True, append_images=rendered[1:], duration=durations, loop=0, optimize=True)
+    print("wrote", path.name)
+
+
+def paste(canvas, sprite, x, y):
+    """Paste a sprite with its top-left at a rounded scene position."""
+    canvas.alpha_composite(sprite, (round(x), round(y)))
+
+
+def wizard_scene(show, backdrop, target):
+    """A wizard casts at a boulder: real cast cels, hand positions from the rig, fireball and impact effects."""
+    show.studio.add_style(StyleProfile.model_validate_json((EXAMPLES / "arcane-style.json").read_bytes()))
+    rig = show.run(spec_file("wizard-rig.json"))
+    views = show.views(rig)
+    order = ("n", "ne", "e", "se", "s", "sw", "w", "nw")
+    show.gif([views[d] for d in order], [200] * 8, "wizard-turntable.gif")
+    cast_spec = spec_file("wizard-cast-sprites.json")
+    cast = show.run(cast_spec)
+    walk = show.run(cast_spec.model_copy(update={"asset_id": "fire-wizard-walk", "clip": "walk", "loop": True,
+                                                 "frame_count": 8, "markers": {}}))
+    frames, durations = show.frames(walk)
+    show.gif(frames * 2, durations * 2, "wizard-walk.gif")
+    cels, _ = show.frames(cast)
+    sheet = next(item for item in cast.artifacts if item.role == "sprite-sheet")
+    track = json.loads(show.studio.blobs.read(PROJECT, next(a for a in cast.artifacts if a.role == "animation-attachments").sha256))
+    starts = [frame["start_ms"] for frame in track["frames"]]
+    hands = [frame["points_px"]["left-hand"] for frame in track["frames"]]
+    release = next(index for index, frame in enumerate(sheet.atlas.frames) if "release-spell" in frame.events)
+    ball, _ = show.frames(show.run(spec_file("fireball.json")))
+    burst, burst_ms = show.frames(show.run(spec_file("fire-burst.json")))
+    fire = json.loads((EXAMPLES / "fireball.json").read_text())["geometry"]
+    core = (fire["sprite_px"] * 0.7, fire["sprite_px"] * 0.5)
+
+    backdrop = backdrop.crop((60, 0, 380, backdrop.height))
+    target = target.crop(target.getbbox())
+    width, height = backdrop.size
+    ground = height - 6
+    cel = sheet.atlas.cel
+    wizard_x, wizard_y = 8, ground - cel.pivot_y
+    target_x, target_y = width - target.width - 24, ground - target.height
+    impact_x = target_x + target.width * 0.3
+    tick, speed, clip_ms = 40, 6, sheet.atlas.duration_ms
+    scene, timing = [], []
+    flying_from = burst_from = None
+    position = None
+    time = 0
+    while True:
+        canvas = backdrop.convert("RGBA").copy()
+        index = max(i for i, start in enumerate(starts) if start <= min(time, clip_ms - 1))
+        hand = (wizard_x + hands[index][0], wizard_y + hands[index][1])
+        paste(canvas, target, target_x, target_y)
+        paste(canvas, cels[index], wizard_x, wizard_y)
+        if time < starts[release] and time >= starts[max(0, release - 3)]:
+            # Charging: the fireball forms in the throwing hand.
+            charge = burst[0] if (time // tick) % 2 else ball[0].crop((22, 12, 46, 36))
+            paste(canvas, charge, hand[0] - charge.width / 2, hand[1] - charge.height / 2)
+        elif time >= starts[release] and burst_from is None:
+            if flying_from is None:
+                flying_from, position = time, list(hand)
+            position[0] += speed
+            sprite = ball[(time // 60) % len(ball)]
+            paste(canvas, sprite, position[0] - core[0], position[1] - core[1])
+            if position[0] >= impact_x:
+                burst_from = time
+        elif burst_from is not None:
+            elapsed, frame = time - burst_from, None
+            for candidate, start in zip(burst, (sum(burst_ms[:i]) for i in range(len(burst_ms)))):
+                if start <= elapsed:
+                    frame = candidate
+            if elapsed < sum(burst_ms):
+                paste(canvas, frame, position[0] - frame.width / 2, position[1] - frame.height / 2)
+            elif elapsed > sum(burst_ms) + 500:
+                break
+        scene.append(canvas)
+        timing.append(tick)
+        time += tick
+    save_frames(scene, timing, show.output / "wizard-fireball.gif")
+    show.save(strip([cels[i] for i in range(0, len(cels), 2)], scale=2), "wizard-cast.png")
+
+
 def strip(images, scale=2, gap=8, height=None):
     height = height or max(image.height for image in images)
     width = sum(image.width for image in images) + gap * (len(images) + 1)
@@ -187,6 +270,11 @@ def main():
     show.save(show.image(next(a for a in material.artifacts if a.role == "preview")), "pbr-material.png")
     parallax = show.run(spec_file("forest-parallax.json"))
     show.save(show.image(next(a for a in parallax.artifacts if a.role == "preview")), "parallax.png")
+
+    # A fire wizard casting at a boulder in front of the dusk forest.
+    boulder = show.views(show.run(BatchSubmission.model_validate_json((EXAMPLES / "forest-props.json").read_bytes()).items[1].spec
+                                  .model_copy(update={"asset_id": "target-boulder"})))["e"]
+    wizard_scene(show, show.image(next(a for a in parallax.artifacts if a.role == "preview")), boulder)
 
     # Retopology and PBR bake of the watchtower mesh.
     refined = show.run(MeshRefineSpec(kind="mesh-refine", project_id=PROJECT, asset_id="tower-game-ready", name="Tower",

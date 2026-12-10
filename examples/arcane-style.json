@@ -1,0 +1,53 @@
+{
+  "schema_version": "1.0.0",
+  "project_id": "medieval-strategy",
+  "style_id": "arcane",
+  "version": "1.0.0",
+  "defaults": {
+    "direction": "Handcrafted 16-bit high fantasy with saturated spell effects",
+    "palette": [
+      "#231A33",
+      "#3E3A8C",
+      "#DCD6CC",
+      "#E2B04A",
+      "#D9A07A",
+      "#6C5FC7",
+      "#5E4027",
+      "#2B2763",
+      "#9C8FE0",
+      "#A9A39A",
+      "#A86F4F",
+      "#8C6A2C",
+      "#4A1A14",
+      "#9E2F17",
+      "#E0561C",
+      "#F59A2B",
+      "#FFD66B",
+      "#FFF6CF"
+    ],
+    "outline": "selective",
+    "shading": "Two or three compact shade ramps per material",
+    "lighting": "Soft light from the upper left"
+  },
+  "factions": {
+    "wizard": {
+      "palette": [
+        "#231A33",
+        "#3E3A8C",
+        "#DCD6CC",
+        "#E2B04A",
+        "#D9A07A",
+        "#6C5FC7",
+        "#5E4027",
+        "#2B2763",
+        "#9C8FE0",
+        "#A9A39A",
+        "#A86F4F",
+        "#8C6A2C"
+      ]
+    }
+  },
+  "locked_fields": [
+    "palette"
+  ]
+}

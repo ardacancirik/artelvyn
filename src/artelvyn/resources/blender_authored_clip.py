@@ -34,7 +34,7 @@ def setup_view(scene, request, center, extent):
     camera_data.clip_start = max(0.001, extent * 0.01)
     camera_data.clip_end = max(1.0, extent * 10)
     angle = VIEWS.index(request["direction"]) * math.tau / len(VIEWS)
-    camera.location = center + extent * Vector((2.4 * math.sin(angle), 2.4 * math.cos(angle), 0.49))
+    camera.location = center + extent * Vector((-2.4 * math.sin(angle), 2.4 * math.cos(angle), 0.49))
     aim(camera, center)
     add_area("Key", center + extent * Vector((-1, -1, 1.1)), 49 * extent**2, extent * 0.7, center)
     add_area("Fill", center + extent * Vector((1, -0.5, 0.85)), 18 * extent**2, extent, center)

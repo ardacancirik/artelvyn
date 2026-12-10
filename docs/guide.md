@@ -189,6 +189,16 @@ In Studio, choose **Animation from rig** to select an approved rig revision and 
 
 Use [soldier-motion-library.json](../examples/soldier-motion-library.json) to generate all ten motions. Idle, walk and run default to looped playback. Attack, hurt, death, jump, block, cast and shoot default to playing once and holding the final sprite frame. Jump crouches, leaves the ground in place and lands in 833 ms. Block raises the left forearm across the face for 500 ms, which suits a hand-mounted shield. Cast gathers both hands, raises them and thrusts forward over 1 second. Shoot extends the left arm and draws the right hand to the cheek over 1 second, which suits a bow on the left hand. All of them except death return to the rest pose on their last frame. Set `loop` on the sprite clip spec to choose playback explicitly. The `geometry.clips` list also controls which actions appear in the Blender scene and GLB.
 
+## Make a spellcaster with a fireball
+
+1. Import [arcane-style.json](../examples/arcane-style.json). Its `wizard` faction palette sets the robe, beard, gold trim, skin, lining and staff colors in that order. The default palette adds fire swatches for effects.
+2. Submit [wizard-rig.json](../examples/wizard-rig.json). Set `geometry.outfit` to `robed` for a long robe, mantle, wide sleeves, pointed hat and beard. Set `geometry.held` to `staff` to model a crystal staff into the right hand. The robe hem blends toward each thigh, so it swings with the stride. A held staff stays upright in every clip: casting plants it and throws with the left hand.
+3. Approve the rig, then render [wizard-cast-sprites.json](../examples/wizard-cast-sprites.json). The `release-spell` marker names the frame where the left hand reaches forward, and `attachments.json` records that hand's position on every frame.
+4. Generate [fireball.json](../examples/fireball.json) and [fire-burst.json](../examples/fire-burst.json). The fireball loops while flying east, and its pivot sits on the burning core. The burst is a one-shot impact with an `impact` event on its second frame.
+5. In the engine, spawn the fireball at the left-hand attachment on the `release-spell` event, move it east, and play the burst where it hits.
+
+Directions name where the character faces on screen: `e` faces right, `w` faces left and `s` faces the viewer. Buildings and props follow the same rule.
+
 ## Render an authored rig animation
 
 1. Register a GLB in the game project. Use a self-contained glTF 2.0 binary with one scene, one skin, named joints, triangle meshes, and joint transform animation. Supply your usage rights. Add `--commercial-use-reviewed` when you have reviewed the model's rights for commercial use. [glTF binary specification](https://registry.khronos.org/glTF/specs/2.0/glTF-2.0.html#binary-gltf-layout) · [Rig registration schema](../schemas/rig-source.schema.json)

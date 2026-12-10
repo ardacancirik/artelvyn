@@ -11,10 +11,13 @@ Ask Claude Code or Codex for a watchtower, a walking soldier or a forest road. A
 ![Blender 5.2](https://img.shields.io/badge/Blender-5.2-E87D0D.svg)
 ![MCP server](https://img.shields.io/badge/MCP-server-6E56CF.svg)
 
-<img src="docs/media/watchtower-turntable.gif" width="192" alt="Watchtower turning through eight directions">
-<img src="docs/media/watchtower-build.gif" width="192" alt="Watchtower being raised, finished, then collapsing">
-<img src="docs/media/soldier-walk.gif" width="192" alt="Rigged soldier walking">
-<img src="docs/media/soldier-attack.gif" width="192" alt="Rigged soldier attacking">
+<img src="docs/media/wizard-fireball.gif" width="640" alt="A pixel-art wizard casts a fireball that flies across a dusk forest and explodes on a boulder">
+
+<img src="docs/media/wizard-turntable.gif" width="144" alt="Wizard turning through eight directions">
+<img src="docs/media/wizard-walk.gif" width="144" alt="Wizard walking">
+<img src="docs/media/watchtower-turntable.gif" width="144" alt="Watchtower turning through eight directions">
+<img src="docs/media/watchtower-build.gif" width="144" alt="Watchtower being raised, finished, then collapsing">
+<img src="docs/media/soldier-attack.gif" width="144" alt="Rigged soldier attacking">
 
 <sub>Every image on this page was made by Artelvyn on a laptop CPU with Blender. No AI image model was used. Rebuild them with <code>scripts/build_readme_media.py</code>.</sub>
 
@@ -38,6 +41,7 @@ Nothing is uploaded. There are no accounts and no API keys. Model weights are ne
 
 | | |
 |---|---|
+| <img src="docs/media/wizard-cast.png" alt="Wizard cast animation frames"> | **Spellcasters.** A robed wizard with hat, beard and staff, rigged in Blender. The cast clip marks the release frame and records the throwing hand on every frame, so the game knows where to spawn the fireball. [How to make one](docs/guide.md#make-a-spellcaster-with-a-fireball) |
 | <img src="docs/media/watchtower-views.png" alt="Eight views of a watchtower"> | **Buildings in eight directions.** One shared pivot and pixels-per-unit, an editable `.blend`, and a GLB. |
 | <img src="docs/media/watchtower-states.png" alt="Watchtower from foundation to ruin"> | **Construction and damage states.** Foundation, framed, built, reinforced, damaged and ruined, plus animated build-up, collapse and dither transitions between any two. |
 | <img src="docs/media/village-buildings.png" alt="Palisade, gate, cottage, longhouse and storehouse"> | **Village building families.** Palisades, gates, cottages, longhouses and storehouses in one style. |
@@ -45,7 +49,7 @@ Nothing is uploaded. There are no accounts and no API keys. Model weights are ne
 | <img src="docs/media/soldier-run.gif" width="120" alt="Soldier running"> <img src="docs/media/soldier-jump.gif" width="120" alt="Soldier jumping"> | **Rigged characters.** A Blender humanoid rig with ten motions, motion retargeting between rigs, and sprite sheets rendered from any clip and facing. |
 | <img src="docs/media/biome-layouts.png" alt="Road, crossroads, clearing and fork biome maps"> | **Biome maps.** Road, crossroads, clearing and fork layouts, populated with your approved props. |
 | <img src="docs/media/terrain-tileset.png" alt="Seamless grass and dirt tileset"> | **Seamless terrain tilesets** with transition tiles for engine auto-tiling. |
-| <img src="docs/media/effects.gif" alt="Smoke, embers and water ripple effects"> | **Sprite effects.** Smoke, embers, ripples and more, with frame events. |
+| <img src="docs/media/effects.gif" alt="Smoke, embers and water ripple effects"> | **Sprite effects.** Fireballs, impacts, smoke, embers and ripples, with frame events. |
 | <img src="docs/media/parallax.png" alt="Snowy forest parallax background at dusk"> | **Parallax backgrounds** with per-layer scroll speeds. |
 | <img src="docs/media/pbr-material.png" width="256" alt="Moss stone PBR material"> | **Tileable PBR materials** with base color, normal, height, roughness, metallic and occlusion maps. |
 | <img src="docs/media/retopology-bake.png" alt="Retopologized watchtower and baked texture maps"> | **Retopology and PBR baking.** Turn any approved mesh into a game-ready quad mesh with baked base color, normal and occlusion-roughness-metallic maps. |
