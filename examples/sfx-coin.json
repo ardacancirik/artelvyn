@@ -1,0 +1,89 @@
+{
+  "schema_version": "1.0.0",
+  "project_id": "medieval-strategy",
+  "asset_id": "sfx-coin",
+  "name": "Coin pickup",
+  "kind": "sound-effect",
+  "description": "A bright two-note chime for picking up a coin",
+  "style_id": "arcane",
+  "geometry": {
+    "seconds": 0.7,
+    "steps": [
+      {
+        "command": "track.new",
+        "params": {
+          "kind": "instrument",
+          "name": "chime",
+          "instrument": "subtractive_synth"
+        }
+      },
+      {
+        "command": "mix.instrument",
+        "params": {
+          "track": "chime",
+          "plugin": "subtractive_synth",
+          "params": {
+            "osc1_wave": 1,
+            "osc2_wave": 1,
+            "osc2_semitones": 12,
+            "osc_mix": 40,
+            "amp_attack": 1,
+            "amp_decay": 140,
+            "amp_sustain": 0,
+            "amp_release": 90,
+            "cutoff": 9000,
+            "resonance": 10,
+            "filter_env_amount": 0,
+            "level": -6
+          }
+        }
+      },
+      {
+        "command": "midi.new_clip",
+        "params": {
+          "track": "chime",
+          "start": 0,
+          "length": {
+            "seconds": 0.6
+          }
+        }
+      },
+      {
+        "command": "midi.note_add",
+        "params": {
+          "clip": "$2.clip",
+          "pitch": 83,
+          "start_ticks": 0,
+          "length_ticks": 110,
+          "velocity": 110
+        }
+      },
+      {
+        "command": "midi.note_add",
+        "params": {
+          "clip": "$2.clip",
+          "pitch": 88,
+          "start_ticks": 110,
+          "length_ticks": 600,
+          "velocity": 115
+        }
+      },
+      {
+        "command": "mix.insert",
+        "params": {
+          "track": "chime",
+          "slot": 0,
+          "plugin": "room_reverb"
+        }
+      }
+    ]
+  },
+  "generation": {
+    "recipe": "soundcraft-sfx",
+    "seed": 1
+  },
+  "output": {
+    "target": "godot",
+    "destination": "generated"
+  }
+}

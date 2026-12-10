@@ -23,7 +23,7 @@ from .domain import (
     BatchReceipt,
     BatchSubmission, BatchValidation, BatchValidationItem,
     BiomeInputs, BiomeSpec, ComparedSprite, CompositeLayer, CompositeLayout, CompositeSpec, DatasetAsset, DatasetInput, DatasetReference,
-    ArtCraftSpec, DatasetSpec, EffectSpec, PaintedSpriteSpec,
+    ArtCraftSpec, SoundSpec, DatasetSpec, EffectSpec, PaintedSpriteSpec,
     ExportPlan, ExportPlanReceipt, ExportReceipt, ExportRequest, JobEvent, JobStatus, JobSubmission, LibraryItem, ManifestReceipt,
     ImageMeshSpec, MaterialSpec, PackSpec, ProjectConfig,
     PoseInputs, PropSpec, RegisteredReference, RegisteredRig, ResolvedSpec, RetargetInputs, RetargetSpec,
@@ -268,6 +268,8 @@ class Studio:
             raise ArtelvynError("INVALID_SPEC", "Swatches must be colors from the resolved style palette")
         if isinstance(spec, PaintedSpriteSpec) and not set(spec.geometry.legend.values()) <= set(art.palette or ()):
             raise ArtelvynError("INVALID_SPEC", "Every legend color must be in the resolved style palette")
+        if isinstance(spec, SoundSpec) and find_artcraft(self.settings.artcraft, "soundcraft") is None:
+            raise ArtelvynError("PROVIDER_NOT_READY", "Install the ArtCraft SoundCraft app or set the artcraft folder in settings.json")
         if isinstance(spec, ArtCraftSpec):
             if find_artcraft(self.settings.artcraft, spec.geometry.app) is None:
                 raise ArtelvynError("PROVIDER_NOT_READY",
@@ -421,7 +423,7 @@ class Studio:
             provider_hash = digest(encode(self.settings.comfy))
         if isinstance(spec, ImageMeshSpec):
             provider_hash = self.image_mesh_provider_hash(spec)
-        if isinstance(spec, ArtCraftSpec) and self.settings.artcraft is not None:
+        if isinstance(spec, (ArtCraftSpec, SoundSpec)) and self.settings.artcraft is not None:
             provider_hash = digest(encode(str(self.settings.artcraft)))
         if isinstance(spec, (TowerSpec, TowerStateSpec, RigSpec, PropSpec, RetargetSpec, RigAnimationSpec,
                              AuthoredRigAnimationSpec, AuthoredRetargetSpec, MeshRefineSpec)) and self.settings.blender is not None:

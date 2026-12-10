@@ -23,7 +23,7 @@ from .transitions import render_transition, validate_transition
 from .datasets import dataset_toml, prepare_dataset
 from .domain import (
     AnimatedCompositeSpec, AnimationSheet, AnimationSpec, AssetManifest, AssetRevision, AtlasAnimationSpec, BiomeSpec, CompositeSpec, DatasetSpec,
-    AttachmentTrack, AuthoredClipSpec, AuthoredRetargetSpec, ArtCraftSpec, EffectSpec, PaintedSpriteSpec, StructureTransitionSpec, MeshRefineSpec, Finding, ImageMeshSpec, LicenseEvidence,
+    AttachmentTrack, AuthoredClipSpec, AuthoredRetargetSpec, ArtCraftSpec, SoundSpec, EffectSpec, PaintedSpriteSpec, StructureTransitionSpec, MeshRefineSpec, Finding, ImageMeshSpec, LicenseEvidence,
     ManifestArtifact, MaterialSpec,
     ExportTarget, PackIndex, PackMember, PackSpec, ParallaxSpec, PropSpec, Provenance, QAReport, ResolvedSpec, RetargetSpec,
     RigAnimationSpec, RigSpec, SpriteMetadata, SpriteSpec, STRUCTURE_FORMS, StructureModule, TerrainSheet, TerrainSpec,
@@ -315,6 +315,8 @@ class Worker:
                     products, qa, provenance = self._painted(plan, context, job_id)
                 elif isinstance(plan.spec, ArtCraftSpec):
                     products, qa, provenance = self._artcraft(plan, context, job_id)
+                elif isinstance(plan.spec, SoundSpec):
+                    products, qa, provenance = self._sound(plan, context, job_id)
                 elif isinstance(plan.spec, MeshRefineSpec):
                     products, qa, provenance = self._refine_mesh(plan, context, job_id)
                 elif isinstance(plan.spec, StructureTransitionSpec):
@@ -909,6 +911,33 @@ class Worker:
         provenance = Provenance(provider=f"artcraft-{spec.geometry.app}", provider_version=artcraft.version(cli),
                                 input_sha256=digest(encode(plan)),
                                 workflow_sha256=sha256_file(Path(__file__).with_name("artcraft.py")))
+        return products, qa, provenance
+
+    def _sound(self, plan: ResolvedSpec, context: StepContext, job_id: str
+               ) -> tuple[list[Product], QAReport, Provenance]:
+        from . import artcraft, sound
+
+        spec = plan.spec
+        assert isinstance(spec, SoundSpec)
+        cli = find_artcraft(self.studio.settings.artcraft, "soundcraft")
+        if cli is None:
+            raise ArtelvynError("PROVIDER_NOT_READY", "Install the ArtCraft SoundCraft app or set artcraft in settings.json")
+        self._stage(job_id, "perform", f"Running {len(spec.geometry.steps)} SoundCraft steps and bouncing the mix")
+        result = sound.perform(spec, cli, context)
+        self._stage(job_id, "validate", "Trimming, normalizing and measuring the sound")
+        metrics = sound.measure(result)
+        qa = sound.validate(spec, result, metrics)
+        products = [Product("sound.wav", "sound", result.wav, "audio/wav"),
+                    Product("sound.json", "sound-metadata", encode({**metrics, "loop": spec.geometry.loop}), "application/json"),
+                    Product("waveform.png", "preview", sound.waveform(result), "image/png")]
+        session = context.directory / sound.SESSION
+        if session.is_file():
+            products.append(Product(f"source/{sound.SESSION}", "scene", session.read_bytes(), "application/octet-stream"))
+            if spec.output.target == "godot":
+                products.append(Product("source/.gdignore", "engine-settings", b"", "application/octet-stream"))
+        provenance = Provenance(provider="artcraft-soundcraft", provider_version=artcraft.version(cli),
+                                input_sha256=digest(encode(plan)),
+                                workflow_sha256=sha256_file(Path(__file__).with_name("sound.py")))
         return products, qa, provenance
 
     def _refine_mesh(self, plan: ResolvedSpec, context: StepContext, job_id: str

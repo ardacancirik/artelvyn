@@ -215,6 +215,21 @@ Agents call `list_artcraft_commands` with the app and a filter such as `draw`, `
 
 Artelvyn finds the apps in `C:\Program Files\ArtCraft` or on `PATH`. To use another install, set `"artcraft": "D:/Apps/ArtCraft"` (the suite folder) in `settings.json`. `list_capabilities` reports each app as `configured` or `unavailable`.
 
+## Make sound effects with SoundCraft
+
+A `sound-effect` spec plays SoundCraft's built-in instruments and effects and bounces the result. Its `steps` are SoundCraft engine commands run on a new session:
+
+1. `track.new` with `kind: instrument` and a built-in instrument: `subtractive_synth` (two oscillators, filter, envelopes, glide) or `drum_synth` (kick 36, snare 38, hats 42 and 46, toms, cymbal).
+2. `mix.instrument` to set the instrument's parameters.
+3. `midi.new_clip`, then `midi.note_add` for each note. Write `"$2.clip"` to use the clip id that step 2 returned. MIDI time runs at 960 ticks per quarter note at 120 BPM, so 1,920 ticks is one second.
+4. `mix.insert` for effects such as `room_reverb`, `plate_reverb`, `chorus`, `saturator`, `lofi` or `pitch_shifter`, and `automation` commands for sweeps.
+
+Artelvyn bounces `seconds` of the mix, resamples to `sample_rate`, folds to `mono` unless `channels` is `stereo`, removes DC offset, trims the silent tail, fades the last 6 ms, and normalizes the peak to `peak_dbfs` (−1 dBFS by default). The result is `sound.wav` (16-bit PCM), `sound.json` with duration, peak, RMS and onset, `waveform.png` for review, and the `.scraft` session as a `scene` artifact. QA fails a silent bounce, and warns about clipping before normalization, a start later than 120 ms, or a loop seam that clicks.
+
+`list_artcraft_commands` with `app: soundcraft` lists the allowed commands. With `contains: synth`, `reverb` or another name, it also lists the matching built-in instruments and effects with every parameter's range. Only built-in plug-ins play: `clap:`, `vst3:` and `au:` ids are refused, as are commands that import, record or bounce files. Examples: [sfx-coin.json](../examples/sfx-coin.json), [sfx-spell-cast.json](../examples/sfx-spell-cast.json), [sfx-impact.json](../examples/sfx-impact.json).
+
+Unity and Godot import the exported WAV as an audio clip. The Unreal plug-in imports it as a `SoundWave` named `SFX_sound`.
+
 ## Paint pixel art directly
 
 The README's hooded mage is a `painted-sprite`: pure 2D pixel art with no model or renderer. Its spec, [hooded-mage-cast.json](../examples/hooded-mage-cast.json), has four parts:

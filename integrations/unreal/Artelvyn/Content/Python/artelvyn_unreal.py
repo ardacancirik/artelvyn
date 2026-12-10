@@ -116,6 +116,8 @@ def plan_import(manifest_path: str, game_root: str = GAME_ROOT) -> ImportPlan:
         media = artifact["media_type"]
         if media == "image/png":
             items.append(ImportItem(source, target, _asset_name("T_", relative), "texture", role, texture_settings(role), tags))
+        elif media == "audio/wav":
+            items.append(ImportItem(source, target, _asset_name("SFX_", relative), "sound", role, {}, tags))
         elif media == "model/gltf-binary":
             # glTF import can create several assets, so each model gets its own folder.
             items.append(ImportItem(source, f"{target}/{_asset_name('', relative)}", _asset_name("", relative), "mesh", role, {}, tags))
@@ -151,7 +153,7 @@ def import_manifest(manifest_path: str, game_root: str = GAME_ROOT) -> str:
     library = unreal.EditorAssetLibrary
     first = plan.items[0]
     existing = f"{first.destination}/{first.name}"
-    if first.kind == "texture" and library.does_asset_exist(existing):
+    if first.kind in ("texture", "sound") and library.does_asset_exist(existing):
         if library.get_metadata_tag(library.load_asset(existing), MANIFEST_TAG) == plan.manifest_sha256:
             return "unchanged"
     tasks = []
@@ -159,7 +161,7 @@ def import_manifest(manifest_path: str, game_root: str = GAME_ROOT) -> str:
         task = unreal.AssetImportTask()
         task.set_editor_property("filename", item.source)
         task.set_editor_property("destination_path", item.destination)
-        if item.kind == "texture":
+        if item.kind in ("texture", "sound"):
             task.set_editor_property("destination_name", item.name)
         task.set_editor_property("automated", True)
         task.set_editor_property("replace_existing", True)

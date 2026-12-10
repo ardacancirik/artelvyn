@@ -32,7 +32,7 @@ STRUCTURE_FORMS: tuple[StructureForm, ...] = ("wall-section", "wall-corner", "ga
 BUILDING_FORMS: tuple[StructureForm, ...] = ("cottage", "longhouse", "storehouse")
 TowerSurface = Literal["stone", "timber", "roof"]
 ExportTarget = Literal["standard", "unity", "godot", "unreal"]
-AssetKind = Literal["pixel-sprite", "painted-sprite", "artcraft-render", "watchtower", "sprite-animation", "rigged-character", "terrain-tileset", "biome-layout",
+AssetKind = Literal["pixel-sprite", "painted-sprite", "artcraft-render", "sound-effect", "watchtower", "sprite-animation", "rigged-character", "terrain-tileset", "biome-layout",
                     "environment-prop", "pbr-material", "sprite-effect", "training-dataset", "retargeted-rig",
                     "parallax-background", "asset-pack", "rig-sprite-animation", "sprite-composite", "animation-composite",
                     "tower-state", "atlas-animation", "authored-rig-animation", "authored-rig-retarget", "image-to-3d",
@@ -176,7 +176,7 @@ class PropGeometry(OrthographicViews):
 class Generation(Record):
     recipe: Literal["sdxl-pixel", "sdxl-pose", "sd15", "pixel-restore", "blender-tower", "blender-rig",
                     "sprite-animation", "terrain-corners", "compose-biome", "blender-prop", "procedural-pbr",
-                    "procedural-effect", "pixel-paint", "artcraft-render", "prepare-dataset", "blender-retarget", "procedural-parallax", "compose-pack",
+                    "procedural-effect", "pixel-paint", "artcraft-render", "soundcraft-sfx", "prepare-dataset", "blender-retarget", "procedural-parallax", "compose-pack",
                     "blender-sprite-clip", "compose-sprite", "compose-animation", "blender-tower-state", "import-atlas",
                     "blender-authored-clip", "blender-authored-retarget", "triposr-mesh"] | None = None
     seed: Seed | None = None
@@ -592,9 +592,14 @@ ARTCRAFT_NAMESPACES: dict[str, frozenset[str]] = {
                               "object", "select", "edit", "align", "effect", "threeD", "artboard", "type", "text", "symbol",
                               "brush", "pattern", "recolor", "pathfinder", "shapeBuilder", "livePaint", "perspective",
                               "graphicStyle", "swatch", "charStyle", "paraStyle", "dimension", "shaper"}),
+    "soundcraft": frozenset({"track", "midi", "event", "mix", "clip", "edit", "automation", "markers"}),
 }
 ARTCRAFT_BLOCKED_WORDS = re.compile(r"import|export|save|open|load|publish|preset|plugin|script|macro|install|link|"
-                                    r"browse|reveal|expr|clipboard|print|font", re.IGNORECASE)
+                                    r"browse|reveal|expr|clipboard|print|font|bounce|insert_state|sibelius|record",
+                                    re.IGNORECASE)
+# Third-party plug-in ids load native code, so only built-in instruments and effects are accepted.
+EXTERNAL_PLUGIN = re.compile(r"^(clap|vst3|vst|au|lv2):", re.IGNORECASE)
+STEP_REFERENCE = re.compile(r"^\$(\d+)\.([A-Za-z_]+)$")
 ARTCRAFT_FILE_KEYS = frozenset({"path", "paths", "dir", "folder", "file", "files", "url", "uri", "database64",
                                 "src", "expression", "script", "code"})
 
@@ -617,7 +622,19 @@ def _file_keys(value: object) -> set[str]:
         return found
     if isinstance(value, list):
         return set().union(*(_file_keys(item) for item in value)) if value else set()
+    if isinstance(value, str) and EXTERNAL_PLUGIN.match(value):
+        return {"third-party plug-in"}
     return set()
+
+
+def _references(value: object) -> list[int]:
+    if isinstance(value, dict):
+        return [index for item in value.values() for index in _references(item)]
+    if isinstance(value, list):
+        return [index for item in value for index in _references(item)]
+    if isinstance(value, str) and (match := STEP_REFERENCE.match(value)):
+        return [int(match.group(1))]
+    return []
 
 
 class ArtCraftStep(Record):
@@ -672,6 +689,35 @@ class ArtCraftSpec(AssetSpecBase):
         if any(index >= self.geometry.frames for index in self.markers):
             raise ValueError("A marker must refer to a rendered frame")
         return self
+
+
+class SoundGeometry(Record):
+    seconds: Annotated[float, Field(ge=0.05, le=30)] = Field(description="Length of the bounce from the session start")
+    steps: tuple[ArtCraftStep, ...] = Field(min_length=1, max_length=500, description=(
+        "SoundCraft engine commands run in order on a new session: tracks, built-in instruments and effects, MIDI notes, "
+        "automation. A string parameter written \"$N.field\" takes that field of step N's result, such as \"$2.clip\"."))
+    sample_rate: Literal[22050, 44100, 48000] = 44100
+    channels: Literal["mono", "stereo"] = "mono"
+    peak_dbfs: Annotated[float, Field(ge=-24, le=-0.1)] = Field(default=-1.0, description="Normalize the peak to this level")
+    trim_silence: bool = Field(default=True, description="Cut the silent tail, keeping a short fade")
+    loop: bool = False
+
+    @model_validator(mode="after")
+    def safe_steps(self) -> SoundGeometry:
+        for index, step in enumerate(self.steps):
+            if not artcraft_command_allowed("soundcraft", step.command):
+                raise ValueError(f"Step {index}: {step.command} is not an allowed SoundCraft command")
+            if keys := _file_keys(step.params):
+                raise ValueError(f"Step {index}: parameters may not name files, code or plug-ins ({', '.join(sorted(keys))})")
+            if any(reference >= index for reference in _references(step.params)):
+                raise ValueError(f"Step {index}: a $N reference must name an earlier step")
+        return self
+
+
+class SoundSpec(AssetSpecBase):
+    """A game sound effect performed by SoundCraft's built-in instruments and effects, then measured and normalized."""
+    kind: Literal["sound-effect"]
+    geometry: SoundGeometry
 
 
 class DatasetReference(Record):
@@ -1029,7 +1075,7 @@ class StructureTransitionSpec(AssetSpecBase):
 
 
 AssetSpec = Annotated[SpriteSpec | TowerSpec | AnimationSpec | RigSpec | TerrainSpec | BiomeSpec | PropSpec | MaterialSpec |
-                      EffectSpec | PaintedSpriteSpec | ArtCraftSpec | DatasetSpec | RetargetSpec | ParallaxSpec | PackSpec | RigAnimationSpec | CompositeSpec |
+                      EffectSpec | PaintedSpriteSpec | ArtCraftSpec | SoundSpec | DatasetSpec | RetargetSpec | ParallaxSpec | PackSpec | RigAnimationSpec | CompositeSpec |
                       AnimatedCompositeSpec | TowerStateSpec | AtlasAnimationSpec | AuthoredRigAnimationSpec |
                       AuthoredRetargetSpec | ImageMeshSpec | StructureTransitionSpec | MeshRefineSpec,
                       Field(discriminator="kind")]

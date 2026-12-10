@@ -10,6 +10,7 @@ import json
 import os
 import subprocess
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 import numpy as np
 from PIL import Image
@@ -52,7 +53,8 @@ def version(cli: Path) -> str:
 
 def commands(cli: Path, app: str, contains: str | None = None) -> list[dict]:
     """The app's command catalogue, limited to the commands an artcraft-render spec may use."""
-    result = subprocess.run([str(cli), "commands", *(["--json"] if app == "effectcraft" else [])], capture_output=True,
+    result = subprocess.run([str(cli), "commands", *(["--json"] if app in ("effectcraft", "soundcraft") else [])],
+                            capture_output=True,
                             timeout=60, stdin=subprocess.DEVNULL,
                             creationflags=subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0)
     if result.returncode != 0:
@@ -60,9 +62,23 @@ def commands(cli: Path, app: str, contains: str | None = None) -> list[dict]:
     listed = json.loads(result.stdout.decode("utf-8"))
     items = listed if isinstance(listed, list) else listed.get("commands", [])
     needle = (contains or "").lower()
-    return [{"command": item["id"], "label": item.get("label"), "params": item.get("params")}
-            for item in items if artcraft_command_allowed(app, item["id"])
-            and (not needle or needle in item["id"].lower() or needle in str(item.get("label", "")).lower())]
+    listed = [{"command": item["id"], "label": item.get("label"), "params": item.get("params")}
+              for item in items if artcraft_command_allowed(app, item["id"])
+              and (not needle or needle in item["id"].lower() or needle in str(item.get("label", "")).lower())]
+    if app == "soundcraft":
+        # The built-in instruments and effects, with every parameter's range, for track.new, mix.instrument and mix.insert.
+        with TemporaryDirectory() as scratch:
+            result = subprocess.run([str(cli), "run", "--cmd", "engine.plugins"], capture_output=True, timeout=60,
+                                    stdin=subprocess.DEVNULL, cwd=scratch, env=_environment(Path(scratch)),
+                                    creationflags=subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0)
+        line = next((row for row in result.stdout.decode("utf-8").splitlines() if row.startswith("engine.plugins: ")), None)
+        for plugin in json.loads(line.split(": ", 1)[1]) if line else []:
+            if not needle or needle in plugin["id"] or needle in plugin["name"].lower() or needle in "plugin instrument effect":
+                listed.append({"plugin": plugin["id"], "label": plugin["name"], "category": plugin.get("category"),
+                               "instrument": plugin.get("instrument", False),
+                               "params": [{key: param.get(key) for key in ("id", "min", "max", "default", "unit", "choices")}
+                                          for param in plugin.get("params", [])]})
+    return listed
 
 
 def render_frames(spec: ArtCraftSpec, cli: Path, context: StepContext) -> list[Image.Image]:

@@ -181,6 +181,14 @@ WORKFLOWS = {
                          depends_on=("render",), timeout_s=30),
         ),
     ),
+    "soundcraft-sfx": Workflow(
+        workflow_id="soundcraft-sfx", version="1.0.0", kind="sound-effect",
+        steps=(
+            WorkflowStep(id="perform", operation="run-soundcraft-session", resource="cpu", timeout_s=180),
+            WorkflowStep(id="master", operation="trim-normalize-audio", resource="cpu", depends_on=("perform",), timeout_s=60),
+            WorkflowStep(id="validate", operation="validate-audio", resource="cpu", depends_on=("master",), timeout_s=30),
+        ),
+    ),
     "prepare-dataset": Workflow(
         workflow_id="prepare-dataset", version="1.0.0", kind="training-dataset",
         steps=(
@@ -229,6 +237,7 @@ def workflow_for(spec: AssetSpec) -> Workflow:
                "rigged-character": "blender-rig", "terrain-tileset": "terrain-corners", "biome-layout": "compose-biome",
                "environment-prop": "blender-prop", "pbr-material": "procedural-pbr", "sprite-effect": "procedural-effect",
                "painted-sprite": "pixel-paint", "artcraft-render": "artcraft-render",
+               "sound-effect": "soundcraft-sfx",
                "training-dataset": "prepare-dataset", "retargeted-rig": "blender-retarget",
                "parallax-background": "procedural-parallax", "asset-pack": "compose-pack",
                "rig-sprite-animation": "blender-sprite-clip", "sprite-composite": "compose-sprite",

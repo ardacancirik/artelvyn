@@ -126,11 +126,13 @@ def mcp_build(show, specs, port=18771):
         async with stdio_client(parameters) as (read, write), ClientSession(read, write) as client:
             await client.initialize()
             assert not (await client.call_tool("inspect_style_profile", {"style_id": "arcane"})).isError
-            for app in sorted({spec.geometry.app for spec in specs if spec.kind == "artcraft-render"}):
-                # An agent first reads which drawing commands the ArtCraft app accepts.
-                listed = await client.call_tool("list_artcraft_commands", {"app": app, "contains": "path"})
+            apps = {spec.geometry.app: "path" for spec in specs if spec.kind == "artcraft-render"}
+            apps.update({"soundcraft": "synth"} if any(spec.kind == "sound-effect" for spec in specs) else {})
+            for app, needle in sorted(apps.items()):
+                # An agent first reads which commands, instruments and effects the ArtCraft app accepts.
+                listed = await client.call_tool("list_artcraft_commands", {"app": app, "contains": needle})
                 assert not listed.isError and listed.structuredContent["result"], listed
-                print(f"MCP list_artcraft_commands {app}: {len(listed.structuredContent['result'])} path commands")
+                print(f"MCP list_artcraft_commands {app}: {len(listed.structuredContent['result'])} {needle} entries")
             for spec in specs:
                 body = spec.model_dump(mode="json")
                 checked = await client.call_tool("validate_asset_specification", {"spec": body})
@@ -260,6 +262,17 @@ def artcraft_scene(show):
         frames.append(canvas)
         timing.append(90)
     save_frames(frames, timing, show.output / "artcraft-assets.gif", scale=4)
+
+
+def sound_scene(show):
+    """Sound effects performed by SoundCraft through the MCP server: each WAV and its waveform go in docs/media."""
+    specs = [spec_file(name) for name in ("sfx-coin.json", "sfx-spell-cast.json", "sfx-impact.json")]
+    made = mcp_build(show, specs)
+    for spec in specs:
+        roles = {item.role: item for item in made[spec.asset_id].artifacts}
+        (show.output / f"{spec.asset_id}.wav").write_bytes(show.studio.blobs.read(PROJECT, roles["sound"].sha256))
+        (show.output / f"{spec.asset_id}.png").write_bytes(show.studio.blobs.read(PROJECT, roles["preview"].sha256))
+        print("wrote", f"{spec.asset_id}.wav")
 
 
 def wizard_scene(show, backdrop, target, name, rig_file, cast_file, bolt_file, burst_file, use_mcp=False):
@@ -454,6 +467,7 @@ def main():
     show.studio.add_style(StyleProfile.model_validate_json((EXAMPLES / "arcane-style.json").read_bytes()))
     painted_scene(show)
     artcraft_scene(show)
+    sound_scene(show)
     wizard_scene(show, backdrop, boulder, "wizard", "wizard-rig.json", "wizard-cast-sprites.json",
                  "fireball.json", "fire-burst.json")
 

@@ -49,11 +49,14 @@ def build_server(home: Path, port: int, project_id: str, token: str):
         return capabilities.model_copy(update={"project_id": project_id})
 
     @server.tool()
-    def list_artcraft_commands(app: Literal["anicraft", "effectcraft", "vectorcraft"], contains: str | None = None) -> list[dict]:
-        """List the drawing and animation commands an artcraft-render spec may run in AniCraft, EffectCraft or VectorCraft.
+    def list_artcraft_commands(app: Literal["anicraft", "effectcraft", "vectorcraft", "soundcraft"],
+                               contains: str | None = None) -> list[dict]:
+        """List the commands an artcraft-render spec (AniCraft, EffectCraft, VectorCraft) or a sound-effect spec
+        (SoundCraft) may run.
 
         Each entry has the command id, its label and a summary of its JSON parameters. Filter with contains, such as
-        draw, tween, bone or keys. Commands that touch files, plug-ins or scripts are not listed and are refused."""
+        draw, tween, bone, keys, midi or mix. For SoundCraft the list also has the built-in instruments and effects with
+        every parameter's range. Commands that touch files, plug-ins or scripts are not listed and are refused."""
         params = {"contains": contains} if contains else None
         return call("GET", f"/v1/artcraft/{app}/commands", params=params)
 

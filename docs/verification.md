@@ -130,6 +130,8 @@ A sign audit of the rig found the walk, run, attack and hurt clips bending elbow
 
 The ArtCraft integration was checked against AniCraft 0.3.0, EffectCraft and VectorCraft installed on this machine. Over MCP, an agent listed each app's allowed commands, then submitted the slime, arcane burst and potion examples. Each job ran the app headless, rendered its frames, converted them to palette pixel art, passed QA and was approved. Tests reject file, plug-in, script and preset commands and file-naming parameters, and confirm converted frames hold only palette colors.
 
+SoundCraft 0.21.0 performed the coin, spell cast and impact examples over MCP, after the agent listed the built-in instruments. Each job bounced, normalized to −1 dBFS, passed QA and was approved. A test measures the coin's two notes at 988 Hz and 1,319 Hz. Measuring note lengths this way showed that MIDI ticks are 960 per quarter note, and the guide says so.
+
 Edge browser checks at 1440 and 390 pixels covered local authentication, scope restrictions, PNG reference registration, CPU generation, image comparison, and applying an exact export plan. The browser stored neither the token nor project data in Web Storage.
 
 In a separate Edge run, a read-only grant loaded the bundled 3D viewer and an authenticated GLB with all external requests blocked. The test checked rendered pixels, drove the camera with a mouse drag, played and paused the retargeted clip, and returned to a PNG preview.

@@ -135,7 +135,8 @@ def load_settings(home: Path) -> Settings:
     return Settings.model_validate_json(path.read_bytes()) if path.is_file() else Settings()
 
 
-ARTCRAFT_APPS = {"anicraft": "AniCraft", "effectcraft": "EffectCraft", "vectorcraft": "VectorCraft"}
+ARTCRAFT_APPS = {"anicraft": "AniCraft", "effectcraft": "EffectCraft", "vectorcraft": "VectorCraft",
+                 "soundcraft": "SoundCraft"}
 
 
 def find_artcraft(configured: Path | None, app: str) -> Path | None:

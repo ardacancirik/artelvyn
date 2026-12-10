@@ -1,0 +1,82 @@
+{
+  "schema_version": "1.0.0",
+  "project_id": "medieval-strategy",
+  "asset_id": "sfx-impact",
+  "name": "Impact hit",
+  "kind": "sound-effect",
+  "description": "A punchy low hit layered from the drum synth's kick and snare",
+  "style_id": "arcane",
+  "geometry": {
+    "seconds": 0.7,
+    "steps": [
+      {
+        "command": "track.new",
+        "params": {
+          "kind": "instrument",
+          "name": "drums",
+          "instrument": "drum_synth"
+        }
+      },
+      {
+        "command": "mix.instrument",
+        "params": {
+          "track": "drums",
+          "plugin": "drum_synth",
+          "params": {
+            "kick_tune": -5,
+            "kick_decay": 300,
+            "snare_snappy": 80,
+            "snare_decay": 180,
+            "level": -3
+          }
+        }
+      },
+      {
+        "command": "midi.new_clip",
+        "params": {
+          "track": "drums",
+          "start": 0,
+          "length": {
+            "seconds": 0.5
+          }
+        }
+      },
+      {
+        "command": "midi.note_add",
+        "params": {
+          "clip": "$2.clip",
+          "pitch": 36,
+          "start_ticks": 0,
+          "length_ticks": 240,
+          "velocity": 127
+        }
+      },
+      {
+        "command": "midi.note_add",
+        "params": {
+          "clip": "$2.clip",
+          "pitch": 38,
+          "start_ticks": 0,
+          "length_ticks": 240,
+          "velocity": 110
+        }
+      },
+      {
+        "command": "mix.insert",
+        "params": {
+          "track": "drums",
+          "slot": 0,
+          "plugin": "saturator"
+        }
+      }
+    ]
+  },
+  "generation": {
+    "recipe": "soundcraft-sfx",
+    "seed": 1
+  },
+  "output": {
+    "target": "godot",
+    "destination": "generated"
+  }
+}

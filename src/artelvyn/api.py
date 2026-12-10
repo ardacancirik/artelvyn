@@ -167,7 +167,7 @@ def create_app(studio: Studio, admin_token: str, *, clock: Callable[[], float] =
     def artcraft_commands(app_id: str, auth: Actor, contains: str | None = None) -> list[dict]:
         auth.require("read")
         if app_id not in ARTCRAFT_APPS:
-            raise ArtelvynError("NOT_FOUND", "Use anicraft, effectcraft or vectorcraft")
+            raise ArtelvynError("NOT_FOUND", "Use anicraft, effectcraft, vectorcraft or soundcraft")
         cli = find_artcraft(studio.settings.artcraft, app_id)
         if cli is None:
             raise ArtelvynError("PROVIDER_NOT_READY", f"The ArtCraft {app_id} app is not installed")

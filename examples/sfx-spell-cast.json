@@ -1,0 +1,120 @@
+{
+  "schema_version": "1.0.0",
+  "project_id": "medieval-strategy",
+  "asset_id": "sfx-spell-cast",
+  "name": "Spell cast",
+  "kind": "sound-effect",
+  "description": "A rising, gliding synth swirl with chorus and plate reverb for casting a spell",
+  "style_id": "arcane",
+  "geometry": {
+    "seconds": 1.8,
+    "steps": [
+      {
+        "command": "track.new",
+        "params": {
+          "kind": "instrument",
+          "name": "swirl",
+          "instrument": "subtractive_synth"
+        }
+      },
+      {
+        "command": "mix.instrument",
+        "params": {
+          "track": "swirl",
+          "plugin": "subtractive_synth",
+          "params": {
+            "osc1_wave": 0,
+            "osc2_wave": 1,
+            "osc2_semitones": 7,
+            "osc2_detune": 20,
+            "cutoff": 600,
+            "resonance": 60,
+            "filter_env_amount": 80,
+            "filter_attack": 300,
+            "filter_decay": 600,
+            "amp_attack": 30,
+            "amp_decay": 600,
+            "amp_sustain": 40,
+            "amp_release": 400,
+            "glide": 350,
+            "level": -8
+          }
+        }
+      },
+      {
+        "command": "midi.new_clip",
+        "params": {
+          "track": "swirl",
+          "start": 0,
+          "length": {
+            "seconds": 1.2
+          }
+        }
+      },
+      {
+        "command": "midi.note_add",
+        "params": {
+          "clip": "$2.clip",
+          "pitch": 60,
+          "start_ticks": 0,
+          "length_ticks": 240,
+          "velocity": 110
+        }
+      },
+      {
+        "command": "midi.note_add",
+        "params": {
+          "clip": "$2.clip",
+          "pitch": 67,
+          "start_ticks": 240,
+          "length_ticks": 240,
+          "velocity": 110
+        }
+      },
+      {
+        "command": "midi.note_add",
+        "params": {
+          "clip": "$2.clip",
+          "pitch": 72,
+          "start_ticks": 480,
+          "length_ticks": 240,
+          "velocity": 110
+        }
+      },
+      {
+        "command": "midi.note_add",
+        "params": {
+          "clip": "$2.clip",
+          "pitch": 79,
+          "start_ticks": 720,
+          "length_ticks": 1200,
+          "velocity": 120
+        }
+      },
+      {
+        "command": "mix.insert",
+        "params": {
+          "track": "swirl",
+          "slot": 0,
+          "plugin": "chorus"
+        }
+      },
+      {
+        "command": "mix.insert",
+        "params": {
+          "track": "swirl",
+          "slot": 1,
+          "plugin": "plate_reverb"
+        }
+      }
+    ]
+  },
+  "generation": {
+    "recipe": "soundcraft-sfx",
+    "seed": 1
+  },
+  "output": {
+    "target": "godot",
+    "destination": "generated"
+  }
+}

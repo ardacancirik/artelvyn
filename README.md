@@ -29,8 +29,8 @@ Ask Claude Code or Codex for a watchtower, a walking soldier or a forest road. A
 
 Artelvyn is a job queue and asset registry for game art that runs entirely on your own machine.
 
-- **You or your agent describe an asset** as a small JSON spec: a tower, a prop, a rigged character, a terrain set, an effect.
-- **Artelvyn makes it** with Blender, the ArtCraft apps (AniCraft, EffectCraft, VectorCraft), procedural generators, and optionally local AI models (SDXL through ComfyUI, TripoSR for image-to-3D).
+- **You or your agent describe an asset** as a small JSON spec: a tower, a prop, a rigged character, a terrain set, an effect, a sound.
+- **Artelvyn makes it** with Blender, the ArtCraft apps (AniCraft, EffectCraft, VectorCraft, SoundCraft), procedural generators, and optionally local AI models (SDXL through ComfyUI, TripoSR for image-to-3D).
 - **Every result is checked** for palette, pixel grid, pivots, triangle counts, frame timing and mesh validity, then stored as an immutable, hash-addressed revision.
 - **A person approves it.** Agents can generate, but only someone with a review grant can approve, and only approved revisions export.
 - **Exports go straight into your engine** with import metadata for Unity, Godot 4 and Unreal Engine 5.
@@ -43,6 +43,7 @@ Nothing is uploaded. There are no accounts and no API keys. Model weights are ne
 |---|---|
 | <img src="docs/media/hooded-mage-cast.png" alt="Hand-painted hooded mage cast frames on black"> | **Hand-painted pixel art.** A `painted-sprite` spec holds a legend of palette keys, layers written one character per pixel, and frames that move, reorder and recolor those layers. Agents paint exactly the pixels they mean; Artelvyn composes the frames, adds the outline, checks the palette and exports the sheet. |
 | <img src="docs/media/artcraft-assets.gif" alt="A bouncing slime, an arcane burst and a potion icon drawn by ArtCraft apps"> | **ArtCraft apps.** Agents draw and animate in AniCraft (2D vector animation with tweens and bones), EffectCraft (keyframed effects) and VectorCraft (vector art), run headless. Artelvyn renders the frames, turns them into palette pixel art if asked, checks them and keeps the source document. [How it works](docs/guide.md#draw-with-the-artcraft-apps) |
+| [<img src="docs/media/sfx-coin.png" width="200" alt="Coin pickup waveform">](docs/media/sfx-coin.wav) [<img src="docs/media/sfx-spell-cast.png" width="200" alt="Spell cast waveform">](docs/media/sfx-spell-cast.wav) [<img src="docs/media/sfx-impact.png" width="200" alt="Impact waveform">](docs/media/sfx-impact.wav) | **Sound effects.** Agents play SoundCraft's built-in synth, drum synth and effects with MIDI notes. Artelvyn bounces the mix, trims the tail, normalizes the peak, checks for silence, clipping and late starts, and exports a 16-bit WAV with a waveform preview. Click a waveform to hear it: [coin](docs/media/sfx-coin.wav), [spell cast](docs/media/sfx-spell-cast.wav), [impact](docs/media/sfx-impact.wav). [How it works](docs/guide.md#make-sound-effects-with-soundcraft) |
 | <img src="docs/media/wizard-cast.png" alt="Wizard cast animation frames"> | **Spellcasters.** A robed wizard with hat, beard and staff, rigged in Blender. The cast clip marks the release frame and records the throwing hand on every frame, so the game knows where to spawn the fireball. [How to make one](docs/guide.md#make-a-spellcaster-with-a-fireball) |
 | <img src="docs/media/watchtower-views.png" alt="Eight views of a watchtower"> | **Buildings in eight directions.** One shared pivot and pixels-per-unit, an editable `.blend`, and a GLB. |
 | <img src="docs/media/watchtower-states.png" alt="Watchtower from foundation to ruin"> | **Construction and damage states.** Foundation, framed, built, reinforced, damaged and ruined, plus animated build-up, collapse and dither transitions between any two. |
@@ -79,7 +80,7 @@ flowchart LR
         P["Procedural<br/>(CPU)"]
         G["ComfyUI + SDXL<br/>(optional GPU)"]
         T["TripoSR<br/>(optional GPU)"]
-        AC["ArtCraft apps<br/>AniCraft · EffectCraft · VectorCraft"]
+        AC["ArtCraft apps<br/>AniCraft · EffectCraft<br/>VectorCraft · SoundCraft"]
     end
     E["Unity / Godot / Unreal<br/>project"]
 
@@ -144,6 +145,7 @@ All five share one job queue and one registry, so you can queue from an agent an
 | Buildings, props, rigs, motions, sprite sheets from rigs | | ✅ | | | |
 | Retopology and PBR baking | | ✅ | | | |
 | 2D vector animation, keyframed effects and vector art | | | ✅ | | |
+| Game sound effects | | | ✅ | | |
 | Pixel sprites and poses from text | | | | ✅ | |
 | LoRA training and evaluation | | | | ✅ | |
 | 3D from an image | | ✅ | | | ✅ |

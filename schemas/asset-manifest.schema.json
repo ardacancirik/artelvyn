@@ -3118,6 +3118,7 @@
                 "procedural-effect",
                 "pixel-paint",
                 "artcraft-render",
+                "soundcraft-sfx",
                 "prepare-dataset",
                 "blender-retarget",
                 "procedural-parallax",
@@ -5247,6 +5248,7 @@
               "retargeted-rig": "#/$defs/RetargetSpec",
               "rig-sprite-animation": "#/$defs/RigAnimationSpec",
               "rigged-character": "#/$defs/RigSpec",
+              "sound-effect": "#/$defs/SoundSpec",
               "sprite-animation": "#/$defs/AnimationSpec",
               "sprite-composite": "#/$defs/CompositeSpec",
               "sprite-effect": "#/$defs/EffectSpec",
@@ -5291,6 +5293,9 @@
             },
             {
               "$ref": "#/$defs/ArtCraftSpec"
+            },
+            {
+              "$ref": "#/$defs/SoundSpec"
             },
             {
               "$ref": "#/$defs/DatasetSpec"
@@ -6414,6 +6419,191 @@
         "source_artifact"
       ],
       "title": "SheetFrame",
+      "type": "object"
+    },
+    "SoundGeometry": {
+      "additionalProperties": false,
+      "properties": {
+        "seconds": {
+          "description": "Length of the bounce from the session start",
+          "maximum": 30,
+          "minimum": 0.05,
+          "title": "Seconds",
+          "type": "number"
+        },
+        "steps": {
+          "description": "SoundCraft engine commands run in order on a new session: tracks, built-in instruments and effects, MIDI notes, automation. A string parameter written \"$N.field\" takes that field of step N's result, such as \"$2.clip\".",
+          "items": {
+            "$ref": "#/$defs/ArtCraftStep"
+          },
+          "maxItems": 500,
+          "minItems": 1,
+          "title": "Steps",
+          "type": "array"
+        },
+        "sample_rate": {
+          "default": 44100,
+          "enum": [
+            22050,
+            44100,
+            48000
+          ],
+          "title": "Sample Rate",
+          "type": "integer"
+        },
+        "channels": {
+          "default": "mono",
+          "enum": [
+            "mono",
+            "stereo"
+          ],
+          "title": "Channels",
+          "type": "string"
+        },
+        "peak_dbfs": {
+          "default": -1.0,
+          "description": "Normalize the peak to this level",
+          "maximum": -0.1,
+          "minimum": -24,
+          "title": "Peak Dbfs",
+          "type": "number"
+        },
+        "trim_silence": {
+          "default": true,
+          "description": "Cut the silent tail, keeping a short fade",
+          "title": "Trim Silence",
+          "type": "boolean"
+        },
+        "loop": {
+          "default": false,
+          "title": "Loop",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "seconds",
+        "steps"
+      ],
+      "title": "SoundGeometry",
+      "type": "object"
+    },
+    "SoundSpec": {
+      "additionalProperties": false,
+      "description": "A game sound effect performed by SoundCraft's built-in instruments and effects, then measured and normalized.",
+      "properties": {
+        "schema_version": {
+          "const": "1.0.0",
+          "default": "1.0.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "project_id": {
+          "maxLength": 80,
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "title": "Project Id",
+          "type": "string"
+        },
+        "asset_id": {
+          "maxLength": 80,
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "title": "Asset Id",
+          "type": "string"
+        },
+        "name": {
+          "maxLength": 160,
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "description": {
+          "maxLength": 8000,
+          "minLength": 1,
+          "title": "Description",
+          "type": "string"
+        },
+        "style_id": {
+          "maxLength": 80,
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "title": "Style Id",
+          "type": "string"
+        },
+        "style_version": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Style Version"
+        },
+        "faction": {
+          "anyOf": [
+            {
+              "maxLength": 80,
+              "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Faction"
+        },
+        "family_id": {
+          "anyOf": [
+            {
+              "maxLength": 80,
+              "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Family Id"
+        },
+        "depends_on": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/AssetRevision"
+          },
+          "title": "Depends On",
+          "type": "array"
+        },
+        "art": {
+          "$ref": "#/$defs/Art"
+        },
+        "generation": {
+          "$ref": "#/$defs/Generation"
+        },
+        "output": {
+          "$ref": "#/$defs/OutputSpec"
+        },
+        "kind": {
+          "const": "sound-effect",
+          "title": "Kind",
+          "type": "string"
+        },
+        "geometry": {
+          "$ref": "#/$defs/SoundGeometry"
+        }
+      },
+      "required": [
+        "project_id",
+        "asset_id",
+        "name",
+        "description",
+        "style_id",
+        "kind",
+        "geometry"
+      ],
+      "title": "SoundSpec",
       "type": "object"
     },
     "SpriteGeometry": {
@@ -7579,6 +7769,7 @@
             "pixel-sprite",
             "painted-sprite",
             "artcraft-render",
+            "sound-effect",
             "watchtower",
             "sprite-animation",
             "rigged-character",
