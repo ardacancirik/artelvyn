@@ -5,6 +5,11 @@
   "parallax.png",
   "pbr-material.png",
   "retopology-bake.png",
+  "shadow-mage-cast.png",
+  "shadow-mage-spell.gif",
+  "shadow-mage-turntable.gif",
+  "shadow-mage-views.png",
+  "shadow-mage-walk.gif",
   "soldier-attack.gif",
   "soldier-jump.gif",
   "soldier-run.gif",
@@ -16,7 +21,8 @@
   "watchtower-turntable.gif",
   "watchtower-views.png",
   "wizard-cast.png",
-  "wizard-fireball.gif",
+  "wizard-spell.gif",
   "wizard-turntable.gif",
+  "wizard-views.png",
   "wizard-walk.gif"
 ]

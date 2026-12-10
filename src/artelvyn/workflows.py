@@ -50,7 +50,7 @@ WORKFLOWS = {
         ),
     ),
     "blender-rig": Workflow(
-        workflow_id="blender-rig", version="1.3.0", kind="rigged-character",
+        workflow_id="blender-rig", version="1.4.0", kind="rigged-character",
         steps=(
             WorkflowStep(id="generate", operation="blender-rig", resource="cpu", timeout_s=360),
             WorkflowStep(id="process", operation="normalize-views", resource="cpu",

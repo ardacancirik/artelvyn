@@ -124,6 +124,10 @@ A robed wizard rig with a staff rendered eight views and idle, walk and cast cli
 
 Rendering the wizard exposed mirrored lateral views: characters rendered for `e` faced screen left. Rig, sprite clip, authored clip, prop and tower cameras now share one convention, and their workflow versions were raised.
 
+The hooded shadow mage, its cast and walk sheets and the void bolt and burst were submitted, polled, inspected and approved through MCP tool calls against a running service, then composed into the README scene. Every job passed QA.
+
+A sign audit of the rig found the walk, run, attack and hurt clips bending elbows backward and the attack swinging behind the body, and the attack and hurt clips hyperextending knees. Probing bones in Blender confirmed negative X moves every limb forward. The clips were corrected, and rig jobs now reject clips that bend an elbow or knee against the joint. The staff now passes through a closed fist in front of the wrist instead of along the forearm.
+
 Edge browser checks at 1440 and 390 pixels covered local authentication, scope restrictions, PNG reference registration, CPU generation, image comparison, and applying an exact export plan. The browser stored neither the token nor project data in Web Storage.
 
 In a separate Edge run, a read-only grant loaded the bundled 3D viewer and an authenticated GLB with all external requests blocked. The test checked rendered pixels, drove the camera with a mouse drag, played and paused the retargeted clip, and returned to a PNG preview.

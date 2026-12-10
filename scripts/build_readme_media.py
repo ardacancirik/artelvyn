@@ -93,29 +93,104 @@ def paste(canvas, sprite, x, y):
     canvas.alpha_composite(sprite, (round(x), round(y)))
 
 
-def wizard_scene(show, backdrop, target):
-    """A wizard casts at a boulder: real cast cels, hand positions from the rig, fireball and impact effects."""
-    show.studio.add_style(StyleProfile.model_validate_json((EXAMPLES / "arcane-style.json").read_bytes()))
-    rig = show.run(spec_file("wizard-rig.json"))
+def ground_shadow(canvas, center_x, ground, width):
+    """A soft dark oval under a character, as pixel-art scenes use to seat sprites on the ground."""
+    layer = Image.new("RGBA", canvas.size, (0, 0, 0, 0))
+    ImageDraw.Draw(layer).ellipse((round(center_x - width / 2), ground - 3, round(center_x + width / 2), ground + 3),
+                                  fill=(10, 6, 18, 110))
+    canvas.alpha_composite(layer)
+
+
+def mcp_build(show, specs, port=18771):
+    """Create, check and approve assets through the project MCP server, the way Claude Code or Codex would."""
+    import asyncio
+    import os
+    import signal
+    import subprocess
+    import sys
+    import time
+    from mcp import ClientSession, StdioServerParameters
+    from mcp.client.stdio import stdio_client
+    from artelvyn.api import create_grant
+    from artelvyn.client import ArtelvynClient
+    from artelvyn.errors import ArtelvynError
+
+    home = show.studio.home
+    token_file = home / "showcase-agent.token"
+    token_file.write_text(create_grant(show.studio, PROJECT, {"read", "generate", "review"}), encoding="utf-8")
+    command = ["-m", "artelvyn", "--home", str(home), "--port", str(port)]
+
+    async def session():
+        parameters = StdioServerParameters(command=sys.executable,
+                                           args=command + ["mcp", "--project", PROJECT, "--token-file", str(token_file)])
+        async with stdio_client(parameters) as (read, write), ClientSession(read, write) as client:
+            await client.initialize()
+            assert not (await client.call_tool("inspect_style_profile", {"style_id": "arcane"})).isError
+            for spec in specs:
+                body = spec.model_dump(mode="json")
+                checked = await client.call_tool("validate_asset_specification", {"spec": body})
+                assert not checked.isError, checked
+                job = await client.call_tool("submit_job", {"spec": body, "request_id": str(uuid4())})
+                assert not job.isError, job
+                job_id = job.structuredContent["job_id"]
+                while True:
+                    status = (await client.call_tool("get_job_status", {"job_id": job_id})).structuredContent
+                    if status["state"] not in ("queued", "running"):
+                        break
+                    await asyncio.sleep(0.5)
+                assert status["state"] == "succeeded", status
+                result = (await client.call_tool("inspect_job_result", {"job_id": job_id})).structuredContent
+                assert result["manifest"]["qa"]["passed"], result["manifest"]["qa"]
+                review = await client.call_tool("review_asset", {"review": {
+                    "manifest_digest": result["manifest_digest"], "decision": "approved"}})
+                assert not review.isError, review
+                print(f"MCP {spec.asset_id}: QA passed, approved")
+
+    with (home / "showcase-service.log").open("w", encoding="utf-8") as log:
+        process = subprocess.Popen([sys.executable, *command, "serve"], stdout=log, stderr=subprocess.STDOUT,
+                                   creationflags=subprocess.CREATE_NEW_PROCESS_GROUP if os.name == "nt" else 0)
+        try:
+            for _ in range(200):
+                try:
+                    with ArtelvynClient(home, port) as client:
+                        client.request("GET", "/v1/capabilities")
+                    break
+                except ArtelvynError:
+                    time.sleep(0.25)
+            asyncio.run(session())
+        finally:
+            process.send_signal(signal.CTRL_BREAK_EVENT if os.name == "nt" else signal.SIGTERM)
+            process.wait(timeout=60)
+    return {spec.asset_id: show.studio.asset_revision(PROJECT, spec.asset_id, 1).manifest for spec in specs}
+
+
+def wizard_scene(show, backdrop, target, name, rig_file, cast_file, bolt_file, burst_file, use_mcp=False):
+    """A caster throws a spell at a boulder: real cast cels, the throwing hand from the rig, bolt and impact effects."""
+    cast_spec = spec_file(cast_file)
+    walk_spec = cast_spec.model_copy(update={"asset_id": f"{cast_spec.asset_id}-walk", "clip": "walk", "loop": True,
+                                             "frame_count": 8, "markers": {}})
+    specs = [spec_file(rig_file), cast_spec, walk_spec, spec_file(bolt_file), spec_file(burst_file)]
+    if use_mcp:
+        made = mcp_build(show, specs)
+    else:
+        made = {spec.asset_id: show.run(spec) for spec in specs}
+    rig, cast, walk, bolt, impact = (made[spec.asset_id] for spec in specs)
     views = show.views(rig)
     order = ("n", "ne", "e", "se", "s", "sw", "w", "nw")
-    show.gif([views[d] for d in order], [200] * 8, "wizard-turntable.gif")
-    cast_spec = spec_file("wizard-cast-sprites.json")
-    cast = show.run(cast_spec)
-    walk = show.run(cast_spec.model_copy(update={"asset_id": "fire-wizard-walk", "clip": "walk", "loop": True,
-                                                 "frame_count": 8, "markers": {}}))
+    show.gif([views[d] for d in order], [200] * 8, f"{name}-turntable.gif")
     frames, durations = show.frames(walk)
-    show.gif(frames * 2, durations * 2, "wizard-walk.gif")
+    show.gif(frames * 2, durations * 2, f"{name}-walk.gif")
     cels, _ = show.frames(cast)
     sheet = next(item for item in cast.artifacts if item.role == "sprite-sheet")
     track = json.loads(show.studio.blobs.read(PROJECT, next(a for a in cast.artifacts if a.role == "animation-attachments").sha256))
     starts = [frame["start_ms"] for frame in track["frames"]]
     hands = [frame["points_px"]["left-hand"] for frame in track["frames"]]
     release = next(index for index, frame in enumerate(sheet.atlas.frames) if "release-spell" in frame.events)
-    ball, _ = show.frames(show.run(spec_file("fireball.json")))
-    burst, burst_ms = show.frames(show.run(spec_file("fire-burst.json")))
-    fire = json.loads((EXAMPLES / "fireball.json").read_text())["geometry"]
+    ball, _ = show.frames(bolt)
+    burst, burst_ms = show.frames(impact)
+    fire = json.loads((EXAMPLES / bolt_file).read_text())["geometry"]
     core = (fire["sprite_px"] * 0.7, fire["sprite_px"] * 0.5)
+    holds_orb = spec_file(rig_file).geometry.offhand == "orb"
 
     backdrop = backdrop.crop((60, 0, 380, backdrop.height))
     target = target.crop(target.getbbox())
@@ -134,10 +209,12 @@ def wizard_scene(show, backdrop, target):
         canvas = backdrop.convert("RGBA").copy()
         index = max(i for i, start in enumerate(starts) if start <= min(time, clip_ms - 1))
         hand = (wizard_x + hands[index][0], wizard_y + hands[index][1])
+        ground_shadow(canvas, wizard_x + cel.pivot_x, ground, 34)
+        ground_shadow(canvas, target_x + target.width / 2, ground, target.width * 0.9)
         paste(canvas, target, target_x, target_y)
         paste(canvas, cels[index], wizard_x, wizard_y)
-        if time < starts[release] and time >= starts[max(0, release - 3)]:
-            # Charging: the fireball forms in the throwing hand.
+        if not holds_orb and starts[max(0, release - 3)] <= time < starts[release]:
+            # Charging: the spell forms in the throwing hand.
             charge = burst[0] if (time // tick) % 2 else ball[0].crop((22, 12, 46, 36))
             paste(canvas, charge, hand[0] - charge.width / 2, hand[1] - charge.height / 2)
         elif time >= starts[release] and burst_from is None:
@@ -160,8 +237,9 @@ def wizard_scene(show, backdrop, target):
         scene.append(canvas)
         timing.append(tick)
         time += tick
-    save_frames(scene, timing, show.output / "wizard-fireball.gif")
-    show.save(strip([cels[i] for i in range(0, len(cels), 2)], scale=2), "wizard-cast.png")
+    save_frames(scene, timing, show.output / f"{name}-spell.gif")
+    show.save(strip([cels[i] for i in range(0, len(cels), 2)], scale=2), f"{name}-cast.png")
+    show.save(strip([views[d] for d in ("e", "se", "s", "sw", "w")], scale=2), f"{name}-views.png")
 
 
 def strip(images, scale=2, gap=8, height=None):
@@ -274,7 +352,12 @@ def main():
     # A fire wizard casting at a boulder in front of the dusk forest.
     boulder = show.views(show.run(BatchSubmission.model_validate_json((EXAMPLES / "forest-props.json").read_bytes()).items[1].spec
                                   .model_copy(update={"asset_id": "target-boulder"})))["e"]
-    wizard_scene(show, show.image(next(a for a in parallax.artifacts if a.role == "preview")), boulder)
+    backdrop = show.image(next(a for a in parallax.artifacts if a.role == "preview"))
+    show.studio.add_style(StyleProfile.model_validate_json((EXAMPLES / "arcane-style.json").read_bytes()))
+    wizard_scene(show, backdrop, boulder, "shadow-mage", "shadow-mage-rig.json", "shadow-mage-cast-sprites.json",
+                 "void-bolt.json", "void-burst.json", use_mcp=True)
+    wizard_scene(show, backdrop, boulder, "wizard", "wizard-rig.json", "wizard-cast-sprites.json",
+                 "fireball.json", "fire-burst.json")
 
     # Retopology and PBR bake of the watchtower mesh.
     refined = show.run(MeshRefineSpec(kind="mesh-refine", project_id=PROJECT, asset_id="tower-game-ready", name="Tower",

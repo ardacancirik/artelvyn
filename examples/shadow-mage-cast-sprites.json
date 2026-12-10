@@ -1,0 +1,31 @@
+{
+  "schema_version": "1.0.0",
+  "project_id": "medieval-strategy",
+  "asset_id": "shadow-mage-cast",
+  "name": "Shadow mage casting",
+  "kind": "rig-sprite-animation",
+  "description": "Render the hooded mage throwing its spell orb, facing east",
+  "style_id": "arcane",
+  "faction": "shadow-mage",
+  "source": {
+    "asset_id": "shadow-mage-rig",
+    "revision": 1
+  },
+  "clip": "cast",
+  "direction": "e",
+  "frame_count": 12,
+  "loop": false,
+  "markers": {
+    "7": [
+      "release-spell"
+    ]
+  },
+  "generation": {
+    "recipe": "blender-sprite-clip",
+    "seed": 5
+  },
+  "output": {
+    "target": "godot",
+    "destination": "generated"
+  }
+}

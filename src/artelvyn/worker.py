@@ -36,7 +36,8 @@ from .godot import (animation_scene, biome_scene, layered_animation_scene, mater
 from .materials import generate_material, validate_material
 from .openraster import write_layers, write_openraster
 from .parallax import generate_parallax, validate_parallax
-from .pixels import apply_palette, png_bytes, read_png, restore_sprite, rgb, validate_glb, validate_sprite
+from .pixels import (apply_palette, finish_pixel_art, png_bytes, read_png, restore_sprite, rgb, validate_glb,
+                     validate_sprite)
 from .pose import PoseGuide, flatten_guide
 from .providers import BlenderProvider, ComfyProvider, ImageProvider, StepContext
 from .rig import rig_metadata
@@ -805,7 +806,8 @@ class Worker:
             with read_png((context.directory / filename).read_bytes()) as source:
                 if source.size != (size[0] * 2, size[1] * 2):
                     raise ArtelvynError("VALIDATION_FAILED", f"The Blender frame {index} has an unexpected canvas size")
-                sprite = apply_palette(np.asarray(source.resize(size, Image.Resampling.BOX)), plan.art.palette)
+                sprite = finish_pixel_art(apply_palette(np.asarray(source.resize(size, Image.Resampling.BOX)), plan.art.palette),
+                                          plan.art.palette, plan.art.outline)
             qa = validate_sprite(sprite, size, plan.art.palette)
             findings.extend(finding.model_copy(update={"message": f"{filename} · {finding.message}"}) for finding in qa.findings)
             content = png_bytes(sprite)
@@ -942,7 +944,7 @@ class Worker:
             context.check()
             raw = read_png((context.directory / f"raw-{direction}.png").read_bytes())
             downsized = raw.resize((width, width), Image.Resampling.BOX)
-            sprite = apply_palette(np.asarray(downsized), plan.art.palette)
+            sprite = finish_pixel_art(apply_palette(np.asarray(downsized), plan.art.palette), plan.art.palette, plan.art.outline)
             bounds = sprite.getbbox()
             if bounds is None:
                 raise ArtelvynError("VALIDATION_FAILED", f"Blender produced an empty view for {direction}")

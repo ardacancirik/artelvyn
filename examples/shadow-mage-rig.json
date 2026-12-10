@@ -1,0 +1,41 @@
+{
+  "schema_version": "1.0.0",
+  "project_id": "medieval-strategy",
+  "asset_id": "shadow-mage-rig",
+  "name": "Shadow mage rig",
+  "kind": "rigged-character",
+  "description": "A hooded mage in a deep violet robe with a glowing crystal staff and a green spell orb over the left palm",
+  "style_id": "arcane",
+  "faction": "shadow-mage",
+  "geometry": {
+    "height_m": 1.8,
+    "build": "standard",
+    "sprite_px": 96,
+    "directions": [
+      "n",
+      "ne",
+      "e",
+      "se",
+      "s",
+      "sw",
+      "w",
+      "nw"
+    ],
+    "clips": [
+      "idle",
+      "walk",
+      "cast"
+    ],
+    "outfit": "hooded",
+    "held": "staff",
+    "offhand": "orb"
+  },
+  "generation": {
+    "recipe": "blender-rig",
+    "seed": 5
+  },
+  "output": {
+    "target": "standard",
+    "destination": "generated"
+  }
+}

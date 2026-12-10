@@ -25,7 +25,7 @@ def test_robed_outfit_rules_keep_existing_rig_digests():
     assert "outfit" not in RigGeometry().model_dump() and "held" not in RigGeometry().model_dump()
     robed = RigGeometry(outfit="robed", held="staff")
     assert robed.model_dump()["outfit"] == "robed" and robed.model_dump()["held"] == "staff"
-    with pytest.raises(ValidationError, match="robed outfit"):
+    with pytest.raises(ValidationError, match="robed and hooded outfits"):
         RigGeometry(held="staff")
     for name in ("wizard-rig.json", "wizard-cast-sprites.json", "fireball.json", "fire-burst.json"):
         assert example(name).style_id == "arcane"
@@ -82,3 +82,37 @@ def test_wizard_casts_toward_east_with_a_planted_staff(tmp_path):
     # Facing east, the throwing hand reaches to screen right of the body while the staff hand barely moves.
     assert thrown["left-hand"][0] > pivot + 8
     assert abs(thrown["right-hand"][1] - rest["right-hand"][1]) < sheet.cel.height * 0.15
+
+
+def test_hooded_caster_rules_and_examples():
+    mage = example("shadow-mage-rig.json")
+    assert (mage.geometry.outfit, mage.geometry.held, mage.geometry.offhand) == ("hooded", "staff", "orb")
+    assert "offhand" not in RigGeometry(outfit="hooded").model_dump()
+    with pytest.raises(ValidationError, match="robed and hooded outfits"):
+        RigGeometry(offhand="orb")
+    for name in ("shadow-mage-cast-sprites.json", "void-bolt.json", "void-burst.json"):
+        assert example(name).style_id == "arcane"
+
+
+def test_pixel_art_finish_outlines_and_removes_noise():
+    from PIL import Image
+
+    from artelvyn.pixels import finish_pixel_art, rgb
+
+    palette = ("#120B1A", "#3A2152", "#5B2D86", "#B57BE8")
+    image = Image.new("RGBA", (12, 12))
+    for x in range(3, 9):
+        for y in range(3, 9):
+            image.putpixel((x, y), (*rgb("#5B2D86"), 255))
+    image.putpixel((5, 5), (*rgb("#B57BE8"), 255))   # a one-pixel speck inside a flat area
+    image.putpixel((0, 11), (*rgb("#B57BE8"), 255))  # a stray pixel outside the silhouette
+    plain = finish_pixel_art(image, palette, None)
+    assert plain.getpixel((5, 5))[:3] == rgb("#5B2D86") and plain.getpixel((0, 11))[3] == 0
+    outlined = np.asarray(finish_pixel_art(image, palette, "selective"))
+    ring = [(2, y) for y in range(3, 9)] + [(x, 2) for x in range(3, 9)]
+    assert all(outlined[y, x, 3] == 255 for x, y in ring)
+    # The line is a darker swatch of the robe it touches, and every pixel stays in the palette.
+    assert tuple(outlined[2, 5, :3]) in {rgb("#120B1A"), rgb("#3A2152")}
+    colours = {tuple(pixel[:3]) for pixel in outlined.reshape(-1, 4) if pixel[3]}
+    assert colours <= {rgb(token) for token in palette}
+    assert outlined[2, 2, 3] == 0  # corners stay open, so silhouettes keep their rounded read

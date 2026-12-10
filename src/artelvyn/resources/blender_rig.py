@@ -29,37 +29,37 @@ def crouch(depth, foot=0.0):
 ONE_SHOT_POSES = {
     "attack": (
         (0, 0.0, {}),
-        (4, -0.035, {"spine": (-0.16, 0.42, 0.0), "upper_arm.R": (-0.64, 0.0, -0.82),
-                     "forearm.R": (1.15, 0.0, 0.0), "thigh.L": (0.24, 0.0, 0.0), "shin.L": (-0.32, 0.0, 0.0)}),
-        (8, -0.055, {"spine": (0.24, -0.43, 0.0), "upper_arm.R": (1.29, 0.0, 0.28),
-                     "forearm.R": (0.22, 0.0, 0.0), "upper_arm.L": (-0.35, 0.0, 0.0),
-                     "thigh.L": (0.38, 0.0, 0.0), "shin.L": (-0.44, 0.0, 0.0), "thigh.R": (-0.24, 0.0, 0.0)}),
-        (12, -0.035, {"spine": (0.17, -0.29, 0.0), "upper_arm.R": (0.76, 0.0, 0.45),
-                      "forearm.R": (0.45, 0.0, 0.0), "thigh.L": (0.19, 0.0, 0.0)}),
+        (4, -0.035, {"spine": (-0.16, 0.42, 0.0), "upper_arm.R": (0.64, 0.0, -0.82),
+                     "forearm.R": (-1.15, 0.0, 0.0), "thigh.L": (-0.24, 0.0, 0.0), "shin.L": (0.32, 0.0, 0.0)}),
+        (8, -0.055, {"spine": (0.24, -0.43, 0.0), "upper_arm.R": (-1.29, 0.0, 0.28),
+                     "forearm.R": (-0.22, 0.0, 0.0), "upper_arm.L": (-0.35, 0.0, 0.0),
+                     "thigh.L": (-0.38, 0.0, 0.0), "shin.L": (0.44, 0.0, 0.0), "thigh.R": (0.24, 0.0, 0.0)}),
+        (12, -0.035, {"spine": (0.17, -0.29, 0.0), "upper_arm.R": (-0.76, 0.0, 0.45),
+                      "forearm.R": (-0.45, 0.0, 0.0), "thigh.L": (0.19, 0.0, 0.0)}),
         (20, 0.0, {}),
     ),
     "hurt": (
         (0, 0.0, {}),
         (3, -0.055, {"hips": (-0.15, 0.0, 0.0), "spine": (-0.26, -0.18, 0.0), "head": (-0.23, 0.0, 0.0),
                      "upper_arm.L": (0.36, 0.0, 0.23), "upper_arm.R": (0.46, 0.0, -0.28),
-                     "thigh.L": (0.17, 0.0, 0.0), "thigh.R": (0.23, 0.0, 0.0),
-                     "shin.L": (-0.33, 0.0, 0.0), "shin.R": (-0.38, 0.0, 0.0)}),
+                     "thigh.L": (-0.17, 0.0, 0.0), "thigh.R": (-0.23, 0.0, 0.0),
+                     "shin.L": (0.33, 0.0, 0.0), "shin.R": (0.38, 0.0, 0.0)}),
         (7, -0.02, {"spine": (0.14, -0.08, 0.0), "head": (0.13, 0.0, 0.0),
-                     "forearm.L": (0.46, 0.0, 0.0), "forearm.R": (0.43, 0.0, 0.0)}),
+                     "forearm.L": (-0.46, 0.0, 0.0), "forearm.R": (-0.43, 0.0, 0.0)}),
         (12, 0.0, {}),
     ),
     "death": (
         (0, 0.0, {}),
         (5, -0.05, {"hips": (0.2, 0.0, 0.0), "spine": (0.21, 0.22, 0.0), "head": (0.2, 0.0, 0.0),
-                     "thigh.L": (0.3, 0.0, 0.0), "shin.L": (-0.72, 0.0, 0.0), "shin.R": (-0.44, 0.0, 0.0)}),
+                     "thigh.L": (-0.3, 0.0, 0.0), "shin.L": (0.72, 0.0, 0.0), "shin.R": (0.44, 0.0, 0.0)}),
         (12, -0.075, {"hips": (0.87, 0.0, 0.0), "spine": (0.29, 0.14, 0.0), "head": (-0.18, 0.0, 0.0),
-                      "thigh.L": (0.38, 0.0, 0.0), "shin.L": (-0.75, 0.0, 0.0), "shin.R": (-0.38, 0.0, 0.0),
+                      "thigh.L": (-0.38, 0.0, 0.0), "shin.L": (0.75, 0.0, 0.0), "shin.R": (0.38, 0.0, 0.0),
                       "upper_arm.L": (0.61, 0.0, 0.32), "upper_arm.R": (0.43, 0.0, -0.37)}),
         (20, -0.31, {"hips": (1.51, 0.0, 0.0), "spine": (0.04, 0.08, 0.0), "head": (-0.08, 0.0, 0.0),
-                      "thigh.L": (0.09, 0.0, 0.0), "shin.L": (-0.18, 0.0, 0.0), "shin.R": (-0.08, 0.0, 0.0),
+                      "thigh.L": (-0.09, 0.0, 0.0), "shin.L": (0.18, 0.0, 0.0), "shin.R": (0.08, 0.0, 0.0),
                       "upper_arm.L": (0.12, 0.0, 0.37), "upper_arm.R": (0.08, 0.0, -0.42)}),
         (24, -0.31, {"hips": (1.51, 0.0, 0.0), "spine": (0.04, 0.08, 0.0), "head": (-0.08, 0.0, 0.0),
-                      "thigh.L": (0.09, 0.0, 0.0), "shin.L": (-0.18, 0.0, 0.0), "shin.R": (-0.08, 0.0, 0.0),
+                      "thigh.L": (-0.09, 0.0, 0.0), "shin.L": (0.18, 0.0, 0.0), "shin.R": (0.08, 0.0, 0.0),
                       "upper_arm.L": (0.12, 0.0, 0.37), "upper_arm.R": (0.08, 0.0, -0.42)}),
     ),
     # Anticipation crouch, extension, tucked apex, contact and absorption, all in place.
@@ -252,16 +252,29 @@ def create_body(rig, joints, height, width, palette):
     return body
 
 
-def create_robed_body(rig, joints, height, width, palette, held):
-    """A caster: long robe that follows the legs, mantle, wide sleeves, pointed hat, beard and an optional staff."""
-    colors = [palette[index % len(palette)] for index in range(7)]
+def glowing(name, color, strength):
+    """A material that lights itself, for crystals, eyes and spells. It renders at its own colour in any light."""
+    item = material(name, color, 0.4)
+    shader = item.node_tree.nodes.get("Principled BSDF")
+    shader.inputs["Emission Color"].default_value = shader.inputs["Base Color"].default_value
+    shader.inputs["Emission Strength"].default_value = strength
+    return item
+
+
+def create_robed_body(rig, joints, height, width, palette, held, hooded=False, offhand="none"):
+    """A caster: long robe that follows the legs, mantle, wide sleeves, a pointed hat and beard or a deep hood,
+    an optional staff gripped in the right fist and an optional orb over the left palm.
+
+    Palette slots: dark, robe, beard, trim, skin, lining, wood, then glow, eyes and orb for hooded casters."""
+    colors = [palette[index % len(palette)] for index in range(10)]
     dark = material("Mantle and boots", colors[0], 0.9)
     robe = material("Woven robe", colors[1], 0.95)
     beard = material("Beard", colors[2], 0.97)
-    trim = material("Gold embroidery", colors[3], 0.55)
+    trim = material("Embroidery", colors[3], 0.55)
     skin = material("Face and hands", colors[4], 0.83)
     lining = material("Robe lining", colors[5], 0.9)
     wood = material("Staff wood", colors[6], 0.8)
+    crystal = glowing("Staff crystal", colors[7], 3.0) if hooded else trim
     parts = []
 
     def bind(mesh, bone):
@@ -270,8 +283,12 @@ def create_robed_body(rig, joints, height, width, palette, held):
         parts.append(mesh)
         return mesh
 
-    def part(name, center, size, finish, bone, bevel):
-        return bind(block(name, height * Vector(center), height * Vector(size), finish, height * bevel), bone)
+    def part(name, center, size, finish, bone, bevel, tilt=0.0):
+        mesh = block(name, height * Vector(center), height * Vector(size), finish, height * bevel)
+        if tilt:
+            mesh.rotation_euler.x = tilt
+            bpy.ops.object.transform_apply(location=False, rotation=True, scale=False)
+        return bind(mesh, bone)
 
     def cone(name, center, bottom, top, depth, finish, vertices=10, tilt=0.0, squash=1.0):
         bpy.ops.mesh.primitive_cone_add(vertices=vertices, radius1=height * bottom, radius2=height * top,
@@ -280,6 +297,14 @@ def create_robed_body(rig, joints, height, width, palette, held):
         mesh.name = name
         mesh.scale.y = squash
         bpy.ops.object.transform_apply(location=False, rotation=True, scale=True)
+        mesh.data.materials.append(finish)
+        return mesh
+
+    def sphere(name, center, radius, finish, subdivisions=2):
+        bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=subdivisions, radius=height * radius,
+                                              location=height * Vector(center))
+        mesh = bpy.context.object
+        mesh.name = name
         mesh.data.materials.append(finish)
         return mesh
 
@@ -307,37 +332,72 @@ def create_robed_body(rig, joints, height, width, palette, held):
 
     part("Robe body", (0, 0, 0.665), (width * 0.25, 0.15, 0.25), robe, "spine", 0.03)
     part("Robe opening", (0, -0.076, 0.69), (width * 0.05, 0.012, 0.17), trim, "spine", 0.004)
-    part("Mantle", (0, 0.004, 0.756), (width * 0.33, 0.175, 0.06), dark, "spine", 0.02)
+    part("Mantle", (0, 0.004, 0.756), (width * 0.33, 0.175, 0.06), dark if not hooded else robe, "spine", 0.02)
     part("Sash", (0, -0.002, 0.565), (width * 0.24, 0.16, 0.032), trim, "hips", 0.006)
     skirt(cone("Robe skirt", (0, 0.004, 0.32), width * 0.2, width * 0.125, 0.52, robe, 10, squash=0.82), 0.58, 0.06)
     skirt(cone("Robe hem", (0, 0.004, 0.072), width * 0.205, width * 0.198, 0.03, trim, 10, squash=0.82), 0.58, 0.06)
-    part("Face", (0, -0.02, 0.872), (0.13, 0.125, 0.13), skin, "head", 0.028)
-    part("Nose", (0, -0.088, 0.87), (0.026, 0.03, 0.04), skin, "head", 0.006)
-    bind(cone("Beard", (0, -0.068, 0.79), 0.06, 0.012, 0.16, beard, 8, tilt=math.pi + 0.18, squash=0.7), "head")
-    bind(cone("Hat brim", (0, 0.005, 0.938), 0.145, 0.14, 0.014, robe, 12), "head")
-    bind(cone("Hat band", (0, 0.005, 0.955), 0.092, 0.088, 0.026, trim, 12), "head")
-    bind(cone("Pointed hat", (0, 0.04, 1.06), 0.09, 0.006, 0.24, robe, 10, tilt=-0.32), "head")
+    if hooded:
+        # An embroidered panel runs down the front of the skirt, following its slope.
+        slope = math.atan2(width * (0.2 - 0.125) * 0.82, 0.52)
+        skirt(block("Robe panel", height * Vector((0, -width * 0.1325 - 0.004, 0.32)),
+                    height * Vector((width * 0.075, 0.01, 0.5)), lining, 0), 0.58, 0.06)
+        parts[-1].rotation_euler.x = -slope
+        bpy.ops.object.select_all(action="DESELECT")
+        parts[-1].select_set(True)
+        bpy.context.view_layer.objects.active = parts[-1]
+        bpy.ops.object.transform_apply(location=False, rotation=True, scale=False)
+        part("Face", (0, -0.012, 0.872), (0.12, 0.115, 0.12), skin, "head", 0.026)
+        eyes = glowing("Eyes", colors[8], 4.0)
+        for x in (-0.026, 0.026):
+            part(f"Eye {x:+.2f}", (x, -0.072, 0.88), (0.022, 0.012, 0.014), eyes, "head", 0.0)
+        part("Hood back", (0, 0.03, 0.89), (0.185, 0.15, 0.19), robe, "head", 0.04)
+        part("Hood crown", (0, -0.02, 0.975), (0.18, 0.13, 0.04), robe, "head", 0.015)
+        for side in (-1, 1):
+            part(f"Hood side {side}", (side * 0.083, -0.04, 0.88), (0.03, 0.09, 0.17), robe, "head", 0.01)
+            part(f"Hood rim {side}", (side * 0.07, -0.082, 0.88), (0.016, 0.012, 0.15), lining, "head", 0.003)
+        part("Hood rim top", (0, -0.082, 0.952), (0.155, 0.012, 0.016), lining, "head", 0.003)
+        bind(cone("Hood peak", (0, 0.045, 1.0), 0.07, 0.004, 0.1, robe, 8, tilt=-0.7), "head")
+    else:
+        part("Face", (0, -0.02, 0.872), (0.13, 0.125, 0.13), skin, "head", 0.028)
+        part("Nose", (0, -0.088, 0.87), (0.026, 0.03, 0.04), skin, "head", 0.006)
+        bind(cone("Beard", (0, -0.068, 0.79), 0.06, 0.012, 0.16, beard, 8, tilt=math.pi + 0.18, squash=0.7), "head")
+        bind(cone("Hat brim", (0, 0.005, 0.938), 0.145, 0.14, 0.014, robe, 12), "head")
+        bind(cone("Hat band", (0, 0.005, 0.955), 0.092, 0.088, 0.026, trim, 12), "head")
+        bind(cone("Pointed hat", (0, 0.04, 1.06), 0.09, 0.006, 0.24, robe, 10, tilt=-0.32), "head")
     for side in ("L", "R"):
         segment(f"upper_arm.{side}", width * 0.088, 0.09, robe, 0.012, 0.014)
         segment(f"forearm.{side}", width * 0.115, 0.115, lining, 0.0, 0.016)
-        segment(f"hand.{side}", 0.06, 0.058, skin, 0.008, 0.01)
+        if not (side == "R" and held == "staff"):
+            segment(f"hand.{side}", 0.06, 0.058, skin, 0.008, 0.01)
         x = joints[f"foot.{side}"][0][0]
         part(f"Boot.{side}", (x, -0.04, 0.035), (width * 0.085, 0.14, 0.07), dark, f"foot.{side}", 0.012)
     if held == "staff":
+        # The staff runs through a closed fist in front of the wrist, clear of the forearm and sleeve.
         wrist = Vector(joints["hand.R"][0])
-        bpy.ops.mesh.primitive_cylinder_add(vertices=6, radius=height * 0.014, depth=height * 1.1,
-                                            location=height * Vector((wrist.x, wrist.y - 0.03, 0.5)))
+        grip = Vector((wrist.x, wrist.y - 0.072, 0.452))
+        part("Fist", (wrist.x, wrist.y - 0.04, 0.452), (0.064, 0.095, 0.062), skin, "hand.R", 0.012)
+        bpy.ops.mesh.primitive_cylinder_add(vertices=6, radius=height * 0.015, depth=height * 1.1,
+                                            location=height * Vector((grip.x, grip.y, 0.5)))
         shaft = bpy.context.object
         shaft.name = "Staff"
         shaft.data.materials.append(wood)
         bind(shaft, "hand.R")
-        bind(cone("Staff head", (wrist.x, wrist.y - 0.03, 1.075), 0.03, 0.012, 0.05, wood, 6), "hand.R")
-        bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=1, radius=height * 0.034,
-                                              location=height * Vector((wrist.x, wrist.y - 0.03, 1.125)))
-        gem = bpy.context.object
-        gem.name = "Staff crystal"
-        gem.data.materials.append(trim)
-        bind(gem, "hand.R")
+        bind(cone("Staff head", (grip.x, grip.y, 1.075), 0.032, 0.012, 0.05, wood, 6), "hand.R")
+        if hooded:
+            # Two gnarled prongs cradle a larger glowing crystal.
+            for side in (-1, 1):
+                bind(cone(f"Staff prong {side}", (grip.x + side * 0.03, grip.y, 1.14), 0.012, 0.003, 0.11, wood, 5),
+                     "hand.R")
+                parts[-1].rotation_euler.y = side * 0.35
+            bind(sphere("Staff crystal", (grip.x, grip.y, 1.14), 0.042, crystal, 1), "hand.R")
+            parts[-1].scale.z = 1.45
+        else:
+            bind(sphere("Staff crystal", (grip.x, grip.y, 1.125), 0.034, crystal, 1), "hand.R")
+    if offhand == "orb":
+        # Above the left palm once the forearm is raised to horizontal in ORB_HOLD.
+        wrist = Vector(joints["hand.L"][0])
+        orb = sphere("Spell orb", (wrist.x, wrist.y - 0.11, 0.455), 0.052, glowing("Spell orb", colors[9], 3.5))
+        bind(orb, "hand.L")
 
     bpy.ops.object.select_all(action="DESELECT")
     for mesh in parts:
@@ -374,11 +434,22 @@ def cyclic_poses(clip):
                 rotations[f"shin.{side}"] = (knee, 0.0, 0.0)
                 rotations[f"foot.{side}"] = (-0.23 * stride - 0.5 * knee, 0.0, 0.0)
                 rotations[f"upper_arm.{side}"] = ((-0.68 if running else -0.35) * stride, 0.0, 0.0)
-                rotations[f"forearm.{side}"] = (0.94 - 0.17 * stride if running else 0.19 - 0.10 * stride, 0.0, 0.0)
+                rotations[f"forearm.{side}"] = (-(0.94 - 0.17 * stride) if running else -(0.19 - 0.10 * stride), 0.0, 0.0)
         yield index * CLIP_INTERVALS[clip] // 4, hip_height, rotations
 
 
 STAFF_HOLD = {"upper_arm.R": (-0.32, 0.0, 0.0), "forearm.R": (-0.78, 0.0, 0.0)}
+
+
+ORB_HOLD = {"upper_arm.L": (-0.25, 0.0, 0.12), "forearm.L": (-1.3, 0.0, 0.0)}
+
+
+def orb_pose(clip, rotations):
+    """Carry the orb on a raised left palm. Casting keeps its own left arm, which throws the orb forward."""
+    rotations = dict(rotations)
+    if clip != "cast" or not any(bone.endswith(".L") and bone.startswith(("upper_arm", "forearm")) for bone in rotations):
+        rotations.update(ORB_HOLD)
+    return rotations
 
 
 def staff_pose(clip, rotations):
@@ -391,7 +462,7 @@ def staff_pose(clip, rotations):
     return rotations
 
 
-def animate(rig, clips, height, staff=False):
+def animate(rig, clips, height, staff=False, orb=False):
     scene = bpy.context.scene
     scene.render.fps = 24
     rig.animation_data_create()
@@ -402,6 +473,12 @@ def animate(rig, clips, height, staff=False):
         for offset, hip_height, rotations in poses:
             if staff:
                 rotations = staff_pose(clip, rotations)
+            if orb:
+                rotations = orb_pose(clip, rotations)
+            # Negative X moves a limb forward. Elbows only flex forward and knees only fold back.
+            for bone, (pitch, _, _) in rotations.items():
+                if (bone.startswith("forearm.") and pitch > 0.05) or (bone.startswith("shin.") and pitch < -0.05):
+                    raise ValueError(f"{clip}: {bone} bends against the joint ({pitch:+.2f} rad)")
             frame = 1 + offset
             rig.pose.bones["hips"].location = (0, height * hip_height, 0)
             for bone in animated_bones:
@@ -437,7 +514,7 @@ def render_views(scene, shape, seed, output, width=0):
     scene.camera = camera
     camera_data.type = "ORTHO"
     # A pointed hat and staff reach about 20% above the head, so robed characters get a taller frame.
-    reach = 1.42 if shape.get("outfit", "armored") == "robed" else 1.18
+    reach = 1.42 if shape.get("outfit", "armored") in ("robed", "hooded") else 1.18
     camera_data.ortho_scale = max(height * reach, width * 1.35)
     add_area("Key", (-height, -height, height * 1.6), 49 * height**2, height * 0.7, target)
     add_area("Fill", (height, -height * 0.5, height * 1.35), 18 * height**2, height, target)
@@ -517,20 +594,26 @@ def main(request_path):
     bpy.ops.object.delete(use_global=False)
     joints = skeleton(width)
     rig = create_rig(joints, height)
-    if shape.get("outfit", "armored") == "robed":
-        body = create_robed_body(rig, joints, height, width, request["palette"], shape.get("held", "none"))
+    if shape.get("outfit", "armored") in ("robed", "hooded"):
+        body = create_robed_body(rig, joints, height, width, request["palette"], shape.get("held", "none"),
+                                 hooded=shape.get("outfit") == "hooded", offhand=shape.get("offhand", "none"))
     else:
         body = create_body(rig, joints, height, width, request["palette"])
     triangles = sum(len(polygon.vertices) - 2 for polygon in body.data.polygons)
     if triangles > shape["triangle_limit"]:
         raise ValueError(f"Triangle budget exceeded ({triangles})")
-    animate(rig, shape["clips"], height, staff=shape.get("held", "none") == "staff")
+    animate(rig, shape["clips"], height, staff=shape.get("held", "none") == "staff",
+            orb=shape.get("offhand", "none") == "orb")
     rig.select_set(True)
     bpy.ops.export_scene.gltf(filepath=str(output / "character.glb"), export_format="GLB", use_selection=True,
                               export_animations=True, export_animation_mode="ACTIONS", export_anim_slide_to_zero=True,
                               export_skins=True, export_anim_single_armature=True, export_texcoords=False)
     body.parent = rig
     scene = bpy.context.scene
+    # Views show the character in its first idle pose, so held items sit in the hands as they will in play.
+    if "idle" in shape["clips"]:
+        rig.animation_data.action = bpy.data.actions["idle"]
+        scene.frame_set(1)
     pivots, pixels_per_unit = render_views(scene, shape, request["seed"], output)
     guides = write_pose_guides(rig, scene, shape, output)
     rig.animation_data.action = bpy.data.actions[shape["clips"][0]]

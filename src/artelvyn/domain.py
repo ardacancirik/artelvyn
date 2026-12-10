@@ -130,9 +130,12 @@ class RigGeometry(OrthographicViews):
     directions: tuple[Direction, ...] = Field(default=("s", "se", "e"), min_length=1, max_length=8)
     clips: tuple[RigClip, ...] = Field(default=("idle", "walk"), min_length=1, max_length=10)
     pose_guides: RigPoseGuides | None = None
-    outfit: Literal["armored", "robed"] = Field(default="armored", description=(
-        "armored: helmet, plate and tabard. robed: long robe, pointed hat and beard for casters."))
-    held: Literal["none", "staff"] = Field(default="none", description="An item modelled into the right hand")
+    outfit: Literal["armored", "robed", "hooded"] = Field(default="armored", description=(
+        "armored: helmet, plate and tabard. robed: long robe, pointed hat and beard. hooded: long robe with a "
+        "front panel and a deep hood that shades the face, with glowing eyes."))
+    held: Literal["none", "staff"] = Field(default="none", description="A staff gripped in the right fist")
+    offhand: Literal["none", "orb"] = Field(default="none", description=(
+        "orb: a glowing spell orb carried over the raised left palm. The cast clip throws from that hand."))
 
     @model_serializer(mode="wrap")
     def omit_default_outfit(self, handler):
@@ -141,14 +144,16 @@ class RigGeometry(OrthographicViews):
             data.pop("outfit", None)
         if self.held == "none":
             data.pop("held", None)
+        if self.offhand == "none":
+            data.pop("offhand", None)
         return data
 
     @model_validator(mode="after")
     def unique_clips(self) -> RigGeometry:
         if len(set(self.clips)) != len(self.clips):
             raise ValueError("Character animation clips must be unique")
-        if self.held == "staff" and self.outfit != "robed":
-            raise ValueError("A staff is modelled for the robed outfit")
+        if (self.held != "none" or self.offhand != "none") and self.outfit == "armored":
+            raise ValueError("Staffs and spell orbs are modelled for the robed and hooded outfits")
         if self.pose_guides is not None and self.pose_guides.direction not in self.directions:
             raise ValueError("Select a pose guide direction included in the rig's rendered views")
         return self

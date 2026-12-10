@@ -23,7 +23,26 @@
       "#E0561C",
       "#F59A2B",
       "#FFD66B",
-      "#FFF6CF"
+      "#FFF6CF",
+      "#120B1A",
+      "#3A2152",
+      "#B9AFC4",
+      "#8A4FC0",
+      "#7A4E3C",
+      "#5B2D86",
+      "#3F2C22",
+      "#D69BFF",
+      "#FFD34D",
+      "#46E89A",
+      "#24133A",
+      "#4E2C6E",
+      "#B57BE8",
+      "#F2E1FF",
+      "#57372A",
+      "#5E4433",
+      "#1C3D30",
+      "#2A9E6A",
+      "#B8FFD9"
     ],
     "outline": "selective",
     "shading": "Two or three compact shade ramps per material",
@@ -44,6 +63,29 @@
         "#A9A39A",
         "#A86F4F",
         "#8C6A2C"
+      ]
+    },
+    "shadow-mage": {
+      "palette": [
+        "#120B1A",
+        "#3A2152",
+        "#B9AFC4",
+        "#8A4FC0",
+        "#7A4E3C",
+        "#5B2D86",
+        "#3F2C22",
+        "#D69BFF",
+        "#FFD34D",
+        "#46E89A",
+        "#24133A",
+        "#4E2C6E",
+        "#B57BE8",
+        "#F2E1FF",
+        "#57372A",
+        "#5E4433",
+        "#1C3D30",
+        "#2A9E6A",
+        "#B8FFD9"
       ]
     }
   },

@@ -5472,22 +5472,33 @@
         },
         "outfit": {
           "default": "armored",
-          "description": "armored: helmet, plate and tabard. robed: long robe, pointed hat and beard for casters.",
+          "description": "armored: helmet, plate and tabard. robed: long robe, pointed hat and beard. hooded: long robe with a front panel and a deep hood that shades the face, with glowing eyes.",
           "enum": [
             "armored",
-            "robed"
+            "robed",
+            "hooded"
           ],
           "title": "Outfit",
           "type": "string"
         },
         "held": {
           "default": "none",
-          "description": "An item modelled into the right hand",
+          "description": "A staff gripped in the right fist",
           "enum": [
             "none",
             "staff"
           ],
           "title": "Held",
+          "type": "string"
+        },
+        "offhand": {
+          "default": "none",
+          "description": "orb: a glowing spell orb carried over the raised left palm. The cast clip throws from that hand.",
+          "enum": [
+            "none",
+            "orb"
+          ],
+          "title": "Offhand",
           "type": "string"
         }
       },

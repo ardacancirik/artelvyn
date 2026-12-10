@@ -161,6 +161,64 @@ def apply_palette(pixels: np.ndarray, palette: tuple[str, ...]) -> Image.Image:
     return Image.fromarray(output)
 
 
+def _neighbours(mask: np.ndarray) -> list[np.ndarray]:
+    """Shifted copies of a 2-D array for the four edge neighbours, padded with False or zero."""
+    padded = np.pad(mask, 1)
+    return [padded[:-2, 1:-1], padded[2:, 1:-1], padded[1:-1, :-2], padded[1:-1, 2:]]
+
+
+def finish_pixel_art(sprite: Image.Image, palette: tuple[str, ...], outline: str | None) -> Image.Image:
+    """Clean a palettized render the way a pixel artist would.
+
+    Lone pixels and one-pixel specks of colour are absorbed into their surroundings. With an outline style, a
+    one-pixel line is drawn around the silhouette: `full` uses the darkest swatch, and `selective` uses a darker
+    swatch of the colour it touches, so the line reads as part of each material.
+    """
+    pixels = np.asarray(sprite.convert("RGBA")).copy()
+    opaque = pixels[:, :, 3] > 0
+    # Remove isolated opaque pixels, which read as noise at sprite scale.
+    support = sum(neighbour.astype(np.int8) for neighbour in _neighbours(opaque))
+    pixels[opaque & (support == 0)] = 0
+    opaque = pixels[:, :, 3] > 0
+    # Absorb single pixels whose four neighbours share one other opaque colour.
+    packed = (pixels[:, :, 0].astype(np.int64) << 16) | (pixels[:, :, 1].astype(np.int64) << 8) | pixels[:, :, 2]
+    packed[~opaque] = -1
+    sides = _neighbours(packed + 1)
+    same = (sides[0] == sides[1]) & (sides[1] == sides[2]) & (sides[2] == sides[3]) & (sides[0] > 0)
+    speck = opaque & same & (sides[0] - 1 != packed)
+    for y, x in zip(*np.nonzero(speck)):
+        value = int(sides[0][y, x] - 1)
+        pixels[y, x, :3] = (value >> 16 & 255, value >> 8 & 255, value & 255)
+    if outline not in ("selective", "full"):
+        return Image.fromarray(pixels)
+    allowed = np.array([rgb(token) for token in palette], dtype=np.uint8)
+    lab = _oklab(allowed)
+    darkest = allowed[int(np.argmin(lab[:, 0]))]
+    edge = ~opaque & (sum(neighbour.astype(np.int8) for neighbour in _neighbours(opaque)) > 0)
+    padded = np.pad(pixels, ((1, 1), (1, 1), (0, 0)))
+    output = pixels.copy()
+    cache: dict[tuple[int, int, int], np.ndarray] = {}
+    for y, x in zip(*np.nonzero(edge)):
+        if outline == "full":
+            colour = darkest
+        else:
+            # Take the touching colour from below, then the sides, then above, so the line follows the body.
+            touching = next(padded[y + 1 + dy, x + 1 + dx, :3] for dy, dx in ((1, 0), (0, -1), (0, 1), (-1, 0))
+                            if padded[y + 1 + dy, x + 1 + dx, 3] > 0)
+            key = tuple(int(v) for v in touching)
+            if key not in cache:
+                source = _oklab(np.array([key], dtype=np.uint8))[0]
+                target = np.array([source[0] * 0.45, source[1] * 0.8, source[2] * 0.8])
+                darker = lab[:, 0] < source[0] - 0.08
+                candidates = np.nonzero(darker)[0] if darker.any() else np.array([int(np.argmin(lab[:, 0]))])
+                distances = ((lab[candidates] - target) ** 2).sum(axis=1)
+                cache[key] = allowed[candidates[int(np.argmin(distances))]]
+            colour = cache[key]
+        output[y, x, :3] = colour
+        output[y, x, 3] = 255
+    return Image.fromarray(output)
+
+
 def _match_canvas_aspect(pixels: np.ndarray, size: Size) -> np.ndarray:
     width, height = size
     source_height, source_width = pixels.shape[:2]

@@ -197,6 +197,10 @@ Use [soldier-motion-library.json](../examples/soldier-motion-library.json) to ge
 4. Generate [fireball.json](../examples/fireball.json) and [fire-burst.json](../examples/fire-burst.json). The fireball loops while flying east, and its pivot sits on the burning core. The burst is a one-shot impact with an `impact` event on its second frame.
 5. In the engine, spawn the fireball at the left-hand attachment on the `release-spell` event, move it east, and play the burst where it hits.
 
+For a hooded caster like the README's shadow mage, submit [shadow-mage-rig.json](../examples/shadow-mage-rig.json) with `outfit: hooded` and `offhand: orb`. The hood shades the face and adds glowing eyes, the staff crystal glows, and the orb rides on the raised left palm in idle and walk. The cast clip throws from that hand. Pair it with [void-bolt.json](../examples/void-bolt.json), the `fireball` pattern with green and violet swatches.
+
+Rig jobs refuse any clip that bends an elbow or knee against the joint, so poses written by an agent cannot produce reversed limbs. Blender sprites are cleaned like hand-made pixel art: lone pixels and one-pixel specks are absorbed, and a style with `outline: selective` or `full` draws a one-pixel outline around the silhouette.
+
 Directions name where the character faces on screen: `e` faces right, `w` faces left and `s` faces the viewer. Buildings and props follow the same rule.
 
 ## Render an authored rig animation
