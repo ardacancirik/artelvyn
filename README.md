@@ -149,7 +149,7 @@ You need Python 3.12, [uv](https://docs.astral.sh/uv/) and [Blender](https://www
 
 1. Get the code and install it. `doctor` reports Blender and your GPU.
    ```powershell
-   git clone https://github.com/OWNER/artelvyn.git
+   git clone https://github.com/ardacancirik/artelvyn.git
    cd artelvyn
    uv sync --locked --extra desktop
    uv run artelvyn doctor
