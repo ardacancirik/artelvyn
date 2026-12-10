@@ -1,7 +1,9 @@
 from __future__ import annotations
 
+import json
+import re
 from collections.abc import Iterator
-from typing import Annotated, Literal
+from typing import Annotated, Any, Literal
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_serializer, model_validator
@@ -30,7 +32,7 @@ STRUCTURE_FORMS: tuple[StructureForm, ...] = ("wall-section", "wall-corner", "ga
 BUILDING_FORMS: tuple[StructureForm, ...] = ("cottage", "longhouse", "storehouse")
 TowerSurface = Literal["stone", "timber", "roof"]
 ExportTarget = Literal["standard", "unity", "godot", "unreal"]
-AssetKind = Literal["pixel-sprite", "painted-sprite", "watchtower", "sprite-animation", "rigged-character", "terrain-tileset", "biome-layout",
+AssetKind = Literal["pixel-sprite", "painted-sprite", "artcraft-render", "watchtower", "sprite-animation", "rigged-character", "terrain-tileset", "biome-layout",
                     "environment-prop", "pbr-material", "sprite-effect", "training-dataset", "retargeted-rig",
                     "parallax-background", "asset-pack", "rig-sprite-animation", "sprite-composite", "animation-composite",
                     "tower-state", "atlas-animation", "authored-rig-animation", "authored-rig-retarget", "image-to-3d",
@@ -174,7 +176,7 @@ class PropGeometry(OrthographicViews):
 class Generation(Record):
     recipe: Literal["sdxl-pixel", "sdxl-pose", "sd15", "pixel-restore", "blender-tower", "blender-rig",
                     "sprite-animation", "terrain-corners", "compose-biome", "blender-prop", "procedural-pbr",
-                    "procedural-effect", "pixel-paint", "prepare-dataset", "blender-retarget", "procedural-parallax", "compose-pack",
+                    "procedural-effect", "pixel-paint", "artcraft-render", "prepare-dataset", "blender-retarget", "procedural-parallax", "compose-pack",
                     "blender-sprite-clip", "compose-sprite", "compose-animation", "blender-tower-state", "import-atlas",
                     "blender-authored-clip", "blender-authored-retarget", "triposr-mesh"] | None = None
     seed: Seed | None = None
@@ -577,6 +579,101 @@ class PaintedSpriteSpec(AssetSpecBase):
     geometry: PaintedGeometry
 
 
+ArtCraftApp = Literal["anicraft", "effectcraft", "vectorcraft"]
+# Drawing, animation and styling namespaces per app. Files, plug-ins, scripts, presets and the app's settings stay out.
+ARTCRAFT_NAMESPACES: dict[str, frozenset[str]] = {
+    "anicraft": frozenset({"draw", "layer", "timeline", "tween", "element", "modify", "edit", "doc", "bone", "motion", "ease",
+                           "align", "filter", "raw", "swatch", "frames", "paint", "warp", "path", "brush", "stroke", "camera",
+                           "symbol", "arrange", "library", "text", "scene", "instance"}),
+    "effectcraft": frozenset({"comp", "layer", "keys", "prop", "effect", "mask", "shape", "text", "time", "markers", "path",
+                              "paths", "anim", "camera", "light", "material", "puppet", "warp", "paint", "edit", "motion",
+                              "liquify"}),
+    "vectorcraft": frozenset({"shape", "path", "paint", "stroke", "color", "appearance", "transparency", "gradient", "layer",
+                              "object", "select", "edit", "align", "effect", "threeD", "artboard", "type", "text", "symbol",
+                              "brush", "pattern", "recolor", "pathfinder", "shapeBuilder", "livePaint", "perspective",
+                              "graphicStyle", "swatch", "charStyle", "paraStyle", "dimension", "shaper"}),
+}
+ARTCRAFT_BLOCKED_WORDS = re.compile(r"import|export|save|open|load|publish|preset|plugin|script|macro|install|link|"
+                                    r"browse|reveal|expr|clipboard|print|font", re.IGNORECASE)
+ARTCRAFT_FILE_KEYS = frozenset({"path", "paths", "dir", "folder", "file", "files", "url", "uri", "database64",
+                                "src", "expression", "script", "code"})
+
+
+def artcraft_command_allowed(app: str, command: str) -> bool:
+    namespace, _, action = command.partition(".")
+    return namespace in ARTCRAFT_NAMESPACES[app] and bool(action) and not ARTCRAFT_BLOCKED_WORDS.search(action)
+
+
+PROPERTY_PATH = re.compile(r"^[A-Za-z][A-Za-z0-9_ ]*(/[A-Za-z0-9_ ]+)*$")
+
+
+def _file_keys(value: object) -> set[str]:
+    """Parameter names that could reach a file or run code. A property path such as transform/scale is allowed."""
+    if isinstance(value, dict):
+        found = {key for key, item in value.items() if key.lower() in ARTCRAFT_FILE_KEYS
+                 and not (key == "path" and isinstance(item, str) and PROPERTY_PATH.match(item))}
+        for item in value.values():
+            found |= _file_keys(item)
+        return found
+    if isinstance(value, list):
+        return set().union(*(_file_keys(item) for item in value)) if value else set()
+    return set()
+
+
+class ArtCraftStep(Record):
+    command: str = Field(pattern=r"^[A-Za-z][A-Za-z0-9]*(\.[A-Za-z0-9_]+)+$", max_length=96, description=(
+        "An engine command id, such as draw.path in AniCraft. list_artcraft_commands lists the allowed ones."))
+    params: dict[str, Any] = Field(default_factory=dict, description="The command's JSON parameters")
+
+
+class ArtCraftGeometry(Record):
+    app: ArtCraftApp = Field(description=(
+        "anicraft: frame-by-frame and tweened 2D vector animation with bones. effectcraft: layered motion graphics "
+        "and effects. vectorcraft: still vector art."))
+    width: Annotated[int, Field(ge=8, le=1024)] = Field(description="Stage, composition or artboard width in pixels")
+    height: Annotated[int, Field(ge=8, le=1024)]
+    fps: Annotated[int, Field(ge=1, le=60)] = 12
+    frames: Annotated[int, Field(ge=1, le=120)] = Field(default=1, description="Frames to render from the start")
+    steps: tuple[ArtCraftStep, ...] = Field(min_length=1, max_length=4000, description=(
+        "Commands run in order on a new document of this size. Artelvyn creates, renders and stores the document; "
+        "steps never name files."))
+    pixel_px: Annotated[int, Field(ge=8, le=256)] | None = Field(default=None, description=(
+        "Turn the render into pixel art this many pixels wide: downsample, snap to the style palette and outline as "
+        "the style says. Leave out to keep the app's full-colour render."))
+    pivot: tuple[Annotated[float, Field(ge=0)], Annotated[float, Field(ge=0)]] | None = Field(default=None, description=(
+        "Ground point in output pixels. Default: bottom centre"))
+    pixels_per_unit: Annotated[float, Field(gt=0, le=4096)] = 32
+    direction: Direction = "s"
+    loop: bool = True
+
+    @model_validator(mode="after")
+    def safe_steps(self) -> ArtCraftGeometry:
+        for index, step in enumerate(self.steps):
+            if not artcraft_command_allowed(self.app, step.command):
+                raise ValueError(f"Step {index}: {step.command} is not an allowed {self.app} drawing or animation command")
+            if keys := _file_keys(step.params):
+                raise ValueError(f"Step {index}: parameters may not name files or code ({', '.join(sorted(keys))})")
+        if len(json.dumps([step.model_dump(mode="json") for step in self.steps])) > 2 * 1024**2:
+            raise ValueError("The steps exceed 2 MiB of JSON")
+        if self.app == "vectorcraft" and self.frames != 1:
+            raise ValueError("VectorCraft renders one still frame")
+        return self
+
+
+class ArtCraftSpec(AssetSpecBase):
+    """Art drawn and animated by an ArtCraft app run headless, then stored, checked and exported by Artelvyn."""
+    kind: Literal["artcraft-render"]
+    geometry: ArtCraftGeometry
+    markers: dict[Annotated[int, Field(ge=0, le=119)], Annotated[tuple[Slug, ...], Field(max_length=16)]] = Field(
+        default_factory=dict, max_length=64)
+
+    @model_validator(mode="after")
+    def markers_match_frames(self) -> ArtCraftSpec:
+        if any(index >= self.geometry.frames for index in self.markers):
+            raise ValueError("A marker must refer to a rendered frame")
+        return self
+
+
 class DatasetReference(Record):
     kind: Literal["reference"]
     reference_id: Slug
@@ -932,7 +1029,7 @@ class StructureTransitionSpec(AssetSpecBase):
 
 
 AssetSpec = Annotated[SpriteSpec | TowerSpec | AnimationSpec | RigSpec | TerrainSpec | BiomeSpec | PropSpec | MaterialSpec |
-                      EffectSpec | PaintedSpriteSpec | DatasetSpec | RetargetSpec | ParallaxSpec | PackSpec | RigAnimationSpec | CompositeSpec |
+                      EffectSpec | PaintedSpriteSpec | ArtCraftSpec | DatasetSpec | RetargetSpec | ParallaxSpec | PackSpec | RigAnimationSpec | CompositeSpec |
                       AnimatedCompositeSpec | TowerStateSpec | AtlasAnimationSpec | AuthoredRigAnimationSpec |
                       AuthoredRetargetSpec | ImageMeshSpec | StructureTransitionSpec | MeshRefineSpec,
                       Field(discriminator="kind")]

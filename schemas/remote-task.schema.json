@@ -841,6 +841,290 @@
       "title": "Art",
       "type": "object"
     },
+    "ArtCraftGeometry": {
+      "additionalProperties": false,
+      "properties": {
+        "app": {
+          "description": "anicraft: frame-by-frame and tweened 2D vector animation with bones. effectcraft: layered motion graphics and effects. vectorcraft: still vector art.",
+          "enum": [
+            "anicraft",
+            "effectcraft",
+            "vectorcraft"
+          ],
+          "title": "App",
+          "type": "string"
+        },
+        "width": {
+          "description": "Stage, composition or artboard width in pixels",
+          "maximum": 1024,
+          "minimum": 8,
+          "title": "Width",
+          "type": "integer"
+        },
+        "height": {
+          "maximum": 1024,
+          "minimum": 8,
+          "title": "Height",
+          "type": "integer"
+        },
+        "fps": {
+          "default": 12,
+          "maximum": 60,
+          "minimum": 1,
+          "title": "Fps",
+          "type": "integer"
+        },
+        "frames": {
+          "default": 1,
+          "description": "Frames to render from the start",
+          "maximum": 120,
+          "minimum": 1,
+          "title": "Frames",
+          "type": "integer"
+        },
+        "steps": {
+          "description": "Commands run in order on a new document of this size. Artelvyn creates, renders and stores the document; steps never name files.",
+          "items": {
+            "$ref": "#/$defs/ArtCraftStep"
+          },
+          "maxItems": 4000,
+          "minItems": 1,
+          "title": "Steps",
+          "type": "array"
+        },
+        "pixel_px": {
+          "anyOf": [
+            {
+              "maximum": 256,
+              "minimum": 8,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Turn the render into pixel art this many pixels wide: downsample, snap to the style palette and outline as the style says. Leave out to keep the app's full-colour render.",
+          "title": "Pixel Px"
+        },
+        "pivot": {
+          "anyOf": [
+            {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "minimum": 0,
+                  "type": "number"
+                },
+                {
+                  "minimum": 0,
+                  "type": "number"
+                }
+              ],
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Ground point in output pixels. Default: bottom centre",
+          "title": "Pivot"
+        },
+        "pixels_per_unit": {
+          "default": 32,
+          "exclusiveMinimum": 0,
+          "maximum": 4096,
+          "title": "Pixels Per Unit",
+          "type": "number"
+        },
+        "direction": {
+          "default": "s",
+          "enum": [
+            "n",
+            "ne",
+            "e",
+            "se",
+            "s",
+            "sw",
+            "w",
+            "nw"
+          ],
+          "title": "Direction",
+          "type": "string"
+        },
+        "loop": {
+          "default": true,
+          "title": "Loop",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "app",
+        "width",
+        "height",
+        "steps"
+      ],
+      "title": "ArtCraftGeometry",
+      "type": "object"
+    },
+    "ArtCraftSpec": {
+      "additionalProperties": false,
+      "description": "Art drawn and animated by an ArtCraft app run headless, then stored, checked and exported by Artelvyn.",
+      "properties": {
+        "schema_version": {
+          "const": "1.0.0",
+          "default": "1.0.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "project_id": {
+          "maxLength": 80,
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "title": "Project Id",
+          "type": "string"
+        },
+        "asset_id": {
+          "maxLength": 80,
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "title": "Asset Id",
+          "type": "string"
+        },
+        "name": {
+          "maxLength": 160,
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "description": {
+          "maxLength": 8000,
+          "minLength": 1,
+          "title": "Description",
+          "type": "string"
+        },
+        "style_id": {
+          "maxLength": 80,
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "title": "Style Id",
+          "type": "string"
+        },
+        "style_version": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Style Version"
+        },
+        "faction": {
+          "anyOf": [
+            {
+              "maxLength": 80,
+              "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Faction"
+        },
+        "family_id": {
+          "anyOf": [
+            {
+              "maxLength": 80,
+              "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Family Id"
+        },
+        "depends_on": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/AssetRevision"
+          },
+          "title": "Depends On",
+          "type": "array"
+        },
+        "art": {
+          "$ref": "#/$defs/Art"
+        },
+        "generation": {
+          "$ref": "#/$defs/Generation"
+        },
+        "output": {
+          "$ref": "#/$defs/OutputSpec"
+        },
+        "kind": {
+          "const": "artcraft-render",
+          "title": "Kind",
+          "type": "string"
+        },
+        "geometry": {
+          "$ref": "#/$defs/ArtCraftGeometry"
+        },
+        "markers": {
+          "additionalProperties": {
+            "items": {
+              "maxLength": 80,
+              "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            "maxItems": 16,
+            "type": "array"
+          },
+          "maxProperties": 64,
+          "title": "Markers",
+          "type": "object"
+        }
+      },
+      "required": [
+        "project_id",
+        "asset_id",
+        "name",
+        "description",
+        "style_id",
+        "kind",
+        "geometry"
+      ],
+      "title": "ArtCraftSpec",
+      "type": "object"
+    },
+    "ArtCraftStep": {
+      "additionalProperties": false,
+      "properties": {
+        "command": {
+          "description": "An engine command id, such as draw.path in AniCraft. list_artcraft_commands lists the allowed ones.",
+          "maxLength": 96,
+          "pattern": "^[A-Za-z][A-Za-z0-9]*(\\.[A-Za-z0-9_]+)+$",
+          "title": "Command",
+          "type": "string"
+        },
+        "params": {
+          "additionalProperties": true,
+          "description": "The command's JSON parameters",
+          "title": "Params",
+          "type": "object"
+        }
+      },
+      "required": [
+        "command"
+      ],
+      "title": "ArtCraftStep",
+      "type": "object"
+    },
     "AssetRevision": {
       "additionalProperties": false,
       "properties": {
@@ -2804,6 +3088,7 @@
                 "procedural-pbr",
                 "procedural-effect",
                 "pixel-paint",
+                "artcraft-render",
                 "prepare-dataset",
                 "blender-retarget",
                 "procedural-parallax",
@@ -4746,6 +5031,7 @@
           "discriminator": {
             "mapping": {
               "animation-composite": "#/$defs/AnimatedCompositeSpec",
+              "artcraft-render": "#/$defs/ArtCraftSpec",
               "asset-pack": "#/$defs/PackSpec",
               "atlas-animation": "#/$defs/AtlasAnimationSpec",
               "authored-rig-animation": "#/$defs/AuthoredRigAnimationSpec",
@@ -4802,6 +5088,9 @@
             },
             {
               "$ref": "#/$defs/PaintedSpriteSpec"
+            },
+            {
+              "$ref": "#/$defs/ArtCraftSpec"
             },
             {
               "$ref": "#/$defs/DatasetSpec"

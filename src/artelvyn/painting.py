@@ -48,27 +48,35 @@ def paint_frame(geometry: PaintedGeometry, index: int) -> Image.Image:
     return image
 
 
-def paint_frames(spec: PaintedSpriteSpec, check: Callable[[], None]) -> EffectClip:
-    geometry = spec.geometry
-    width, height, count = geometry.width, geometry.height, len(geometry.frames)
+def assemble_clip(cels, durations, events, pivot, pixels_per_unit, direction, loop) -> EffectClip:
+    """Pack equal-size frames into a near-square atlas with timing, events and sprite metadata."""
+    width, height = cels[0].size
+    count = len(cels)
     columns = isqrt(count - 1) + 1
     rows = (count + columns - 1) // columns
     atlas = Image.new("RGBA", (width * columns, height * rows))
-    entries, cels, pngs = [], [], []
+    entries, pngs = [], []
     start = 0
-    for index, frame in enumerate(geometry.frames):
-        check()
-        image = paint_frame(geometry, index)
+    for index, (image, duration, frame_events) in enumerate(zip(cels, durations, events, strict=True)):
         x, y = index % columns * width, index // columns * height
         atlas.paste(image, (x, y))
         png = png_bytes(image)
-        entries.append(SheetFrame(name=f"frame-{index:03d}", x=x, y=y, start_ms=start, duration_ms=frame.duration_ms,
-                                  source_artifact=digest(png), events=frame.events))
-        start += frame.duration_ms
-        cels.append(image)
+        entries.append(SheetFrame(name=f"frame-{index:03d}", x=x, y=y, start_ms=start, duration_ms=duration,
+                                  source_artifact=digest(png), events=tuple(frame_events)))
+        start += duration
         pngs.append(png)
-    metadata = SpriteMetadata(width=width, height=height, pivot_x=geometry.pivot[0], pivot_y=geometry.pivot[1],
-                              pixels_per_unit=geometry.pixels_per_unit, direction=geometry.direction)
-    sheet = AnimationSheet(width=atlas.width, height=atlas.height, cel=metadata, loop=geometry.loop,
-                           duration_ms=start, frames=tuple(entries))
+    metadata = SpriteMetadata(width=width, height=height, pivot_x=pivot[0], pivot_y=pivot[1],
+                              pixels_per_unit=pixels_per_unit, direction=direction)
+    sheet = AnimationSheet(width=atlas.width, height=atlas.height, cel=metadata, loop=loop, duration_ms=start,
+                           frames=tuple(entries))
     return EffectClip(sheet, atlas, tuple(cels), tuple(pngs))
+
+
+def paint_frames(spec: PaintedSpriteSpec, check: Callable[[], None]) -> EffectClip:
+    geometry = spec.geometry
+    cels = []
+    for index in range(len(geometry.frames)):
+        check()
+        cels.append(paint_frame(geometry, index))
+    return assemble_clip(cels, [frame.duration_ms for frame in geometry.frames], [frame.events for frame in geometry.frames],
+                         geometry.pivot, geometry.pixels_per_unit, geometry.direction, geometry.loop)

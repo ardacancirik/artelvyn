@@ -1,6 +1,7 @@
 import logging
 from contextlib import contextmanager
 from pathlib import Path
+from typing import Literal
 from uuid import UUID
 
 from .client import ArtelvynClient
@@ -46,6 +47,15 @@ def build_server(home: Path, port: int, project_id: str, token: str):
         if capabilities.project_id not in (None, project_id):
             raise ArtelvynError("FORBIDDEN", "FORBIDDEN: The credential belongs to a different game project")
         return capabilities.model_copy(update={"project_id": project_id})
+
+    @server.tool()
+    def list_artcraft_commands(app: Literal["anicraft", "effectcraft", "vectorcraft"], contains: str | None = None) -> list[dict]:
+        """List the drawing and animation commands an artcraft-render spec may run in AniCraft, EffectCraft or VectorCraft.
+
+        Each entry has the command id, its label and a summary of its JSON parameters. Filter with contains, such as
+        draw, tween, bone or keys. Commands that touch files, plug-ins or scripts are not listed and are refused."""
+        params = {"contains": contains} if contains else None
+        return call("GET", f"/v1/artcraft/{app}/commands", params=params)
 
     @server.tool()
     def list_available_workflows() -> list[Workflow]:

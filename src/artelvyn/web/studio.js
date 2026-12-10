@@ -6,7 +6,7 @@ const fields = Object.fromEntries(["kind", "workflow", "name", "id", "style", "s
 const kindNames = {
   "pixel-sprite": "Pixel sprite", watchtower: "Watchtower", "sprite-animation": "Sprite animation",
   "rigged-character": "Rigged character", "terrain-tileset": "Terrain tileset", "biome-layout": "Biome layout",
-  "environment-prop": "Environment prop", "pbr-material": "PBR material", "sprite-effect": "Sprite effect", "painted-sprite": "Painted pixel sprite",
+  "environment-prop": "Environment prop", "pbr-material": "PBR material", "sprite-effect": "Sprite effect", "painted-sprite": "Painted pixel sprite", "artcraft-render": "ArtCraft render",
   "training-dataset": "Training dataset",
   "retargeted-rig": "Retargeted rig", "parallax-background": "Parallax background", "asset-pack": "Asset pack",
   "rig-sprite-animation": "Animation from rig", "sprite-composite": "Equipment composite",

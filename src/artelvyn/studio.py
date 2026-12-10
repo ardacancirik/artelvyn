@@ -16,14 +16,14 @@ from .biome import select_prop
 from .comparison import compare_pixels
 from .composite import resolve_equipment_track
 from .jointmap import suggest_joint_map
-from .config import find_blender, load_settings
+from .config import find_artcraft, find_blender, load_settings
 from .domain import (
     AnimatedCompositeLayout, AnimatedCompositeSpec, AnimationInputs, AnimationSheet, AnimationSpec, ApplyExportRequest, Art,
     AssetKind, AssetManifest, AssetRevision, AssetSpec, AtlasAnimationSpec, AttachmentTrack, JointMapSuggestion, StructureTransitionSpec, TransitionInputs, MeshRefineSpec, MeshRefineInputs, ConceptInputs, AuthoredRetargetSpec, AuthoredRigAnimationSpec,
     BatchReceipt,
     BatchSubmission, BatchValidation, BatchValidationItem,
     BiomeInputs, BiomeSpec, ComparedSprite, CompositeLayer, CompositeLayout, CompositeSpec, DatasetAsset, DatasetInput, DatasetReference,
-    DatasetSpec, EffectSpec, PaintedSpriteSpec,
+    ArtCraftSpec, DatasetSpec, EffectSpec, PaintedSpriteSpec,
     ExportPlan, ExportPlanReceipt, ExportReceipt, ExportRequest, JobEvent, JobStatus, JobSubmission, LibraryItem, ManifestReceipt,
     ImageMeshSpec, MaterialSpec, PackSpec, ProjectConfig,
     PoseInputs, PropSpec, RegisteredReference, RegisteredRig, ResolvedSpec, RetargetInputs, RetargetSpec,
@@ -268,6 +268,12 @@ class Studio:
             raise ArtelvynError("INVALID_SPEC", "Swatches must be colors from the resolved style palette")
         if isinstance(spec, PaintedSpriteSpec) and not set(spec.geometry.legend.values()) <= set(art.palette or ()):
             raise ArtelvynError("INVALID_SPEC", "Every legend color must be in the resolved style palette")
+        if isinstance(spec, ArtCraftSpec):
+            if find_artcraft(self.settings.artcraft, spec.geometry.app) is None:
+                raise ArtelvynError("PROVIDER_NOT_READY",
+                                    f"Install the ArtCraft {spec.geometry.app} app or set the artcraft folder in settings.json")
+            if spec.geometry.pixel_px is not None and not art.palette:
+                raise ArtelvynError("INVALID_SPEC", "Pixel-art output needs a style with a palette")
         dependencies = spec.depends_on
         if isinstance(spec, AnimationSpec):
             dependencies += (spec.character, *(frame.source for frame in spec.frames))
@@ -415,6 +421,8 @@ class Studio:
             provider_hash = digest(encode(self.settings.comfy))
         if isinstance(spec, ImageMeshSpec):
             provider_hash = self.image_mesh_provider_hash(spec)
+        if isinstance(spec, ArtCraftSpec) and self.settings.artcraft is not None:
+            provider_hash = digest(encode(str(self.settings.artcraft)))
         if isinstance(spec, (TowerSpec, TowerStateSpec, RigSpec, PropSpec, RetargetSpec, RigAnimationSpec,
                              AuthoredRigAnimationSpec, AuthoredRetargetSpec, MeshRefineSpec)) and self.settings.blender is not None:
             provider_hash = digest(encode(str(self.settings.blender)))

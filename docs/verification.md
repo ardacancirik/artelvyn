@@ -128,6 +128,8 @@ The hand-painted hooded mage's idle and cast sheets and the void bolt and burst 
 
 A sign audit of the rig found the walk, run, attack and hurt clips bending elbows backward and the attack swinging behind the body, and the attack and hurt clips hyperextending knees. Probing bones in Blender confirmed negative X moves every limb forward. The clips were corrected, and rig jobs now reject clips that bend an elbow or knee against the joint. The staff now passes through a closed fist in front of the wrist instead of along the forearm.
 
+The ArtCraft integration was checked against AniCraft 0.3.0, EffectCraft and VectorCraft installed on this machine. Over MCP, an agent listed each app's allowed commands, then submitted the slime, arcane burst and potion examples. Each job ran the app headless, rendered its frames, converted them to palette pixel art, passed QA and was approved. Tests reject file, plug-in, script and preset commands and file-naming parameters, and confirm converted frames hold only palette colors.
+
 Edge browser checks at 1440 and 390 pixels covered local authentication, scope restrictions, PNG reference registration, CPU generation, image comparison, and applying an exact export plan. The browser stored neither the token nor project data in Web Storage.
 
 In a separate Edge run, a read-only grant loaded the bundled 3D viewer and an authenticated GLB with all external requests blocked. The test checked rendered pixels, drove the camera with a mouse drag, played and paused the retargeted clip, and returned to a PNG preview.

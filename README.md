@@ -30,7 +30,7 @@ Ask Claude Code or Codex for a watchtower, a walking soldier or a forest road. A
 Artelvyn is a job queue and asset registry for game art that runs entirely on your own machine.
 
 - **You or your agent describe an asset** as a small JSON spec: a tower, a prop, a rigged character, a terrain set, an effect.
-- **Artelvyn makes it** with Blender, procedural generators, and optionally local AI models (SDXL through ComfyUI, TripoSR for image-to-3D).
+- **Artelvyn makes it** with Blender, the ArtCraft apps (AniCraft, EffectCraft, VectorCraft), procedural generators, and optionally local AI models (SDXL through ComfyUI, TripoSR for image-to-3D).
 - **Every result is checked** for palette, pixel grid, pivots, triangle counts, frame timing and mesh validity, then stored as an immutable, hash-addressed revision.
 - **A person approves it.** Agents can generate, but only someone with a review grant can approve, and only approved revisions export.
 - **Exports go straight into your engine** with import metadata for Unity, Godot 4 and Unreal Engine 5.
@@ -42,6 +42,7 @@ Nothing is uploaded. There are no accounts and no API keys. Model weights are ne
 | | |
 |---|---|
 | <img src="docs/media/hooded-mage-cast.png" alt="Hand-painted hooded mage cast frames on black"> | **Hand-painted pixel art.** A `painted-sprite` spec holds a legend of palette keys, layers written one character per pixel, and frames that move, reorder and recolor those layers. Agents paint exactly the pixels they mean; Artelvyn composes the frames, adds the outline, checks the palette and exports the sheet. |
+| <img src="docs/media/artcraft-assets.gif" alt="A bouncing slime, an arcane burst and a potion icon drawn by ArtCraft apps"> | **ArtCraft apps.** Agents draw and animate in AniCraft (2D vector animation with tweens and bones), EffectCraft (keyframed effects) and VectorCraft (vector art), run headless. Artelvyn renders the frames, turns them into palette pixel art if asked, checks them and keeps the source document. [How it works](docs/guide.md#draw-with-the-artcraft-apps) |
 | <img src="docs/media/wizard-cast.png" alt="Wizard cast animation frames"> | **Spellcasters.** A robed wizard with hat, beard and staff, rigged in Blender. The cast clip marks the release frame and records the throwing hand on every frame, so the game knows where to spawn the fireball. [How to make one](docs/guide.md#make-a-spellcaster-with-a-fireball) |
 | <img src="docs/media/watchtower-views.png" alt="Eight views of a watchtower"> | **Buildings in eight directions.** One shared pivot and pixels-per-unit, an editable `.blend`, and a GLB. |
 | <img src="docs/media/watchtower-states.png" alt="Watchtower from foundation to ruin"> | **Construction and damage states.** Foundation, framed, built, reinforced, damaged and ruined, plus animated build-up, collapse and dither transitions between any two. |
@@ -78,6 +79,7 @@ flowchart LR
         P["Procedural<br/>(CPU)"]
         G["ComfyUI + SDXL<br/>(optional GPU)"]
         T["TripoSR<br/>(optional GPU)"]
+        AC["ArtCraft apps<br/>AniCraft · EffectCraft · VectorCraft"]
     end
     E["Unity / Godot / Unreal<br/>project"]
 
@@ -85,7 +87,7 @@ flowchart LR
     S --> API
     C --> API
     API --> Q --> W
-    W --> B & P & G & T
+    W --> B & P & G & T & AC
     W --> QA --> R
     R -- "human approves" --> E
 ```
@@ -135,16 +137,17 @@ All five share one job queue and one registry, so you can queue from an agent an
 
 ### What needs what
 
-| Feature | CPU only | Blender | GPU + ComfyUI | GPU + TripoSR |
-|---|:---:|:---:|:---:|:---:|
-| Terrain, biomes, effects, parallax, PBR materials, transitions | ✅ | | | |
-| Imported Aseprite, LibreSprite and Krita atlases | ✅ | | | |
-| Buildings, props, rigs, motions, sprite sheets from rigs | | ✅ | | |
-| Retopology and PBR baking | | ✅ | | |
-| Pixel sprites and poses from text | | | ✅ | |
-| LoRA training and evaluation | | | ✅ | |
-| 3D from an image | | ✅ | | ✅ |
-| 3D from text | | ✅ | ✅ | ✅ |
+| Feature | CPU only | Blender | ArtCraft | GPU + ComfyUI | GPU + TripoSR |
+|---|:---:|:---:|:---:|:---:|:---:|
+| Terrain, biomes, effects, parallax, PBR materials, transitions, hand-painted pixel sprites | ✅ | | | | |
+| Imported Aseprite, LibreSprite and Krita atlases | ✅ | | | | |
+| Buildings, props, rigs, motions, sprite sheets from rigs | | ✅ | | | |
+| Retopology and PBR baking | | ✅ | | | |
+| 2D vector animation, keyframed effects and vector art | | | ✅ | | |
+| Pixel sprites and poses from text | | | | ✅ | |
+| LoRA training and evaluation | | | | ✅ | |
+| 3D from an image | | ✅ | | | ✅ |
+| 3D from text | | ✅ | | ✅ | ✅ |
 
 ComfyUI and TripoSR are free, open-source programs you install separately. Without them, the first four rows still work.
 
@@ -209,7 +212,7 @@ The [user guide](docs/guide.md#start-with-the-watchtower) continues with export 
 4. Copy [AGENTS.md](AGENTS.md) into your game repository next to `artelvyn.json`. Claude Code and Codex both read it for the job and export rules.
 5. Ask: *"Use Artelvyn to make a mossy boulder prop in the forest style, then show me the preview."*
 
-The MCP server has 29 tools, including `list_capabilities`, `inspect_style_profile`, `validate_asset_specification`, `submit_job`, `submit_batch`, `get_job_status`, `preview_asset`, `compare_assets`, `list_project_assets` and `plan_export`. `review_asset` and `apply_export` work only with a token that has those scopes.
+The MCP server has 30 tools, including `list_capabilities`, `list_artcraft_commands`, `inspect_style_profile`, `validate_asset_specification`, `submit_job`, `submit_batch`, `get_job_status`, `preview_asset`, `compare_assets`, `list_project_assets` and `plan_export`. `review_asset` and `apply_export` work only with a token that has those scopes.
 
 **Why tokens?** The API listens only on `127.0.0.1`, but other programs and web pages on the same machine can still reach it. Tokens are limited to one project and a set of actions, so an agent cannot approve or export unless you allow it. The desktop Studio handles its own token for you.
 

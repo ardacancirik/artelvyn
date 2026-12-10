@@ -1,0 +1,120 @@
+{
+  "schema_version": "1.0.0",
+  "project_id": "medieval-strategy",
+  "style_id": "arcane",
+  "generation": {
+    "recipe": "artcraft-render",
+    "seed": 1
+  },
+  "output": {
+    "target": "godot",
+    "destination": "generated"
+  },
+  "asset_id": "artcraft-potion",
+  "name": "Potion icon",
+  "kind": "artcraft-render",
+  "description": "A green potion drawn as vector shapes in VectorCraft and turned into a pixel-art icon",
+  "geometry": {
+    "app": "vectorcraft",
+    "width": 64,
+    "height": 64,
+    "frames": 1,
+    "pixel_px": 32,
+    "steps": [
+      {
+        "command": "paint.setStroke",
+        "params": {
+          "color": "#120B1A"
+        }
+      },
+      {
+        "command": "select.none",
+        "params": {}
+      },
+      {
+        "command": "paint.setFill",
+        "params": {
+          "color": "#5B2D86"
+        }
+      },
+      {
+        "command": "path.create",
+        "params": {
+          "d": "M24 26 L24 14 L40 14 L40 26 C54 32 56 54 44 60 L20 60 C8 54 10 32 24 26 Z"
+        }
+      },
+      {
+        "command": "select.none",
+        "params": {}
+      },
+      {
+        "command": "paint.setFill",
+        "params": {
+          "color": "#46E89A"
+        }
+      },
+      {
+        "command": "path.create",
+        "params": {
+          "d": "M14 44 C20 40 44 40 50 44 C50 52 46 58 42 59 L22 59 C18 58 14 52 14 44 Z"
+        }
+      },
+      {
+        "command": "select.none",
+        "params": {}
+      },
+      {
+        "command": "paint.setFill",
+        "params": {
+          "color": "#B8FFD9"
+        }
+      },
+      {
+        "command": "paint.setStroke",
+        "params": {
+          "none": true
+        }
+      },
+      {
+        "command": "shape.ellipse",
+        "params": {
+          "x": 18,
+          "y": 28,
+          "width": 8,
+          "height": 14
+        }
+      },
+      {
+        "command": "select.none",
+        "params": {}
+      },
+      {
+        "command": "paint.setStroke",
+        "params": {
+          "color": "#120B1A"
+        }
+      },
+      {
+        "command": "select.none",
+        "params": {}
+      },
+      {
+        "command": "paint.setFill",
+        "params": {
+          "color": "#5E4433"
+        }
+      },
+      {
+        "command": "shape.rectangle",
+        "params": {
+          "x": 22,
+          "y": 6,
+          "width": 20,
+          "height": 10,
+          "radius": 2
+        }
+      }
+    ],
+    "loop": false
+  }
+}

@@ -23,12 +23,13 @@ from .transitions import render_transition, validate_transition
 from .datasets import dataset_toml, prepare_dataset
 from .domain import (
     AnimatedCompositeSpec, AnimationSheet, AnimationSpec, AssetManifest, AssetRevision, AtlasAnimationSpec, BiomeSpec, CompositeSpec, DatasetSpec,
-    AttachmentTrack, AuthoredClipSpec, AuthoredRetargetSpec, EffectSpec, PaintedSpriteSpec, StructureTransitionSpec, MeshRefineSpec, Finding, ImageMeshSpec, LicenseEvidence,
+    AttachmentTrack, AuthoredClipSpec, AuthoredRetargetSpec, ArtCraftSpec, EffectSpec, PaintedSpriteSpec, StructureTransitionSpec, MeshRefineSpec, Finding, ImageMeshSpec, LicenseEvidence,
     ManifestArtifact, MaterialSpec,
     ExportTarget, PackIndex, PackMember, PackSpec, ParallaxSpec, PropSpec, Provenance, QAReport, ResolvedSpec, RetargetSpec,
     RigAnimationSpec, RigSpec, SpriteMetadata, SpriteSpec, STRUCTURE_FORMS, StructureModule, TerrainSheet, TerrainSpec,
     TowerSpec, TowerStateSpec, Workflow,
 )
+from .config import find_artcraft
 from .effects import generate_effect, validate_effect
 from .painting import paint_frames
 from .errors import ArtelvynError, JobCancelled
@@ -312,6 +313,8 @@ class Worker:
                     products, qa, provenance = self._effect(plan, context, job_id)
                 elif isinstance(plan.spec, PaintedSpriteSpec):
                     products, qa, provenance = self._painted(plan, context, job_id)
+                elif isinstance(plan.spec, ArtCraftSpec):
+                    products, qa, provenance = self._artcraft(plan, context, job_id)
                 elif isinstance(plan.spec, MeshRefineSpec):
                     products, qa, provenance = self._refine_mesh(plan, context, job_id)
                 elif isinstance(plan.spec, StructureTransitionSpec):
@@ -878,6 +881,34 @@ class Worker:
                         for frame, data in zip(clip.sheet.frames, clip.pngs, strict=True))
         provenance = Provenance(provider="pixel-painter", provider_version=__version__, input_sha256=digest(encode(plan)),
                                 workflow_sha256=sha256_file(Path(__file__).with_name("painting.py")))
+        return products, qa, provenance
+
+    def _artcraft(self, plan: ResolvedSpec, context: StepContext, job_id: str
+                  ) -> tuple[list[Product], QAReport, Provenance]:
+        from . import artcraft
+
+        spec = plan.spec
+        assert isinstance(spec, ArtCraftSpec)
+        cli = find_artcraft(self.studio.settings.artcraft, spec.geometry.app)
+        if cli is None:
+            raise ArtelvynError("PROVIDER_NOT_READY", f"Install the ArtCraft {spec.geometry.app} app or set artcraft in settings.json")
+        self._stage(job_id, "draw", f"Drawing with {spec.geometry.app} and rendering {spec.geometry.frames} frames")
+        frames = artcraft.render_frames(spec, cli, context)
+        self._stage(job_id, "validate", "Checking the rendered frames" + (" and palette" if spec.geometry.pixel_px else ""))
+        clip = artcraft.build_clip(spec, frames, plan.art.palette, plan.art.outline)
+        qa = artcraft.validate_clip(spec, clip, plan.art.palette)
+        preview = animation_preview(clip.sheet, clip.cels, context.check)
+        products = self._animation_products(clip.sheet, clip.atlas, spec.output.target, preview)
+        products.extend(Product(f"frames/{frame.name}.png", "animation-frame", data, "image/png")
+                        for frame, data in zip(clip.sheet.frames, clip.pngs, strict=True))
+        document = context.directory / artcraft.DOCUMENTS[spec.geometry.app]
+        if document.is_file():
+            products.append(Product(f"source/{document.name}", "scene", document.read_bytes(), "application/octet-stream"))
+            if spec.output.target == "godot":
+                products.append(Product("source/.gdignore", "engine-settings", b"", "application/octet-stream"))
+        provenance = Provenance(provider=f"artcraft-{spec.geometry.app}", provider_version=artcraft.version(cli),
+                                input_sha256=digest(encode(plan)),
+                                workflow_sha256=sha256_file(Path(__file__).with_name("artcraft.py")))
         return products, qa, provenance
 
     def _refine_mesh(self, plan: ResolvedSpec, context: StepContext, job_id: str

@@ -172,6 +172,15 @@ WORKFLOWS = {
                          depends_on=("paint",), timeout_s=15),
         ),
     ),
+    "artcraft-render": Workflow(
+        workflow_id="artcraft-render", version="1.0.0", kind="artcraft-render",
+        steps=(
+            WorkflowStep(id="draw", operation="run-artcraft-commands", resource="cpu", timeout_s=300),
+            WorkflowStep(id="render", operation="render-artcraft-frames", resource="cpu", depends_on=("draw",), timeout_s=300),
+            WorkflowStep(id="validate", operation="validate-animation-sheet", resource="cpu",
+                         depends_on=("render",), timeout_s=30),
+        ),
+    ),
     "prepare-dataset": Workflow(
         workflow_id="prepare-dataset", version="1.0.0", kind="training-dataset",
         steps=(
@@ -219,7 +228,7 @@ def workflow_for(spec: AssetSpec) -> Workflow:
     default = {"pixel-sprite": "sdxl-pixel", "watchtower": "blender-tower", "sprite-animation": "sprite-animation",
                "rigged-character": "blender-rig", "terrain-tileset": "terrain-corners", "biome-layout": "compose-biome",
                "environment-prop": "blender-prop", "pbr-material": "procedural-pbr", "sprite-effect": "procedural-effect",
-               "painted-sprite": "pixel-paint",
+               "painted-sprite": "pixel-paint", "artcraft-render": "artcraft-render",
                "training-dataset": "prepare-dataset", "retargeted-rig": "blender-retarget",
                "parallax-background": "procedural-parallax", "asset-pack": "compose-pack",
                "rig-sprite-animation": "blender-sprite-clip", "sprite-composite": "compose-sprite",

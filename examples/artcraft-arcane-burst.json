@@ -1,0 +1,151 @@
+{
+  "schema_version": "1.0.0",
+  "project_id": "medieval-strategy",
+  "style_id": "arcane",
+  "generation": {
+    "recipe": "artcraft-render",
+    "seed": 1
+  },
+  "output": {
+    "target": "godot",
+    "destination": "generated"
+  },
+  "asset_id": "artcraft-arcane-burst",
+  "name": "Arcane burst",
+  "kind": "artcraft-render",
+  "description": "An expanding violet ring around a spinning spark, keyframed in EffectCraft and turned into pixel art",
+  "geometry": {
+    "app": "effectcraft",
+    "width": 96,
+    "height": 96,
+    "fps": 12,
+    "frames": 6,
+    "pixel_px": 48,
+    "steps": [
+      {
+        "command": "layer.newShape",
+        "params": {
+          "kind": "ellipse",
+          "name": "ring",
+          "size": [
+            36,
+            36
+          ],
+          "fill": null,
+          "stroke": "#D69BFF",
+          "strokeWidth": 6
+        }
+      },
+      {
+        "command": "prop.addKey",
+        "params": {
+          "layer": "ring",
+          "time": 0,
+          "value": [
+            30,
+            30,
+            100
+          ],
+          "path": "transform/scale"
+        }
+      },
+      {
+        "command": "prop.addKey",
+        "params": {
+          "layer": "ring",
+          "time": 0.5,
+          "value": [
+            160,
+            160,
+            100
+          ],
+          "path": "transform/scale"
+        }
+      },
+      {
+        "command": "prop.addKey",
+        "params": {
+          "layer": "ring",
+          "time": 0.25,
+          "value": 100,
+          "path": "transform/opacity"
+        }
+      },
+      {
+        "command": "prop.addKey",
+        "params": {
+          "layer": "ring",
+          "time": 0.5,
+          "value": 0,
+          "path": "transform/opacity"
+        }
+      },
+      {
+        "command": "layer.newShape",
+        "params": {
+          "kind": "star",
+          "name": "spark",
+          "size": [
+            22,
+            22
+          ],
+          "fill": "#F2E1FF"
+        }
+      },
+      {
+        "command": "prop.addKey",
+        "params": {
+          "layer": "spark",
+          "time": 0,
+          "value": 0,
+          "path": "transform/rotation"
+        }
+      },
+      {
+        "command": "prop.addKey",
+        "params": {
+          "layer": "spark",
+          "time": 0.5,
+          "value": 180,
+          "path": "transform/rotation"
+        }
+      },
+      {
+        "command": "prop.addKey",
+        "params": {
+          "layer": "spark",
+          "time": 0,
+          "value": [
+            120,
+            120,
+            100
+          ],
+          "path": "transform/scale"
+        }
+      },
+      {
+        "command": "prop.addKey",
+        "params": {
+          "layer": "spark",
+          "time": 0.5,
+          "value": [
+            0,
+            0,
+            100
+          ],
+          "path": "transform/scale"
+        }
+      }
+    ],
+    "pivot": [
+      24,
+      24
+    ],
+    "loop": false
+  },
+  "markers": {
+    "0": [
+      "impact"
+    ]
+  }
+}

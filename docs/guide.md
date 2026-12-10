@@ -197,6 +197,24 @@ Use [soldier-motion-library.json](../examples/soldier-motion-library.json) to ge
 4. Generate [fireball.json](../examples/fireball.json) and [fire-burst.json](../examples/fire-burst.json). The fireball loops while flying east, and its pivot sits on the burning core. The burst is a one-shot impact with an `impact` event on its second frame.
 5. In the engine, spawn the fireball at the left-hand attachment on the `release-spell` event, move it east, and play the burst where it hits.
 
+## Draw with the ArtCraft apps
+
+Artelvyn drives three ArtCraft apps headless through their own command-line tools:
+
+| App | `geometry.app` | Good for |
+|---|---|---|
+| AniCraft | `anicraft` | 2D characters and creatures: shapes, paths, keyframes, shape and motion tweens, bones |
+| EffectCraft | `effectcraft` | Effects: shape layers, keyframed transforms, opacity and built-in effects |
+| VectorCraft | `vectorcraft` | Still art: icons, items, UI pieces |
+
+An `artcraft-render` spec gives the canvas size, the frame count and `steps`: the app's own engine commands, run in order on a new document. Artelvyn creates the document, renders the frames to PNG and stores the source document as a `scene` artifact. With `pixel_px`, each frame is snapped to the style palette, scaled down by majority vote so flat fills stay flat, and outlined as the style says. Leave `pixel_px` out to keep the app's full-color render.
+
+Examples: [artcraft-slime.json](../examples/artcraft-slime.json) (AniCraft squash tween), [artcraft-arcane-burst.json](../examples/artcraft-arcane-burst.json) (EffectCraft keyframes), [artcraft-potion.json](../examples/artcraft-potion.json) (VectorCraft icon).
+
+Agents call `list_artcraft_commands` with the app and a filter such as `draw`, `tween`, `bone` or `addKey` to see each command's parameters. Steps are limited to drawing, animation and styling commands. Commands that open, save, import or export files, or that run plug-ins, scripts, macros or expressions, are refused during validation. So are parameters that name files. The apps run with their settings, caches and temporary files inside the job folder, and VectorCraft runs in safe mode.
+
+Artelvyn finds the apps in `C:\Program Files\ArtCraft` or on `PATH`. To use another install, set `"artcraft": "D:/Apps/ArtCraft"` (the suite folder) in `settings.json`. `list_capabilities` reports each app as `configured` or `unavailable`.
+
 ## Paint pixel art directly
 
 The README's hooded mage is a `painted-sprite`: pure 2D pixel art with no model or renderer. Its spec, [hooded-mage-cast.json](../examples/hooded-mage-cast.json), has four parts:

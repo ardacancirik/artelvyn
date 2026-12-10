@@ -1,0 +1,128 @@
+{
+  "schema_version": "1.0.0",
+  "project_id": "medieval-strategy",
+  "asset_id": "artcraft-slime",
+  "name": "Bouncing slime",
+  "kind": "artcraft-render",
+  "description": "A slime drawn and squash-animated in AniCraft, turned into palette pixel art",
+  "style_id": "arcane",
+  "geometry": {
+    "app": "anicraft",
+    "width": 128,
+    "height": 128,
+    "fps": 12,
+    "frames": 7,
+    "pixel_px": 40,
+    "steps": [
+      {
+        "command": "draw.path",
+        "params": {
+          "d": "M24 112 C24 72 44 56 64 56 C84 56 104 72 104 112 Z",
+          "fill": "#2A9E6A",
+          "stroke": "#1C3D30",
+          "stroke_width": 4
+        }
+      },
+      {
+        "command": "draw.ellipse",
+        "params": {
+          "x": 38,
+          "y": 66,
+          "w": 22,
+          "h": 14,
+          "fill": "#46E89A"
+        }
+      },
+      {
+        "command": "draw.ellipse",
+        "params": {
+          "x": 42,
+          "y": 68,
+          "w": 8,
+          "h": 6,
+          "fill": "#B8FFD9"
+        }
+      },
+      {
+        "command": "draw.ellipse",
+        "params": {
+          "x": 50,
+          "y": 84,
+          "w": 7,
+          "h": 12,
+          "fill": "#120B1A"
+        }
+      },
+      {
+        "command": "draw.ellipse",
+        "params": {
+          "x": 71,
+          "y": 84,
+          "w": 7,
+          "h": 12,
+          "fill": "#120B1A"
+        }
+      },
+      {
+        "command": "timeline.insert_keyframe",
+        "params": {
+          "frame": 4
+        }
+      },
+      {
+        "command": "timeline.insert_keyframe",
+        "params": {
+          "frame": 7
+        }
+      },
+      {
+        "command": "timeline.goto",
+        "params": {
+          "frame": 4
+        }
+      },
+      {
+        "command": "edit.select_all",
+        "params": {}
+      },
+      {
+        "command": "modify.transform",
+        "params": {
+          "a": 1.2,
+          "b": 0,
+          "c": 0,
+          "d": 0.78,
+          "e": -12.8,
+          "f": 30.64,
+          "origin": "registration"
+        }
+      },
+      {
+        "command": "timeline.create_shape_tween",
+        "params": {
+          "frame": 0
+        }
+      },
+      {
+        "command": "timeline.create_shape_tween",
+        "params": {
+          "frame": 4
+        }
+      }
+    ],
+    "pivot": [
+      20,
+      36
+    ],
+    "direction": "s",
+    "loop": true
+  },
+  "generation": {
+    "recipe": "artcraft-render",
+    "seed": 1
+  },
+  "output": {
+    "target": "godot",
+    "destination": "generated"
+  }
+}

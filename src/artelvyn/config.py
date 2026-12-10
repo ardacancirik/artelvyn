@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import os
 import shutil
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -111,6 +112,7 @@ class RemoteSettings(Record):
 
 class Settings(Record):
     blender: Path | None = None
+    artcraft: Path | None = Field(default=None, description="The ArtCraft suite folder, holding AniCraft, EffectCraft and VectorCraft")
     comfy: ComfySettings | None = None
     lora_history: dict[str, tuple[LoRAActivation, ...]] = Field(default_factory=dict)
     triposr: TripoSRSettings | None = None
@@ -123,12 +125,30 @@ class Settings(Record):
             data.pop("triposr", None)
         if self.remote is None:
             data.pop("remote", None)
+        if self.artcraft is None:
+            data.pop("artcraft", None)
         return data
 
 
 def load_settings(home: Path) -> Settings:
     path = home / "settings.json"
     return Settings.model_validate_json(path.read_bytes()) if path.is_file() else Settings()
+
+
+ARTCRAFT_APPS = {"anicraft": "AniCraft", "effectcraft": "EffectCraft", "vectorcraft": "VectorCraft"}
+
+
+def find_artcraft(configured: Path | None, app: str) -> Path | None:
+    """The headless CLI of one ArtCraft app: the configured suite folder, then PATH, then the default install."""
+    folder, name = ARTCRAFT_APPS[app], f"{app}-cli.exe" if os.name == "nt" else f"{app}-cli"
+    if configured is not None:
+        candidate = configured / folder / name
+        return candidate.resolve() if candidate.is_file() else None
+    on_path = shutil.which(f"{app}-cli")
+    if on_path:
+        return Path(on_path).resolve()
+    default = Path(os.environ.get("ProgramFiles", r"C:\Program Files")) / "ArtCraft" / folder / name
+    return default if default.is_file() else None
 
 
 def find_blender(configured: Path | None) -> Path | None:

@@ -126,6 +126,11 @@ def mcp_build(show, specs, port=18771):
         async with stdio_client(parameters) as (read, write), ClientSession(read, write) as client:
             await client.initialize()
             assert not (await client.call_tool("inspect_style_profile", {"style_id": "arcane"})).isError
+            for app in sorted({spec.geometry.app for spec in specs if spec.kind == "artcraft-render"}):
+                # An agent first reads which drawing commands the ArtCraft app accepts.
+                listed = await client.call_tool("list_artcraft_commands", {"app": app, "contains": "path"})
+                assert not listed.isError and listed.structuredContent["result"], listed
+                print(f"MCP list_artcraft_commands {app}: {len(listed.structuredContent['result'])} path commands")
             for spec in specs:
                 body = spec.model_dump(mode="json")
                 checked = await client.call_tool("validate_asset_specification", {"spec": body})
@@ -237,6 +242,24 @@ def painted_scene(show):
         timing.append(tick)
         time += tick
     save_frames(scene, timing, show.output / "hooded-mage-spell.gif", scale=3)
+
+
+def artcraft_scene(show):
+    """Assets drawn by ArtCraft apps through the MCP server: an AniCraft slime, an EffectCraft burst, a VectorCraft icon."""
+    specs = [spec_file(name) for name in ("artcraft-slime.json", "artcraft-arcane-burst.json", "artcraft-potion.json")]
+    made = mcp_build(show, specs)
+    clips = [show.frames(made[spec.asset_id]) for spec in specs]
+    slime, burst, potion = clips
+    cell = 56
+    frames, timing = [], []
+    for tick in range(24):
+        canvas = Image.new("RGBA", (cell * 3, cell), (0, 0, 0, 255))
+        for column, (cels, _) in enumerate((slime, burst, potion)):
+            cel = cels[tick % len(cels)] if column != 1 else cels[min(tick % 12, len(cels) - 1)]
+            canvas.alpha_composite(cel, (column * cell + (cell - cel.width) // 2, cell - cel.height - 4))
+        frames.append(canvas)
+        timing.append(90)
+    save_frames(frames, timing, show.output / "artcraft-assets.gif", scale=4)
 
 
 def wizard_scene(show, backdrop, target, name, rig_file, cast_file, bolt_file, burst_file, use_mcp=False):
@@ -430,6 +453,7 @@ def main():
     backdrop = show.image(next(a for a in parallax.artifacts if a.role == "preview"))
     show.studio.add_style(StyleProfile.model_validate_json((EXAMPLES / "arcane-style.json").read_bytes()))
     painted_scene(show)
+    artcraft_scene(show)
     wizard_scene(show, backdrop, boulder, "wizard", "wizard-rig.json", "wizard-cast-sprites.json",
                  "fireball.json", "fire-burst.json")
 

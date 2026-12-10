@@ -15,7 +15,7 @@ from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import JSONResponse, Response
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
-from .config import find_blender
+from .config import ARTCRAFT_APPS, find_artcraft, find_blender
 from .domain import (
     ApplyExportRequest, AssetKind, AssetManifest, AssetSearch, AssetSpec, BatchReceipt, BatchSubmission, BatchValidation, Capabilities, Digest,
     ExportPlanReceipt, ExportReceipt, ExportRequest, Hardware, JobEvent, JobStatus, JobSubmission, LibraryItem, LibraryLimit,
@@ -158,8 +158,21 @@ def create_app(studio: Studio, admin_token: str, *, clock: Callable[[], float] =
             "providers": {
                 "comfyui": "configured" if studio.settings.comfy else "unconfigured",
                 "blender": "configured" if find_blender(studio.settings.blender) else "unavailable",
+                **{f"artcraft-{app}": "configured" if find_artcraft(studio.settings.artcraft, app) else "unavailable"
+                   for app in ARTCRAFT_APPS},
             },
         }
+
+    @app.get("/v1/artcraft/{app_id}/commands")
+    def artcraft_commands(app_id: str, auth: Actor, contains: str | None = None) -> list[dict]:
+        auth.require("read")
+        if app_id not in ARTCRAFT_APPS:
+            raise ArtelvynError("NOT_FOUND", "Use anicraft, effectcraft or vectorcraft")
+        cli = find_artcraft(studio.settings.artcraft, app_id)
+        if cli is None:
+            raise ArtelvynError("PROVIDER_NOT_READY", f"The ArtCraft {app_id} app is not installed")
+        from .artcraft import commands
+        return commands(cli, app_id, contains)
 
     @app.get("/v1/workflows", response_model=list[Workflow])
     def workflows(auth: Actor) -> list[Workflow]:

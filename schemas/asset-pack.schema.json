@@ -33,6 +33,7 @@
           "enum": [
             "pixel-sprite",
             "painted-sprite",
+            "artcraft-render",
             "watchtower",
             "sprite-animation",
             "rigged-character",
