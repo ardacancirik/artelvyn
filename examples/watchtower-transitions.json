@@ -1,0 +1,19 @@
+{
+  "schema_version": "1.0.0",
+  "request_id": "c4f0b6d2-6a8e-4f1b-a3c9-2e7d5b91f048",
+  "project_id": "medieval-strategy",
+  "items": [
+    {"spec": {"project_id": "medieval-strategy", "asset_id": "watchtower-raise", "name": "Raise the watchtower frame",
+      "kind": "structure-transition", "description": "Reveal the framed tower from its foundation upward", "style_id": "medieval",
+      "start": {"asset_id": "watchtower-foundation", "revision": 1}, "end": {"asset_id": "watchtower-framed", "revision": 1},
+      "direction": "se", "style": "build-up", "frame_count": 10, "frame_ms": 90, "hold_ms": 200, "output": {"target": "godot"}}},
+    {"spec": {"project_id": "medieval-strategy", "asset_id": "watchtower-complete", "name": "Complete the watchtower",
+      "kind": "structure-transition", "description": "Finish the framed tower into the approved watchtower", "style_id": "medieval",
+      "start": {"asset_id": "watchtower-framed", "revision": 1}, "end": {"asset_id": "watchtower", "revision": 1},
+      "direction": "se", "style": "build-up", "frame_count": 10, "frame_ms": 90, "hold_ms": 200, "output": {"target": "godot"}}},
+    {"spec": {"project_id": "medieval-strategy", "asset_id": "watchtower-fall", "name": "Watchtower collapse",
+      "kind": "structure-transition", "description": "Drop the damaged tower into its ruins with a dust cloud", "style_id": "medieval",
+      "start": {"asset_id": "watchtower-damaged", "revision": 1}, "end": {"asset_id": "watchtower-ruined", "revision": 1},
+      "direction": "se", "style": "collapse", "frame_count": 12, "frame_ms": 70, "output": {"target": "godot"}}}
+  ]
+}

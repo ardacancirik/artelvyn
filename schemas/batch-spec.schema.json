@@ -1,0 +1,5419 @@
+{
+  "$defs": {
+    "AnimatedCompositeSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "1.0.0",
+          "default": "1.0.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "project_id": {
+          "maxLength": 80,
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "title": "Project Id",
+          "type": "string"
+        },
+        "asset_id": {
+          "maxLength": 80,
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "title": "Asset Id",
+          "type": "string"
+        },
+        "name": {
+          "maxLength": 160,
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "description": {
+          "maxLength": 8000,
+          "minLength": 1,
+          "title": "Description",
+          "type": "string"
+        },
+        "style_id": {
+          "maxLength": 80,
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "title": "Style Id",
+          "type": "string"
+        },
+        "style_version": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Style Version"
+        },
+        "faction": {
+          "anyOf": [
+            {
+              "maxLength": 80,
+              "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Faction"
+        },
+        "family_id": {
+          "anyOf": [
+            {
+              "maxLength": 80,
+              "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Family Id"
+        },
+        "depends_on": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/AssetRevision"
+          },
+          "title": "Depends On",
+          "type": "array"
+        },
+        "art": {
+          "$ref": "#/$defs/Art"
+        },
+        "generation": {
+          "$ref": "#/$defs/Generation"
+        },
+        "output": {
+          "$ref": "#/$defs/OutputSpec"
+        },
+        "kind": {
+          "const": "animation-composite",
+          "title": "Kind",
+          "type": "string"
+        },
+        "base": {
+          "$ref": "#/$defs/AssetRevision"
+        },
+        "layers": {
+          "items": {
+            "$ref": "#/$defs/AnimatedEquipmentLayer"
+          },
+          "maxItems": 8,
+          "minItems": 1,
+          "title": "Layers",
+          "type": "array"
+        }
+      },
+      "required": [
+        "project_id",
+        "asset_id",
+        "name",
+        "description",
+        "style_id",
+        "kind",
+        "base",
+        "layers"
+      ],
+      "title": "AnimatedCompositeSpec",
+      "type": "object"
+    },
+    "AnimatedEquipmentLayer": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "maxLength": 80,
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "title": "Name",
+          "type": "string"
+        },
+        "source": {
+          "$ref": "#/$defs/AssetRevision"
+        },
+        "artifact": {
+          "anyOf": [
+            {
+              "maxLength": 128,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Artifact"
+        },
+        "offset_px": {
+          "default": [
+            0,
+            0
+          ],
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "maximum": 1024,
+              "minimum": -1024,
+              "type": "integer"
+            },
+            {
+              "maximum": 1024,
+              "minimum": -1024,
+              "type": "integer"
+            }
+          ],
+          "title": "Offset Px",
+          "type": "array"
+        },
+        "depth": {
+          "default": "in-front",
+          "enum": [
+            "behind",
+            "in-front"
+          ],
+          "title": "Depth",
+          "type": "string"
+        },
+        "frames": {
+          "additionalProperties": {
+            "$ref": "#/$defs/EquipmentFrame"
+          },
+          "maxProperties": 128,
+          "title": "Frames",
+          "type": "object"
+        },
+        "attachment": {
+          "anyOf": [
+            {
+              "enum": [
+                "left-hand",
+                "right-hand",
+                "head",
+                "chest",
+                "hips",
+                "left-foot",
+                "right-foot"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Align the gear's pivot to this point in the base frame",
+          "title": "Attachment"
+        },
+        "rotation": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/JointRotation"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Rotate the gear about its pivot as the attachment joint turns"
+        }
+      },
+      "required": [
+        "name",
+        "source"
+      ],
+      "title": "AnimatedEquipmentLayer",
+      "type": "object"
+    },
+    "AnimationFrame": {
+      "additionalProperties": false,
+      "properties": {
+        "source": {
+          "$ref": "#/$defs/AssetRevision"
+        },
+        "artifact": {
+          "anyOf": [
+            {
+              "maxLength": 128,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Artifact"
+        },
+        "duration_ms": {
+          "maximum": 60000,
+          "minimum": 1,
+          "title": "Duration Ms",
+          "type": "integer"
+        },
+        "events": {
+          "default": [],
+          "items": {
+            "maxLength": 80,
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+            "type": "string"
+          },
+          "maxItems": 16,
+          "title": "Events",
+          "type": "array"
+        }
+      },
+      "required": [
+        "source",
+        "duration_ms"
+      ],
+      "title": "AnimationFrame",
+      "type": "object"
+    },
+    "AnimationSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "1.0.0",
+          "default": "1.0.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "project_id": {
+          "maxLength": 80,
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "title": "Project Id",
+          "type": "string"
+        },
+        "asset_id": {
+          "maxLength": 80,
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "title": "Asset Id",
+          "type": "string"
+        },
+        "name": {
+          "maxLength": 160,
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "description": {
+          "maxLength": 8000,
+          "minLength": 1,
+          "title": "Description",
+          "type": "string"
+        },
+        "style_id": {
+          "maxLength": 80,
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "title": "Style Id",
+          "type": "string"
+        },
+        "style_version": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Style Version"
+        },
+        "faction": {
+          "anyOf": [
+            {
+              "maxLength": 80,
+              "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Faction"
+        },
+        "family_id": {
+          "anyOf": [
+            {
+              "maxLength": 80,
+              "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Family Id"
+        },
+        "depends_on": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/AssetRevision"
+          },
+          "title": "Depends On",
+          "type": "array"
+        },
+        "art": {
+          "$ref": "#/$defs/Art"
+        },
+        "generation": {
+          "$ref": "#/$defs/Generation"
+        },
+        "output": {
+          "$ref": "#/$defs/OutputSpec"
+        },
+        "kind": {
+          "const": "sprite-animation",
+          "title": "Kind",
+          "type": "string"
+        },
+        "character": {
+          "$ref": "#/$defs/AssetRevision"
+        },
+        "frames": {
+          "items": {
+            "$ref": "#/$defs/AnimationFrame"
+          },
+          "maxItems": 128,
+          "minItems": 1,
+          "title": "Frames",
+          "type": "array"
+        },
+        "direction": {
+          "default": "e",
+          "enum": [
+            "n",
+            "ne",
+            "e",
+            "se",
+            "s",
+            "sw",
+            "w",
+            "nw"
+          ],
+          "title": "Direction",
+          "type": "string"
+        },
+        "loop": {
+          "default": true,
+          "title": "Loop",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "project_id",
+        "asset_id",
+        "name",
+        "description",
+        "style_id",
+        "kind",
+        "character",
+        "frames"
+      ],
+      "title": "AnimationSpec",
+      "type": "object"
+    },
+    "Art": {
+      "additionalProperties": false,
+      "properties": {
+        "direction": {
+          "anyOf": [
+            {
+              "maxLength": 1200,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Direction"
+        },
+        "palette": {
+          "anyOf": [
+            {
+              "items": {
+                "pattern": "^#[a-fA-F0-9]{6}$",
+                "type": "string"
+              },
+              "maxItems": 64,
+              "minItems": 2,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Palette"
+        },
+        "outline": {
+          "anyOf": [
+            {
+              "enum": [
+                "none",
+                "selective",
+                "full"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Outline"
+        },
+        "shading": {
+          "anyOf": [
+            {
+              "maxLength": 400,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Shading"
+        },
+        "lighting": {
+          "anyOf": [
+            {
+              "maxLength": 200,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Lighting"
+        },
+        "detail": {
+          "anyOf": [
+            {
+              "enum": [
+                "simple",
+                "moderate",
+                "detailed"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Detail"
+        },
+        "negative": {
+          "anyOf": [
+            {
+              "maxLength": 800,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Negative"
+        }
+      },
+      "title": "Art",
+      "type": "object"
+    },
+    "AssetRevision": {
+      "additionalProperties": false,
+      "properties": {
+        "asset_id": {
+          "maxLength": 80,
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "title": "Asset Id",
+          "type": "string"
+        },
+        "revision": {
+          "maximum": 9223372036854775807,
+          "minimum": 1,
+          "title": "Revision",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "asset_id",
+        "revision"
+      ],
+      "title": "AssetRevision",
+      "type": "object"
+    },
+    "AtlasAnimationSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "1.0.0",
+          "default": "1.0.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "project_id": {
+          "maxLength": 80,
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "title": "Project Id",
+          "type": "string"
+        },
+        "asset_id": {
+          "maxLength": 80,
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "title": "Asset Id",
+          "type": "string"
+        },
+        "name": {
+          "maxLength": 160,
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "description": {
+          "maxLength": 8000,
+          "minLength": 1,
+          "title": "Description",
+          "type": "string"
+        },
+        "style_id": {
+          "maxLength": 80,
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "title": "Style Id",
+          "type": "string"
+        },
+        "style_version": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Style Version"
+        },
+        "faction": {
+          "anyOf": [
+            {
+              "maxLength": 80,
+              "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Faction"
+        },
+        "family_id": {
+          "anyOf": [
+            {
+              "maxLength": 80,
+              "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Family Id"
+        },
+        "depends_on": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/AssetRevision"
+          },
+          "title": "Depends On",
+          "type": "array"
+        },
+        "art": {
+          "$ref": "#/$defs/Art"
+        },
+        "generation": {
+          "$ref": "#/$defs/Generation"
+        },
+        "output": {
+          "$ref": "#/$defs/OutputSpec"
+        },
+        "kind": {
+          "const": "atlas-animation",
+          "title": "Kind",
+          "type": "string"
+        },
+        "reference_id": {
+          "maxLength": 80,
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "title": "Reference Id",
+          "type": "string"
+        },
+        "atlas_size_px": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "maximum": 4096,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "maximum": 4096,
+              "minimum": 1,
+              "type": "integer"
+            }
+          ],
+          "title": "Atlas Size Px",
+          "type": "array"
+        },
+        "canvas_px": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "maximum": 4096,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "maximum": 4096,
+              "minimum": 1,
+              "type": "integer"
+            }
+          ],
+          "title": "Canvas Px",
+          "type": "array"
+        },
+        "frames": {
+          "items": {
+            "$ref": "#/$defs/AtlasFrame"
+          },
+          "maxItems": 128,
+          "minItems": 1,
+          "title": "Frames",
+          "type": "array"
+        },
+        "direction": {
+          "default": "e",
+          "enum": [
+            "n",
+            "ne",
+            "e",
+            "se",
+            "s",
+            "sw",
+            "w",
+            "nw"
+          ],
+          "title": "Direction",
+          "type": "string"
+        },
+        "pivot": {
+          "anyOf": [
+            {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Pivot"
+        },
+        "pixels_per_unit": {
+          "default": 64,
+          "exclusiveMinimum": 0,
+          "maximum": 4096,
+          "title": "Pixels Per Unit",
+          "type": "number"
+        },
+        "loop": {
+          "default": true,
+          "title": "Loop",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "project_id",
+        "asset_id",
+        "name",
+        "description",
+        "style_id",
+        "kind",
+        "reference_id",
+        "atlas_size_px",
+        "canvas_px",
+        "frames"
+      ],
+      "title": "AtlasAnimationSpec",
+      "type": "object"
+    },
+    "AtlasFrame": {
+      "additionalProperties": false,
+      "properties": {
+        "region_px": {
+          "maxItems": 4,
+          "minItems": 4,
+          "prefixItems": [
+            {
+              "maximum": 4095,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "maximum": 4095,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "maximum": 4096,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "maximum": 4096,
+              "minimum": 1,
+              "type": "integer"
+            }
+          ],
+          "title": "Region Px",
+          "type": "array"
+        },
+        "offset_px": {
+          "default": [
+            0,
+            0
+          ],
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "maximum": 4095,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "maximum": 4095,
+              "minimum": 0,
+              "type": "integer"
+            }
+          ],
+          "title": "Offset Px",
+          "type": "array"
+        },
+        "duration_ms": {
+          "maximum": 60000,
+          "minimum": 1,
+          "title": "Duration Ms",
+          "type": "integer"
+        },
+        "events": {
+          "default": [],
+          "items": {
+            "maxLength": 80,
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+            "type": "string"
+          },
+          "maxItems": 16,
+          "title": "Events",
+          "type": "array"
+        }
+      },
+      "required": [
+        "region_px",
+        "duration_ms"
+      ],
+      "title": "AtlasFrame",
+      "type": "object"
+    },
+    "AuthoredRetargetSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "1.0.0",
+          "default": "1.0.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "project_id": {
+          "maxLength": 80,
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "title": "Project Id",
+          "type": "string"
+        },
+        "asset_id": {
+          "maxLength": 80,
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "title": "Asset Id",
+          "type": "string"
+        },
+        "name": {
+          "maxLength": 160,
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "description": {
+          "maxLength": 8000,
+          "minLength": 1,
+          "title": "Description",
+          "type": "string"
+        },
+        "style_id": {
+          "maxLength": 80,
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "title": "Style Id",
+          "type": "string"
+        },
+        "style_version": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Style Version"
+        },
+        "faction": {
+          "anyOf": [
+            {
+              "maxLength": 80,
+              "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Faction"
+        },
+        "family_id": {
+          "anyOf": [
+            {
+              "maxLength": 80,
+              "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Family Id"
+        },
+        "depends_on": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/AssetRevision"
+          },
+          "title": "Depends On",
+          "type": "array"
+        },
+        "art": {
+          "$ref": "#/$defs/Art"
+        },
+        "generation": {
+          "$ref": "#/$defs/Generation"
+        },
+        "output": {
+          "$ref": "#/$defs/OutputSpec"
+        },
+        "animation": {
+          "default": 0,
+          "maximum": 63,
+          "minimum": 0,
+          "title": "Animation",
+          "type": "integer"
+        },
+        "direction": {
+          "default": "se",
+          "enum": [
+            "n",
+            "ne",
+            "e",
+            "se",
+            "s",
+            "sw",
+            "w",
+            "nw"
+          ],
+          "title": "Direction",
+          "type": "string"
+        },
+        "sprite_px": {
+          "default": 96,
+          "maximum": 256,
+          "minimum": 32,
+          "title": "Sprite Px",
+          "type": "integer"
+        },
+        "frame_count": {
+          "default": 8,
+          "maximum": 32,
+          "minimum": 4,
+          "title": "Frame Count",
+          "type": "integer"
+        },
+        "frame_padding": {
+          "default": 1.2,
+          "maximum": 4,
+          "minimum": 1.05,
+          "title": "Frame Padding",
+          "type": "number"
+        },
+        "loop": {
+          "default": false,
+          "title": "Loop",
+          "type": "boolean"
+        },
+        "attachments": {
+          "additionalProperties": {
+            "$ref": "#/$defs/RigAttachment"
+          },
+          "maxProperties": 7,
+          "propertyNames": {
+            "enum": [
+              "left-hand",
+              "right-hand",
+              "head",
+              "chest",
+              "hips",
+              "left-foot",
+              "right-foot"
+            ]
+          },
+          "title": "Attachments",
+          "type": "object"
+        },
+        "markers": {
+          "additionalProperties": {
+            "items": {
+              "maxLength": 80,
+              "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            "maxItems": 16,
+            "type": "array"
+          },
+          "maxProperties": 32,
+          "title": "Markers",
+          "type": "object"
+        },
+        "kind": {
+          "const": "authored-rig-retarget",
+          "title": "Kind",
+          "type": "string"
+        },
+        "source_rig_id": {
+          "maxLength": 80,
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "title": "Source Rig Id",
+          "type": "string"
+        },
+        "target_rig_id": {
+          "maxLength": 80,
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "title": "Target Rig Id",
+          "type": "string"
+        },
+        "joint_map": {
+          "additionalProperties": {
+            "maxLength": 63,
+            "minLength": 1,
+            "type": "string"
+          },
+          "description": "Source joint names mapped to target joint names",
+          "maxProperties": 256,
+          "minProperties": 1,
+          "propertyNames": {
+            "maxLength": 63,
+            "minLength": 1
+          },
+          "title": "Joint Map",
+          "type": "object"
+        },
+        "sample_fps": {
+          "default": 30,
+          "maximum": 60,
+          "minimum": 12,
+          "title": "Sample Fps",
+          "type": "integer"
+        },
+        "root_motion": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RootMotion"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "limbs": {
+          "default": [],
+          "description": "Two-bone chains that follow the source effector's path, scaled to the target limb length",
+          "items": {
+            "$ref": "#/$defs/LimbConstraint"
+          },
+          "maxItems": 4,
+          "title": "Limbs",
+          "type": "array"
+        }
+      },
+      "required": [
+        "project_id",
+        "asset_id",
+        "name",
+        "description",
+        "style_id",
+        "kind",
+        "source_rig_id",
+        "target_rig_id",
+        "joint_map"
+      ],
+      "title": "AuthoredRetargetSpec",
+      "type": "object"
+    },
+    "AuthoredRigAnimationSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "1.0.0",
+          "default": "1.0.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "project_id": {
+          "maxLength": 80,
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "title": "Project Id",
+          "type": "string"
+        },
+        "asset_id": {
+          "maxLength": 80,
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "title": "Asset Id",
+          "type": "string"
+        },
+        "name": {
+          "maxLength": 160,
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "description": {
+          "maxLength": 8000,
+          "minLength": 1,
+          "title": "Description",
+          "type": "string"
+        },
+        "style_id": {
+          "maxLength": 80,
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "title": "Style Id",
+          "type": "string"
+        },
+        "style_version": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Style Version"
+        },
+        "faction": {
+          "anyOf": [
+            {
+              "maxLength": 80,
+              "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Faction"
+        },
+        "family_id": {
+          "anyOf": [
+            {
+              "maxLength": 80,
+              "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Family Id"
+        },
+        "depends_on": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/AssetRevision"
+          },
+          "title": "Depends On",
+          "type": "array"
+        },
+        "art": {
+          "$ref": "#/$defs/Art"
+        },
+        "generation": {
+          "$ref": "#/$defs/Generation"
+        },
+        "output": {
+          "$ref": "#/$defs/OutputSpec"
+        },
+        "animation": {
+          "default": 0,
+          "maximum": 63,
+          "minimum": 0,
+          "title": "Animation",
+          "type": "integer"
+        },
+        "direction": {
+          "default": "se",
+          "enum": [
+            "n",
+            "ne",
+            "e",
+            "se",
+            "s",
+            "sw",
+            "w",
+            "nw"
+          ],
+          "title": "Direction",
+          "type": "string"
+        },
+        "sprite_px": {
+          "default": 96,
+          "maximum": 256,
+          "minimum": 32,
+          "title": "Sprite Px",
+          "type": "integer"
+        },
+        "frame_count": {
+          "default": 8,
+          "maximum": 32,
+          "minimum": 4,
+          "title": "Frame Count",
+          "type": "integer"
+        },
+        "frame_padding": {
+          "default": 1.2,
+          "maximum": 4,
+          "minimum": 1.05,
+          "title": "Frame Padding",
+          "type": "number"
+        },
+        "loop": {
+          "default": false,
+          "title": "Loop",
+          "type": "boolean"
+        },
+        "attachments": {
+          "additionalProperties": {
+            "$ref": "#/$defs/RigAttachment"
+          },
+          "maxProperties": 7,
+          "propertyNames": {
+            "enum": [
+              "left-hand",
+              "right-hand",
+              "head",
+              "chest",
+              "hips",
+              "left-foot",
+              "right-foot"
+            ]
+          },
+          "title": "Attachments",
+          "type": "object"
+        },
+        "markers": {
+          "additionalProperties": {
+            "items": {
+              "maxLength": 80,
+              "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            "maxItems": 16,
+            "type": "array"
+          },
+          "maxProperties": 32,
+          "title": "Markers",
+          "type": "object"
+        },
+        "kind": {
+          "const": "authored-rig-animation",
+          "title": "Kind",
+          "type": "string"
+        },
+        "rig_id": {
+          "maxLength": 80,
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "title": "Rig Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "project_id",
+        "asset_id",
+        "name",
+        "description",
+        "style_id",
+        "kind",
+        "rig_id"
+      ],
+      "title": "AuthoredRigAnimationSpec",
+      "type": "object"
+    },
+    "BatchItem": {
+      "additionalProperties": false,
+      "properties": {
+        "spec": {
+          "discriminator": {
+            "mapping": {
+              "animation-composite": "#/$defs/AnimatedCompositeSpec",
+              "asset-pack": "#/$defs/PackSpec",
+              "atlas-animation": "#/$defs/AtlasAnimationSpec",
+              "authored-rig-animation": "#/$defs/AuthoredRigAnimationSpec",
+              "authored-rig-retarget": "#/$defs/AuthoredRetargetSpec",
+              "biome-layout": "#/$defs/BiomeSpec",
+              "environment-prop": "#/$defs/PropSpec",
+              "image-to-3d": "#/$defs/ImageMeshSpec",
+              "mesh-refine": "#/$defs/MeshRefineSpec",
+              "parallax-background": "#/$defs/ParallaxSpec",
+              "pbr-material": "#/$defs/MaterialSpec",
+              "pixel-sprite": "#/$defs/SpriteSpec",
+              "retargeted-rig": "#/$defs/RetargetSpec",
+              "rig-sprite-animation": "#/$defs/RigAnimationSpec",
+              "rigged-character": "#/$defs/RigSpec",
+              "sprite-animation": "#/$defs/AnimationSpec",
+              "sprite-composite": "#/$defs/CompositeSpec",
+              "sprite-effect": "#/$defs/EffectSpec",
+              "structure-transition": "#/$defs/StructureTransitionSpec",
+              "terrain-tileset": "#/$defs/TerrainSpec",
+              "tower-state": "#/$defs/TowerStateSpec",
+              "training-dataset": "#/$defs/DatasetSpec",
+              "watchtower": "#/$defs/TowerSpec"
+            },
+            "propertyName": "kind"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/SpriteSpec"
+            },
+            {
+              "$ref": "#/$defs/TowerSpec"
+            },
+            {
+              "$ref": "#/$defs/AnimationSpec"
+            },
+            {
+              "$ref": "#/$defs/RigSpec"
+            },
+            {
+              "$ref": "#/$defs/TerrainSpec"
+            },
+            {
+              "$ref": "#/$defs/BiomeSpec"
+            },
+            {
+              "$ref": "#/$defs/PropSpec"
+            },
+            {
+              "$ref": "#/$defs/MaterialSpec"
+            },
+            {
+              "$ref": "#/$defs/EffectSpec"
+            },
+            {
+              "$ref": "#/$defs/DatasetSpec"
+            },
+            {
+              "$ref": "#/$defs/RetargetSpec"
+            },
+            {
+              "$ref": "#/$defs/ParallaxSpec"
+            },
+            {
+              "$ref": "#/$defs/PackSpec"
+            },
+            {
+              "$ref": "#/$defs/RigAnimationSpec"
+            },
+            {
+              "$ref": "#/$defs/CompositeSpec"
+            },
+            {
+              "$ref": "#/$defs/AnimatedCompositeSpec"
+            },
+            {
+              "$ref": "#/$defs/TowerStateSpec"
+            },
+            {
+              "$ref": "#/$defs/AtlasAnimationSpec"
+            },
+            {
+              "$ref": "#/$defs/AuthoredRigAnimationSpec"
+            },
+            {
+              "$ref": "#/$defs/AuthoredRetargetSpec"
+            },
+            {
+              "$ref": "#/$defs/ImageMeshSpec"
+            },
+            {
+              "$ref": "#/$defs/StructureTransitionSpec"
+            },
+            {
+              "$ref": "#/$defs/MeshRefineSpec"
+            }
+          ],
+          "title": "Spec"
+        },
+        "after": {
+          "default": [],
+          "items": {
+            "maxLength": 80,
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+            "type": "string"
+          },
+          "maxItems": 127,
+          "title": "After",
+          "type": "array"
+        }
+      },
+      "required": [
+        "spec"
+      ],
+      "title": "BatchItem",
+      "type": "object"
+    },
+    "BiomeGeometry": {
+      "additionalProperties": false,
+      "properties": {
+        "width": {
+          "default": 24,
+          "maximum": 64,
+          "minimum": 8,
+          "title": "Width",
+          "type": "integer"
+        },
+        "height": {
+          "default": 16,
+          "maximum": 64,
+          "minimum": 8,
+          "title": "Height",
+          "type": "integer"
+        },
+        "path_width": {
+          "default": 3,
+          "maximum": 8,
+          "minimum": 2,
+          "title": "Path Width",
+          "type": "integer"
+        },
+        "layout": {
+          "default": "road",
+          "description": "road meanders west to east; crossroads adds a north-south road; clearing opens an area mid-route; fork splits the road around a central obstacle",
+          "enum": [
+            "road",
+            "crossroads",
+            "clearing",
+            "fork"
+          ],
+          "title": "Layout",
+          "type": "string"
+        }
+      },
+      "title": "BiomeGeometry",
+      "type": "object"
+    },
+    "BiomeProp": {
+      "additionalProperties": false,
+      "properties": {
+        "source": {
+          "$ref": "#/$defs/AssetRevision"
+        },
+        "artifact": {
+          "anyOf": [
+            {
+              "maxLength": 128,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Artifact"
+        },
+        "count": {
+          "default": 1,
+          "maximum": 64,
+          "minimum": 1,
+          "title": "Count",
+          "type": "integer"
+        },
+        "area": {
+          "default": "blocked",
+          "enum": [
+            "walkable",
+            "blocked"
+          ],
+          "title": "Area",
+          "type": "string"
+        },
+        "spacing": {
+          "default": 2,
+          "maximum": 8,
+          "minimum": 1,
+          "title": "Spacing",
+          "type": "integer"
+        },
+        "pattern": {
+          "default": "scatter",
+          "description": "scatter places at random; cluster groups props around a few centers; edge prefers cells beside the route boundary",
+          "enum": [
+            "scatter",
+            "cluster",
+            "edge"
+          ],
+          "title": "Pattern",
+          "type": "string"
+        }
+      },
+      "required": [
+        "source"
+      ],
+      "title": "BiomeProp",
+      "type": "object"
+    },
+    "BiomeSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "1.0.0",
+          "default": "1.0.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "project_id": {
+          "maxLength": 80,
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "title": "Project Id",
+          "type": "string"
+        },
+        "asset_id": {
+          "maxLength": 80,
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "title": "Asset Id",
+          "type": "string"
+        },
+        "name": {
+          "maxLength": 160,
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "description": {
+          "maxLength": 8000,
+          "minLength": 1,
+          "title": "Description",
+          "type": "string"
+        },
+        "style_id": {
+          "maxLength": 80,
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "title": "Style Id",
+          "type": "string"
+        },
+        "style_version": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Style Version"
+        },
+        "faction": {
+          "anyOf": [
+            {
+              "maxLength": 80,
+              "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Faction"
+        },
+        "family_id": {
+          "anyOf": [
+            {
+              "maxLength": 80,
+              "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Family Id"
+        },
+        "depends_on": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/AssetRevision"
+          },
+          "title": "Depends On",
+          "type": "array"
+        },
+        "art": {
+          "$ref": "#/$defs/Art"
+        },
+        "generation": {
+          "$ref": "#/$defs/Generation"
+        },
+        "output": {
+          "$ref": "#/$defs/OutputSpec"
+        },
+        "kind": {
+          "const": "biome-layout",
+          "title": "Kind",
+          "type": "string"
+        },
+        "geometry": {
+          "$ref": "#/$defs/BiomeGeometry"
+        },
+        "terrain": {
+          "$ref": "#/$defs/AssetRevision"
+        },
+        "props": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/BiomeProp"
+          },
+          "maxItems": 16,
+          "title": "Props",
+          "type": "array"
+        }
+      },
+      "required": [
+        "project_id",
+        "asset_id",
+        "name",
+        "description",
+        "style_id",
+        "kind",
+        "terrain"
+      ],
+      "title": "BiomeSpec",
+      "type": "object"
+    },
+    "CompositeSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "1.0.0",
+          "default": "1.0.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "project_id": {
+          "maxLength": 80,
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "title": "Project Id",
+          "type": "string"
+        },
+        "asset_id": {
+          "maxLength": 80,
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "title": "Asset Id",
+          "type": "string"
+        },
+        "name": {
+          "maxLength": 160,
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "description": {
+          "maxLength": 8000,
+          "minLength": 1,
+          "title": "Description",
+          "type": "string"
+        },
+        "style_id": {
+          "maxLength": 80,
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "title": "Style Id",
+          "type": "string"
+        },
+        "style_version": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Style Version"
+        },
+        "faction": {
+          "anyOf": [
+            {
+              "maxLength": 80,
+              "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Faction"
+        },
+        "family_id": {
+          "anyOf": [
+            {
+              "maxLength": 80,
+              "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Family Id"
+        },
+        "depends_on": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/AssetRevision"
+          },
+          "title": "Depends On",
+          "type": "array"
+        },
+        "art": {
+          "$ref": "#/$defs/Art"
+        },
+        "generation": {
+          "$ref": "#/$defs/Generation"
+        },
+        "output": {
+          "$ref": "#/$defs/OutputSpec"
+        },
+        "kind": {
+          "const": "sprite-composite",
+          "title": "Kind",
+          "type": "string"
+        },
+        "base": {
+          "$ref": "#/$defs/AssetRevision"
+        },
+        "direction": {
+          "default": "e",
+          "enum": [
+            "n",
+            "ne",
+            "e",
+            "se",
+            "s",
+            "sw",
+            "w",
+            "nw"
+          ],
+          "title": "Direction",
+          "type": "string"
+        },
+        "layers": {
+          "items": {
+            "$ref": "#/$defs/EquipmentLayer"
+          },
+          "maxItems": 8,
+          "minItems": 1,
+          "title": "Layers",
+          "type": "array"
+        }
+      },
+      "required": [
+        "project_id",
+        "asset_id",
+        "name",
+        "description",
+        "style_id",
+        "kind",
+        "base",
+        "layers"
+      ],
+      "title": "CompositeSpec",
+      "type": "object"
+    },
+    "DatasetAsset": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "asset",
+          "title": "Kind",
+          "type": "string"
+        },
+        "asset": {
+          "$ref": "#/$defs/AssetRevision"
+        },
+        "artifact": {
+          "maxLength": 128,
+          "minLength": 1,
+          "title": "Artifact",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "asset",
+        "artifact"
+      ],
+      "title": "DatasetAsset",
+      "type": "object"
+    },
+    "DatasetGeometry": {
+      "additionalProperties": false,
+      "properties": {
+        "image_px": {
+          "default": 512,
+          "enum": [
+            256,
+            512,
+            768,
+            1024
+          ],
+          "title": "Image Px",
+          "type": "integer"
+        },
+        "matte": {
+          "default": "#202020",
+          "pattern": "^#[a-fA-F0-9]{6}$",
+          "title": "Matte",
+          "type": "string"
+        },
+        "pixel_art": {
+          "default": true,
+          "title": "Pixel Art",
+          "type": "boolean"
+        },
+        "repeats": {
+          "default": 1,
+          "maximum": 100,
+          "minimum": 1,
+          "title": "Repeats",
+          "type": "integer"
+        }
+      },
+      "title": "DatasetGeometry",
+      "type": "object"
+    },
+    "DatasetItem": {
+      "additionalProperties": false,
+      "properties": {
+        "source": {
+          "discriminator": {
+            "mapping": {
+              "asset": "#/$defs/DatasetAsset",
+              "reference": "#/$defs/DatasetReference"
+            },
+            "propertyName": "kind"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/DatasetReference"
+            },
+            {
+              "$ref": "#/$defs/DatasetAsset"
+            }
+          ],
+          "title": "Source"
+        },
+        "split": {
+          "default": "train",
+          "enum": [
+            "train",
+            "validation"
+          ],
+          "title": "Split",
+          "type": "string"
+        },
+        "training_rights": {
+          "maxLength": 1200,
+          "minLength": 1,
+          "title": "Training Rights",
+          "type": "string"
+        },
+        "training_rights_confirmed": {
+          "const": true,
+          "title": "Training Rights Confirmed",
+          "type": "boolean"
+        },
+        "caption": {
+          "anyOf": [
+            {
+              "maxLength": 600,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Caption"
+        },
+        "tags": {
+          "default": [],
+          "items": {
+            "maxLength": 80,
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+            "type": "string"
+          },
+          "maxItems": 24,
+          "title": "Tags",
+          "type": "array"
+        }
+      },
+      "required": [
+        "source",
+        "training_rights",
+        "training_rights_confirmed"
+      ],
+      "title": "DatasetItem",
+      "type": "object"
+    },
+    "DatasetReference": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "reference",
+          "title": "Kind",
+          "type": "string"
+        },
+        "reference_id": {
+          "maxLength": 80,
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "title": "Reference Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "reference_id"
+      ],
+      "title": "DatasetReference",
+      "type": "object"
+    },
+    "DatasetSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "1.0.0",
+          "default": "1.0.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "project_id": {
+          "maxLength": 80,
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "title": "Project Id",
+          "type": "string"
+        },
+        "asset_id": {
+          "maxLength": 80,
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "title": "Asset Id",
+          "type": "string"
+        },
+        "name": {
+          "maxLength": 160,
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "description": {
+          "maxLength": 8000,
+          "minLength": 1,
+          "title": "Description",
+          "type": "string"
+        },
+        "style_id": {
+          "maxLength": 80,
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "title": "Style Id",
+          "type": "string"
+        },
+        "style_version": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Style Version"
+        },
+        "faction": {
+          "anyOf": [
+            {
+              "maxLength": 80,
+              "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Faction"
+        },
+        "family_id": {
+          "anyOf": [
+            {
+              "maxLength": 80,
+              "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Family Id"
+        },
+        "depends_on": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/AssetRevision"
+          },
+          "title": "Depends On",
+          "type": "array"
+        },
+        "art": {
+          "$ref": "#/$defs/Art"
+        },
+        "generation": {
+          "$ref": "#/$defs/Generation"
+        },
+        "output": {
+          "$ref": "#/$defs/OutputSpec"
+        },
+        "kind": {
+          "const": "training-dataset",
+          "title": "Kind",
+          "type": "string"
+        },
+        "geometry": {
+          "$ref": "#/$defs/DatasetGeometry"
+        },
+        "items": {
+          "items": {
+            "$ref": "#/$defs/DatasetItem"
+          },
+          "maxItems": 256,
+          "minItems": 1,
+          "title": "Items",
+          "type": "array"
+        }
+      },
+      "required": [
+        "project_id",
+        "asset_id",
+        "name",
+        "description",
+        "style_id",
+        "kind",
+        "items"
+      ],
+      "title": "DatasetSpec",
+      "type": "object"
+    },
+    "EffectGeometry": {
+      "additionalProperties": false,
+      "properties": {
+        "pattern": {
+          "enum": [
+            "sparkle",
+            "smoke",
+            "water-ripple",
+            "falling-leaves"
+          ],
+          "title": "Pattern",
+          "type": "string"
+        },
+        "sprite_px": {
+          "default": 64,
+          "maximum": 256,
+          "minimum": 16,
+          "title": "Sprite Px",
+          "type": "integer"
+        },
+        "frames": {
+          "default": 12,
+          "maximum": 64,
+          "minimum": 4,
+          "title": "Frames",
+          "type": "integer"
+        },
+        "duration_ms": {
+          "default": 800,
+          "maximum": 60000,
+          "minimum": 4,
+          "title": "Duration Ms",
+          "type": "integer"
+        },
+        "pixels_per_unit": {
+          "default": 64,
+          "exclusiveMinimum": 0,
+          "maximum": 4096,
+          "title": "Pixels Per Unit",
+          "type": "number"
+        },
+        "loop": {
+          "default": true,
+          "title": "Loop",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "pattern"
+      ],
+      "title": "EffectGeometry",
+      "type": "object"
+    },
+    "EffectSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "1.0.0",
+          "default": "1.0.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "project_id": {
+          "maxLength": 80,
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "title": "Project Id",
+          "type": "string"
+        },
+        "asset_id": {
+          "maxLength": 80,
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "title": "Asset Id",
+          "type": "string"
+        },
+        "name": {
+          "maxLength": 160,
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "description": {
+          "maxLength": 8000,
+          "minLength": 1,
+          "title": "Description",
+          "type": "string"
+        },
+        "style_id": {
+          "maxLength": 80,
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "title": "Style Id",
+          "type": "string"
+        },
+        "style_version": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Style Version"
+        },
+        "faction": {
+          "anyOf": [
+            {
+              "maxLength": 80,
+              "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Faction"
+        },
+        "family_id": {
+          "anyOf": [
+            {
+              "maxLength": 80,
+              "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Family Id"
+        },
+        "depends_on": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/AssetRevision"
+          },
+          "title": "Depends On",
+          "type": "array"
+        },
+        "art": {
+          "$ref": "#/$defs/Art"
+        },
+        "generation": {
+          "$ref": "#/$defs/Generation"
+        },
+        "output": {
+          "$ref": "#/$defs/OutputSpec"
+        },
+        "kind": {
+          "const": "sprite-effect",
+          "title": "Kind",
+          "type": "string"
+        },
+        "geometry": {
+          "$ref": "#/$defs/EffectGeometry"
+        },
+        "swatches": {
+          "anyOf": [
+            {
+              "items": {
+                "pattern": "^#[a-fA-F0-9]{6}$",
+                "type": "string"
+              },
+              "maxItems": 8,
+              "minItems": 2,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Swatches"
+        },
+        "markers": {
+          "additionalProperties": {
+            "items": {
+              "maxLength": 80,
+              "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            "maxItems": 16,
+            "type": "array"
+          },
+          "maxProperties": 64,
+          "title": "Markers",
+          "type": "object"
+        }
+      },
+      "required": [
+        "project_id",
+        "asset_id",
+        "name",
+        "description",
+        "style_id",
+        "kind",
+        "geometry"
+      ],
+      "title": "EffectSpec",
+      "type": "object"
+    },
+    "EquipmentFrame": {
+      "additionalProperties": false,
+      "properties": {
+        "offset_px": {
+          "anyOf": [
+            {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "maximum": 1024,
+                  "minimum": -1024,
+                  "type": "integer"
+                },
+                {
+                  "maximum": 1024,
+                  "minimum": -1024,
+                  "type": "integer"
+                }
+              ],
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Offset Px"
+        },
+        "visible": {
+          "default": true,
+          "title": "Visible",
+          "type": "boolean"
+        }
+      },
+      "title": "EquipmentFrame",
+      "type": "object"
+    },
+    "EquipmentLayer": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "maxLength": 80,
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "title": "Name",
+          "type": "string"
+        },
+        "source": {
+          "$ref": "#/$defs/AssetRevision"
+        },
+        "artifact": {
+          "anyOf": [
+            {
+              "maxLength": 128,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Artifact"
+        },
+        "offset_px": {
+          "default": [
+            0,
+            0
+          ],
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "maximum": 1024,
+              "minimum": -1024,
+              "type": "integer"
+            },
+            {
+              "maximum": 1024,
+              "minimum": -1024,
+              "type": "integer"
+            }
+          ],
+          "title": "Offset Px",
+          "type": "array"
+        },
+        "depth": {
+          "default": "in-front",
+          "enum": [
+            "behind",
+            "in-front"
+          ],
+          "title": "Depth",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "source"
+      ],
+      "title": "EquipmentLayer",
+      "type": "object"
+    },
+    "Generation": {
+      "additionalProperties": false,
+      "properties": {
+        "recipe": {
+          "anyOf": [
+            {
+              "enum": [
+                "sdxl-pixel",
+                "sdxl-pose",
+                "sd15",
+                "pixel-restore",
+                "blender-tower",
+                "blender-rig",
+                "sprite-animation",
+                "terrain-corners",
+                "compose-biome",
+                "blender-prop",
+                "procedural-pbr",
+                "procedural-effect",
+                "prepare-dataset",
+                "blender-retarget",
+                "procedural-parallax",
+                "compose-pack",
+                "blender-sprite-clip",
+                "compose-sprite",
+                "compose-animation",
+                "blender-tower-state",
+                "import-atlas",
+                "blender-authored-clip",
+                "blender-authored-retarget",
+                "triposr-mesh"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Recipe"
+        },
+        "seed": {
+          "anyOf": [
+            {
+              "maximum": 4294967295,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Seed"
+        },
+        "steps": {
+          "default": 25,
+          "maximum": 60,
+          "minimum": 1,
+          "title": "Steps",
+          "type": "integer"
+        },
+        "guidance": {
+          "default": 6.0,
+          "maximum": 20,
+          "minimum": 1,
+          "title": "Guidance",
+          "type": "number"
+        },
+        "init_image": {
+          "anyOf": [
+            {
+              "maxLength": 80,
+              "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Init Image"
+        },
+        "denoise": {
+          "default": 0.65,
+          "exclusiveMinimum": 0,
+          "maximum": 1,
+          "title": "Denoise",
+          "type": "number"
+        },
+        "background": {
+          "default": "#00FF80",
+          "pattern": "^#[a-fA-F0-9]{6}$",
+          "title": "Background",
+          "type": "string"
+        }
+      },
+      "title": "Generation",
+      "type": "object"
+    },
+    "ImageMeshSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "1.0.0",
+          "default": "1.0.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "project_id": {
+          "maxLength": 80,
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "title": "Project Id",
+          "type": "string"
+        },
+        "asset_id": {
+          "maxLength": 80,
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "title": "Asset Id",
+          "type": "string"
+        },
+        "name": {
+          "maxLength": 160,
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "description": {
+          "maxLength": 8000,
+          "minLength": 1,
+          "title": "Description",
+          "type": "string"
+        },
+        "style_id": {
+          "maxLength": 80,
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "title": "Style Id",
+          "type": "string"
+        },
+        "style_version": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Style Version"
+        },
+        "faction": {
+          "anyOf": [
+            {
+              "maxLength": 80,
+              "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Faction"
+        },
+        "family_id": {
+          "anyOf": [
+            {
+              "maxLength": 80,
+              "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Family Id"
+        },
+        "depends_on": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/AssetRevision"
+          },
+          "title": "Depends On",
+          "type": "array"
+        },
+        "art": {
+          "$ref": "#/$defs/Art"
+        },
+        "generation": {
+          "$ref": "#/$defs/Generation"
+        },
+        "output": {
+          "$ref": "#/$defs/OutputSpec"
+        },
+        "kind": {
+          "const": "image-to-3d",
+          "title": "Kind",
+          "type": "string"
+        },
+        "reference_id": {
+          "anyOf": [
+            {
+              "maxLength": 80,
+              "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Registered cutout image to reconstruct",
+          "title": "Reference Id"
+        },
+        "concept": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/AssetRevision"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Approved generated sprite whose full-resolution image is cut out and reconstructed, for text-to-3D"
+        },
+        "resolution": {
+          "default": 128,
+          "enum": [
+            64,
+            96,
+            128,
+            160
+          ],
+          "title": "Resolution",
+          "type": "integer"
+        },
+        "size_m": {
+          "default": 1.0,
+          "maximum": 30,
+          "minimum": 0.05,
+          "title": "Size M",
+          "type": "number"
+        },
+        "texture_px": {
+          "anyOf": [
+            {
+              "enum": [
+                256,
+                512,
+                1024
+              ],
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Texture Px"
+        },
+        "triangle_budget": {
+          "anyOf": [
+            {
+              "maximum": 100000,
+              "minimum": 500,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Triangle Budget"
+        },
+        "surface_cleanup": {
+          "default": false,
+          "title": "Surface Cleanup",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "project_id",
+        "asset_id",
+        "name",
+        "description",
+        "style_id",
+        "kind"
+      ],
+      "title": "ImageMeshSpec",
+      "type": "object"
+    },
+    "JointRotation": {
+      "additionalProperties": false,
+      "properties": {
+        "reference_frame": {
+          "default": 0,
+          "description": "Zero-based base frame whose joint angle matches the gear as drawn",
+          "maximum": 127,
+          "minimum": 0,
+          "title": "Reference Frame",
+          "type": "integer"
+        },
+        "step_deg": {
+          "default": 15,
+          "description": "Snap each frame's rotation to a multiple of this angle to limit pixel shimmer",
+          "maximum": 90,
+          "minimum": 1,
+          "title": "Step Deg",
+          "type": "integer"
+        }
+      },
+      "title": "JointRotation",
+      "type": "object"
+    },
+    "LimbConstraint": {
+      "additionalProperties": false,
+      "properties": {
+        "effector": {
+          "description": "Target joint whose head is placed, such as a foot or hand. Its parent and grandparent bend to reach it.",
+          "maxLength": 63,
+          "minLength": 1,
+          "title": "Effector",
+          "type": "string"
+        },
+        "floor": {
+          "default": true,
+          "description": "Keep the effector at or above its bind-pose height",
+          "title": "Floor",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "effector"
+      ],
+      "title": "LimbConstraint",
+      "type": "object"
+    },
+    "MaterialGeometry": {
+      "additionalProperties": false,
+      "properties": {
+        "pattern": {
+          "enum": [
+            "stone",
+            "wood",
+            "earth",
+            "metal"
+          ],
+          "title": "Pattern",
+          "type": "string"
+        },
+        "texture_px": {
+          "default": 256,
+          "enum": [
+            64,
+            128,
+            256,
+            512,
+            1024
+          ],
+          "title": "Texture Px",
+          "type": "integer"
+        },
+        "repeat_m": {
+          "default": 2.0,
+          "maximum": 32,
+          "minimum": 0.1,
+          "title": "Repeat M",
+          "type": "number"
+        },
+        "relief_m": {
+          "default": 0.02,
+          "maximum": 0.2,
+          "minimum": 0,
+          "title": "Relief M",
+          "type": "number"
+        },
+        "roughness": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Roughness"
+        },
+        "metallic": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Metallic"
+        }
+      },
+      "required": [
+        "pattern"
+      ],
+      "title": "MaterialGeometry",
+      "type": "object"
+    },
+    "MaterialSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "1.0.0",
+          "default": "1.0.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "project_id": {
+          "maxLength": 80,
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "title": "Project Id",
+          "type": "string"
+        },
+        "asset_id": {
+          "maxLength": 80,
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "title": "Asset Id",
+          "type": "string"
+        },
+        "name": {
+          "maxLength": 160,
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "description": {
+          "maxLength": 8000,
+          "minLength": 1,
+          "title": "Description",
+          "type": "string"
+        },
+        "style_id": {
+          "maxLength": 80,
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "title": "Style Id",
+          "type": "string"
+        },
+        "style_version": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Style Version"
+        },
+        "faction": {
+          "anyOf": [
+            {
+              "maxLength": 80,
+              "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Faction"
+        },
+        "family_id": {
+          "anyOf": [
+            {
+              "maxLength": 80,
+              "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Family Id"
+        },
+        "depends_on": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/AssetRevision"
+          },
+          "title": "Depends On",
+          "type": "array"
+        },
+        "art": {
+          "$ref": "#/$defs/Art"
+        },
+        "generation": {
+          "$ref": "#/$defs/Generation"
+        },
+        "output": {
+          "$ref": "#/$defs/OutputSpec"
+        },
+        "kind": {
+          "const": "pbr-material",
+          "title": "Kind",
+          "type": "string"
+        },
+        "geometry": {
+          "$ref": "#/$defs/MaterialGeometry"
+        },
+        "swatches": {
+          "anyOf": [
+            {
+              "items": {
+                "pattern": "^#[a-fA-F0-9]{6}$",
+                "type": "string"
+              },
+              "maxItems": 8,
+              "minItems": 2,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Swatches"
+        }
+      },
+      "required": [
+        "project_id",
+        "asset_id",
+        "name",
+        "description",
+        "style_id",
+        "kind",
+        "geometry"
+      ],
+      "title": "MaterialSpec",
+      "type": "object"
+    },
+    "MeshRefineSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "1.0.0",
+          "default": "1.0.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "project_id": {
+          "maxLength": 80,
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "title": "Project Id",
+          "type": "string"
+        },
+        "asset_id": {
+          "maxLength": 80,
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "title": "Asset Id",
+          "type": "string"
+        },
+        "name": {
+          "maxLength": 160,
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "description": {
+          "maxLength": 8000,
+          "minLength": 1,
+          "title": "Description",
+          "type": "string"
+        },
+        "style_id": {
+          "maxLength": 80,
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "title": "Style Id",
+          "type": "string"
+        },
+        "style_version": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Style Version"
+        },
+        "faction": {
+          "anyOf": [
+            {
+              "maxLength": 80,
+              "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Faction"
+        },
+        "family_id": {
+          "anyOf": [
+            {
+              "maxLength": 80,
+              "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Family Id"
+        },
+        "depends_on": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/AssetRevision"
+          },
+          "title": "Depends On",
+          "type": "array"
+        },
+        "art": {
+          "$ref": "#/$defs/Art"
+        },
+        "generation": {
+          "$ref": "#/$defs/Generation"
+        },
+        "output": {
+          "$ref": "#/$defs/OutputSpec"
+        },
+        "kind": {
+          "const": "mesh-refine",
+          "title": "Kind",
+          "type": "string"
+        },
+        "source": {
+          "$ref": "#/$defs/AssetRevision",
+          "description": "Approved revision with the dense static GLB to retopologize and bake"
+        },
+        "artifact": {
+          "anyOf": [
+            {
+              "maxLength": 128,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "GLB path when the source has several",
+          "title": "Artifact"
+        },
+        "low": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/AssetRevision"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Approved artist-made low-poly GLB to bake onto in place of automatic remeshing"
+        },
+        "target_faces": {
+          "default": 2000,
+          "description": "Quad face budget for automatic remeshing",
+          "maximum": 50000,
+          "minimum": 100,
+          "title": "Target Faces",
+          "type": "integer"
+        },
+        "symmetry": {
+          "default": "none",
+          "enum": [
+            "none",
+            "x"
+          ],
+          "title": "Symmetry",
+          "type": "string"
+        },
+        "preserve_sharp": {
+          "default": false,
+          "title": "Preserve Sharp",
+          "type": "boolean"
+        },
+        "sharp_angle_deg": {
+          "default": 30,
+          "maximum": 180,
+          "minimum": 1,
+          "title": "Sharp Angle Deg",
+          "type": "number"
+        },
+        "texture_px": {
+          "default": 1024,
+          "enum": [
+            512,
+            1024,
+            2048
+          ],
+          "title": "Texture Px",
+          "type": "integer"
+        },
+        "bake_samples": {
+          "default": 16,
+          "maximum": 64,
+          "minimum": 4,
+          "title": "Bake Samples",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "project_id",
+        "asset_id",
+        "name",
+        "description",
+        "style_id",
+        "kind",
+        "source"
+      ],
+      "title": "MeshRefineSpec",
+      "type": "object"
+    },
+    "OutputSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "target": {
+          "default": "standard",
+          "enum": [
+            "standard",
+            "unity",
+            "godot",
+            "unreal"
+          ],
+          "title": "Target",
+          "type": "string"
+        },
+        "destination": {
+          "default": "generated",
+          "maxLength": 80,
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "title": "Destination",
+          "type": "string"
+        },
+        "editable": {
+          "anyOf": [
+            {
+              "enum": [
+                "openraster",
+                "blender"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Editable"
+        }
+      },
+      "title": "OutputSpec",
+      "type": "object"
+    },
+    "PackSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "1.0.0",
+          "default": "1.0.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "project_id": {
+          "maxLength": 80,
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "title": "Project Id",
+          "type": "string"
+        },
+        "asset_id": {
+          "maxLength": 80,
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "title": "Asset Id",
+          "type": "string"
+        },
+        "name": {
+          "maxLength": 160,
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "description": {
+          "maxLength": 8000,
+          "minLength": 1,
+          "title": "Description",
+          "type": "string"
+        },
+        "style_id": {
+          "maxLength": 80,
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "title": "Style Id",
+          "type": "string"
+        },
+        "style_version": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Style Version"
+        },
+        "faction": {
+          "anyOf": [
+            {
+              "maxLength": 80,
+              "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Faction"
+        },
+        "family_id": {
+          "anyOf": [
+            {
+              "maxLength": 80,
+              "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Family Id"
+        },
+        "depends_on": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/AssetRevision"
+          },
+          "title": "Depends On",
+          "type": "array"
+        },
+        "art": {
+          "$ref": "#/$defs/Art"
+        },
+        "generation": {
+          "$ref": "#/$defs/Generation"
+        },
+        "output": {
+          "$ref": "#/$defs/OutputSpec"
+        },
+        "kind": {
+          "const": "asset-pack",
+          "title": "Kind",
+          "type": "string"
+        },
+        "assets": {
+          "items": {
+            "$ref": "#/$defs/AssetRevision"
+          },
+          "maxItems": 32,
+          "minItems": 2,
+          "title": "Assets",
+          "type": "array"
+        }
+      },
+      "required": [
+        "project_id",
+        "asset_id",
+        "name",
+        "description",
+        "style_id",
+        "kind",
+        "assets"
+      ],
+      "title": "PackSpec",
+      "type": "object"
+    },
+    "ParallaxGeometry": {
+      "additionalProperties": false,
+      "properties": {
+        "width_px": {
+          "default": 480,
+          "maximum": 2048,
+          "minimum": 128,
+          "title": "Width Px",
+          "type": "integer"
+        },
+        "height_px": {
+          "default": 192,
+          "maximum": 512,
+          "minimum": 64,
+          "title": "Height Px",
+          "type": "integer"
+        },
+        "landscape": {
+          "default": "forest",
+          "enum": [
+            "forest",
+            "city"
+          ],
+          "title": "Landscape",
+          "type": "string"
+        },
+        "time_of_day": {
+          "default": "dusk",
+          "enum": [
+            "day",
+            "dusk",
+            "night"
+          ],
+          "title": "Time Of Day",
+          "type": "string"
+        },
+        "season": {
+          "default": "summer",
+          "enum": [
+            "summer",
+            "autumn",
+            "winter"
+          ],
+          "title": "Season",
+          "type": "string"
+        },
+        "scroll_x": {
+          "default": [
+            0,
+            0.13,
+            0.33,
+            0.68
+          ],
+          "maxItems": 4,
+          "minItems": 4,
+          "prefixItems": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            }
+          ],
+          "title": "Scroll X",
+          "type": "array"
+        }
+      },
+      "title": "ParallaxGeometry",
+      "type": "object"
+    },
+    "ParallaxSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "1.0.0",
+          "default": "1.0.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "project_id": {
+          "maxLength": 80,
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "title": "Project Id",
+          "type": "string"
+        },
+        "asset_id": {
+          "maxLength": 80,
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "title": "Asset Id",
+          "type": "string"
+        },
+        "name": {
+          "maxLength": 160,
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "description": {
+          "maxLength": 8000,
+          "minLength": 1,
+          "title": "Description",
+          "type": "string"
+        },
+        "style_id": {
+          "maxLength": 80,
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "title": "Style Id",
+          "type": "string"
+        },
+        "style_version": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Style Version"
+        },
+        "faction": {
+          "anyOf": [
+            {
+              "maxLength": 80,
+              "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Faction"
+        },
+        "family_id": {
+          "anyOf": [
+            {
+              "maxLength": 80,
+              "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Family Id"
+        },
+        "depends_on": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/AssetRevision"
+          },
+          "title": "Depends On",
+          "type": "array"
+        },
+        "art": {
+          "$ref": "#/$defs/Art"
+        },
+        "generation": {
+          "$ref": "#/$defs/Generation"
+        },
+        "output": {
+          "$ref": "#/$defs/OutputSpec"
+        },
+        "kind": {
+          "const": "parallax-background",
+          "title": "Kind",
+          "type": "string"
+        },
+        "geometry": {
+          "$ref": "#/$defs/ParallaxGeometry"
+        }
+      },
+      "required": [
+        "project_id",
+        "asset_id",
+        "name",
+        "description",
+        "style_id",
+        "kind"
+      ],
+      "title": "ParallaxSpec",
+      "type": "object"
+    },
+    "PoseCondition": {
+      "additionalProperties": false,
+      "properties": {
+        "character": {
+          "$ref": "#/$defs/AssetRevision"
+        },
+        "reference_id": {
+          "maxLength": 80,
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "title": "Reference Id",
+          "type": "string"
+        },
+        "strength": {
+          "default": 0.9,
+          "exclusiveMinimum": 0,
+          "maximum": 2,
+          "title": "Strength",
+          "type": "number"
+        }
+      },
+      "required": [
+        "character",
+        "reference_id"
+      ],
+      "title": "PoseCondition",
+      "type": "object"
+    },
+    "PropGeometry": {
+      "additionalProperties": false,
+      "properties": {
+        "sprite_px": {
+          "default": 96,
+          "maximum": 512,
+          "minimum": 32,
+          "title": "Sprite Px",
+          "type": "integer"
+        },
+        "directions": {
+          "default": [
+            "s",
+            "se",
+            "e"
+          ],
+          "items": {
+            "enum": [
+              "n",
+              "ne",
+              "e",
+              "se",
+              "s",
+              "sw",
+              "w",
+              "nw"
+            ],
+            "type": "string"
+          },
+          "maxItems": 8,
+          "minItems": 1,
+          "title": "Directions",
+          "type": "array"
+        },
+        "triangle_limit": {
+          "default": 10000,
+          "maximum": 100000,
+          "minimum": 100,
+          "title": "Triangle Limit",
+          "type": "integer"
+        },
+        "form": {
+          "anyOf": [
+            {
+              "enum": [
+                "pine",
+                "boulder",
+                "shrub",
+                "fallen-log"
+              ],
+              "type": "string"
+            },
+            {
+              "enum": [
+                "wall-section",
+                "wall-corner",
+                "gate-section",
+                "palisade-section",
+                "palisade-gate",
+                "cottage",
+                "longhouse",
+                "storehouse"
+              ],
+              "type": "string"
+            }
+          ],
+          "title": "Form"
+        },
+        "height_m": {
+          "maximum": 20,
+          "minimum": 0.2,
+          "title": "Height M",
+          "type": "number"
+        },
+        "footprint_m": {
+          "maximum": 20,
+          "minimum": 0.2,
+          "title": "Footprint M",
+          "type": "number"
+        }
+      },
+      "required": [
+        "form",
+        "height_m",
+        "footprint_m"
+      ],
+      "title": "PropGeometry",
+      "type": "object"
+    },
+    "PropSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "1.0.0",
+          "default": "1.0.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "project_id": {
+          "maxLength": 80,
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "title": "Project Id",
+          "type": "string"
+        },
+        "asset_id": {
+          "maxLength": 80,
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "title": "Asset Id",
+          "type": "string"
+        },
+        "name": {
+          "maxLength": 160,
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "description": {
+          "maxLength": 8000,
+          "minLength": 1,
+          "title": "Description",
+          "type": "string"
+        },
+        "style_id": {
+          "maxLength": 80,
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "title": "Style Id",
+          "type": "string"
+        },
+        "style_version": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Style Version"
+        },
+        "faction": {
+          "anyOf": [
+            {
+              "maxLength": 80,
+              "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Faction"
+        },
+        "family_id": {
+          "anyOf": [
+            {
+              "maxLength": 80,
+              "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Family Id"
+        },
+        "depends_on": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/AssetRevision"
+          },
+          "title": "Depends On",
+          "type": "array"
+        },
+        "art": {
+          "$ref": "#/$defs/Art"
+        },
+        "generation": {
+          "$ref": "#/$defs/Generation"
+        },
+        "output": {
+          "$ref": "#/$defs/OutputSpec"
+        },
+        "kind": {
+          "const": "environment-prop",
+          "title": "Kind",
+          "type": "string"
+        },
+        "geometry": {
+          "$ref": "#/$defs/PropGeometry"
+        }
+      },
+      "required": [
+        "project_id",
+        "asset_id",
+        "name",
+        "description",
+        "style_id",
+        "kind",
+        "geometry"
+      ],
+      "title": "PropSpec",
+      "type": "object"
+    },
+    "RetargetSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "1.0.0",
+          "default": "1.0.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "project_id": {
+          "maxLength": 80,
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "title": "Project Id",
+          "type": "string"
+        },
+        "asset_id": {
+          "maxLength": 80,
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "title": "Asset Id",
+          "type": "string"
+        },
+        "name": {
+          "maxLength": 160,
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "description": {
+          "maxLength": 8000,
+          "minLength": 1,
+          "title": "Description",
+          "type": "string"
+        },
+        "style_id": {
+          "maxLength": 80,
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "title": "Style Id",
+          "type": "string"
+        },
+        "style_version": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Style Version"
+        },
+        "faction": {
+          "anyOf": [
+            {
+              "maxLength": 80,
+              "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Faction"
+        },
+        "family_id": {
+          "anyOf": [
+            {
+              "maxLength": 80,
+              "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Family Id"
+        },
+        "depends_on": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/AssetRevision"
+          },
+          "title": "Depends On",
+          "type": "array"
+        },
+        "art": {
+          "$ref": "#/$defs/Art"
+        },
+        "generation": {
+          "$ref": "#/$defs/Generation"
+        },
+        "output": {
+          "$ref": "#/$defs/OutputSpec"
+        },
+        "kind": {
+          "const": "retargeted-rig",
+          "title": "Kind",
+          "type": "string"
+        },
+        "source": {
+          "$ref": "#/$defs/AssetRevision"
+        },
+        "target": {
+          "$ref": "#/$defs/AssetRevision"
+        },
+        "clips": {
+          "default": [
+            "idle",
+            "walk"
+          ],
+          "items": {
+            "enum": [
+              "idle",
+              "walk",
+              "run",
+              "attack",
+              "hurt",
+              "death",
+              "jump",
+              "block",
+              "cast",
+              "shoot"
+            ],
+            "type": "string"
+          },
+          "maxItems": 10,
+          "minItems": 1,
+          "title": "Clips",
+          "type": "array"
+        },
+        "sample_fps": {
+          "default": 24,
+          "maximum": 60,
+          "minimum": 12,
+          "title": "Sample Fps",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "project_id",
+        "asset_id",
+        "name",
+        "description",
+        "style_id",
+        "kind",
+        "source",
+        "target"
+      ],
+      "title": "RetargetSpec",
+      "type": "object"
+    },
+    "RigAnimationSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "1.0.0",
+          "default": "1.0.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "project_id": {
+          "maxLength": 80,
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "title": "Project Id",
+          "type": "string"
+        },
+        "asset_id": {
+          "maxLength": 80,
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "title": "Asset Id",
+          "type": "string"
+        },
+        "name": {
+          "maxLength": 160,
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "description": {
+          "maxLength": 8000,
+          "minLength": 1,
+          "title": "Description",
+          "type": "string"
+        },
+        "style_id": {
+          "maxLength": 80,
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "title": "Style Id",
+          "type": "string"
+        },
+        "style_version": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Style Version"
+        },
+        "faction": {
+          "anyOf": [
+            {
+              "maxLength": 80,
+              "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Faction"
+        },
+        "family_id": {
+          "anyOf": [
+            {
+              "maxLength": 80,
+              "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Family Id"
+        },
+        "depends_on": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/AssetRevision"
+          },
+          "title": "Depends On",
+          "type": "array"
+        },
+        "art": {
+          "$ref": "#/$defs/Art"
+        },
+        "generation": {
+          "$ref": "#/$defs/Generation"
+        },
+        "output": {
+          "$ref": "#/$defs/OutputSpec"
+        },
+        "kind": {
+          "const": "rig-sprite-animation",
+          "title": "Kind",
+          "type": "string"
+        },
+        "source": {
+          "$ref": "#/$defs/AssetRevision"
+        },
+        "clip": {
+          "default": "walk",
+          "enum": [
+            "idle",
+            "walk",
+            "run",
+            "attack",
+            "hurt",
+            "death",
+            "jump",
+            "block",
+            "cast",
+            "shoot"
+          ],
+          "title": "Clip",
+          "type": "string"
+        },
+        "direction": {
+          "default": "se",
+          "enum": [
+            "n",
+            "ne",
+            "e",
+            "se",
+            "s",
+            "sw",
+            "w",
+            "nw"
+          ],
+          "title": "Direction",
+          "type": "string"
+        },
+        "frame_count": {
+          "default": 8,
+          "maximum": 32,
+          "minimum": 4,
+          "title": "Frame Count",
+          "type": "integer"
+        },
+        "loop": {
+          "default": true,
+          "description": "Defaults to true for idle, walk and run, and false for the one-shot motions",
+          "title": "Loop",
+          "type": "boolean"
+        },
+        "markers": {
+          "additionalProperties": {
+            "items": {
+              "maxLength": 80,
+              "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            "maxItems": 16,
+            "type": "array"
+          },
+          "maxProperties": 32,
+          "title": "Markers",
+          "type": "object"
+        }
+      },
+      "required": [
+        "project_id",
+        "asset_id",
+        "name",
+        "description",
+        "style_id",
+        "kind",
+        "source"
+      ],
+      "title": "RigAnimationSpec",
+      "type": "object"
+    },
+    "RigAttachment": {
+      "additionalProperties": false,
+      "properties": {
+        "joint": {
+          "maxLength": 63,
+          "minLength": 1,
+          "title": "Joint",
+          "type": "string"
+        },
+        "endpoint": {
+          "default": "head",
+          "enum": [
+            "head",
+            "tail"
+          ],
+          "title": "Endpoint",
+          "type": "string"
+        }
+      },
+      "required": [
+        "joint"
+      ],
+      "title": "RigAttachment",
+      "type": "object"
+    },
+    "RigGeometry": {
+      "additionalProperties": false,
+      "properties": {
+        "sprite_px": {
+          "default": 96,
+          "maximum": 512,
+          "minimum": 32,
+          "title": "Sprite Px",
+          "type": "integer"
+        },
+        "directions": {
+          "default": [
+            "s",
+            "se",
+            "e"
+          ],
+          "items": {
+            "enum": [
+              "n",
+              "ne",
+              "e",
+              "se",
+              "s",
+              "sw",
+              "w",
+              "nw"
+            ],
+            "type": "string"
+          },
+          "maxItems": 8,
+          "minItems": 1,
+          "title": "Directions",
+          "type": "array"
+        },
+        "triangle_limit": {
+          "default": 10000,
+          "maximum": 100000,
+          "minimum": 100,
+          "title": "Triangle Limit",
+          "type": "integer"
+        },
+        "height_m": {
+          "default": 1.8,
+          "maximum": 4,
+          "minimum": 0.75,
+          "title": "Height M",
+          "type": "number"
+        },
+        "build": {
+          "default": "standard",
+          "enum": [
+            "lean",
+            "standard",
+            "broad"
+          ],
+          "title": "Build",
+          "type": "string"
+        },
+        "clips": {
+          "default": [
+            "idle",
+            "walk"
+          ],
+          "items": {
+            "enum": [
+              "idle",
+              "walk",
+              "run",
+              "attack",
+              "hurt",
+              "death",
+              "jump",
+              "block",
+              "cast",
+              "shoot"
+            ],
+            "type": "string"
+          },
+          "maxItems": 10,
+          "minItems": 1,
+          "title": "Clips",
+          "type": "array"
+        },
+        "pose_guides": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RigPoseGuides"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "title": "RigGeometry",
+      "type": "object"
+    },
+    "RigPoseGuides": {
+      "additionalProperties": false,
+      "properties": {
+        "direction": {
+          "default": "se",
+          "enum": [
+            "n",
+            "ne",
+            "e",
+            "se",
+            "s",
+            "sw",
+            "w",
+            "nw"
+          ],
+          "title": "Direction",
+          "type": "string"
+        },
+        "frames_per_clip": {
+          "default": 4,
+          "maximum": 16,
+          "minimum": 1,
+          "title": "Frames Per Clip",
+          "type": "integer"
+        },
+        "canvas_px": {
+          "default": 768,
+          "maximum": 1024,
+          "minimum": 256,
+          "multipleOf": 8,
+          "title": "Canvas Px",
+          "type": "integer"
+        }
+      },
+      "title": "RigPoseGuides",
+      "type": "object"
+    },
+    "RigSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "1.0.0",
+          "default": "1.0.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "project_id": {
+          "maxLength": 80,
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "title": "Project Id",
+          "type": "string"
+        },
+        "asset_id": {
+          "maxLength": 80,
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "title": "Asset Id",
+          "type": "string"
+        },
+        "name": {
+          "maxLength": 160,
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "description": {
+          "maxLength": 8000,
+          "minLength": 1,
+          "title": "Description",
+          "type": "string"
+        },
+        "style_id": {
+          "maxLength": 80,
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "title": "Style Id",
+          "type": "string"
+        },
+        "style_version": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Style Version"
+        },
+        "faction": {
+          "anyOf": [
+            {
+              "maxLength": 80,
+              "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Faction"
+        },
+        "family_id": {
+          "anyOf": [
+            {
+              "maxLength": 80,
+              "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Family Id"
+        },
+        "depends_on": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/AssetRevision"
+          },
+          "title": "Depends On",
+          "type": "array"
+        },
+        "art": {
+          "$ref": "#/$defs/Art"
+        },
+        "generation": {
+          "$ref": "#/$defs/Generation"
+        },
+        "output": {
+          "$ref": "#/$defs/OutputSpec"
+        },
+        "kind": {
+          "const": "rigged-character",
+          "title": "Kind",
+          "type": "string"
+        },
+        "geometry": {
+          "$ref": "#/$defs/RigGeometry"
+        }
+      },
+      "required": [
+        "project_id",
+        "asset_id",
+        "name",
+        "description",
+        "style_id",
+        "kind"
+      ],
+      "title": "RigSpec",
+      "type": "object"
+    },
+    "RootMotion": {
+      "additionalProperties": false,
+      "properties": {
+        "joint": {
+          "maxLength": 63,
+          "minLength": 1,
+          "title": "Joint",
+          "type": "string"
+        },
+        "scale": {
+          "default": 1.0,
+          "exclusiveMinimum": 0,
+          "maximum": 10,
+          "title": "Scale",
+          "type": "number"
+        }
+      },
+      "required": [
+        "joint"
+      ],
+      "title": "RootMotion",
+      "type": "object"
+    },
+    "SpriteGeometry": {
+      "additionalProperties": false,
+      "properties": {
+        "native_px": {
+          "default": [
+            64,
+            64
+          ],
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "maximum": 4096,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "maximum": 4096,
+              "minimum": 1,
+              "type": "integer"
+            }
+          ],
+          "title": "Native Px",
+          "type": "array"
+        },
+        "generate_px": {
+          "default": [
+            768,
+            768
+          ],
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "maximum": 4096,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "maximum": 4096,
+              "minimum": 1,
+              "type": "integer"
+            }
+          ],
+          "title": "Generate Px",
+          "type": "array"
+        },
+        "facing": {
+          "default": "e",
+          "enum": [
+            "n",
+            "ne",
+            "e",
+            "se",
+            "s",
+            "sw",
+            "w",
+            "nw"
+          ],
+          "title": "Facing",
+          "type": "string"
+        },
+        "projection": {
+          "default": "side",
+          "enum": [
+            "side",
+            "top-down",
+            "isometric",
+            "front"
+          ],
+          "title": "Projection",
+          "type": "string"
+        },
+        "pixels_per_unit": {
+          "default": 64,
+          "exclusiveMinimum": 0,
+          "maximum": 4096,
+          "title": "Pixels Per Unit",
+          "type": "number"
+        },
+        "anchor": {
+          "anyOf": [
+            {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Anchor"
+        },
+        "pivot": {
+          "anyOf": [
+            {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Pivot"
+        },
+        "source_crop": {
+          "anyOf": [
+            {
+              "maxItems": 4,
+              "minItems": 4,
+              "prefixItems": [
+                {
+                  "maximum": 4095,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "maximum": 4095,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "maximum": 4096,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "maximum": 4096,
+                  "minimum": 1,
+                  "type": "integer"
+                }
+              ],
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Source rectangle [x, y, width, height] using zero-based top-left pixel coordinates",
+          "title": "Source Crop"
+        }
+      },
+      "title": "SpriteGeometry",
+      "type": "object"
+    },
+    "SpriteSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "1.0.0",
+          "default": "1.0.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "project_id": {
+          "maxLength": 80,
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "title": "Project Id",
+          "type": "string"
+        },
+        "asset_id": {
+          "maxLength": 80,
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "title": "Asset Id",
+          "type": "string"
+        },
+        "name": {
+          "maxLength": 160,
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "description": {
+          "maxLength": 8000,
+          "minLength": 1,
+          "title": "Description",
+          "type": "string"
+        },
+        "style_id": {
+          "maxLength": 80,
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "title": "Style Id",
+          "type": "string"
+        },
+        "style_version": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Style Version"
+        },
+        "faction": {
+          "anyOf": [
+            {
+              "maxLength": 80,
+              "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Faction"
+        },
+        "family_id": {
+          "anyOf": [
+            {
+              "maxLength": 80,
+              "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Family Id"
+        },
+        "depends_on": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/AssetRevision"
+          },
+          "title": "Depends On",
+          "type": "array"
+        },
+        "art": {
+          "$ref": "#/$defs/Art"
+        },
+        "generation": {
+          "$ref": "#/$defs/Generation"
+        },
+        "output": {
+          "$ref": "#/$defs/OutputSpec"
+        },
+        "kind": {
+          "const": "pixel-sprite",
+          "title": "Kind",
+          "type": "string"
+        },
+        "geometry": {
+          "$ref": "#/$defs/SpriteGeometry"
+        },
+        "pose": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PoseCondition"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "project_id",
+        "asset_id",
+        "name",
+        "description",
+        "style_id",
+        "kind"
+      ],
+      "title": "SpriteSpec",
+      "type": "object"
+    },
+    "StructureTransitionSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "1.0.0",
+          "default": "1.0.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "project_id": {
+          "maxLength": 80,
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "title": "Project Id",
+          "type": "string"
+        },
+        "asset_id": {
+          "maxLength": 80,
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "title": "Asset Id",
+          "type": "string"
+        },
+        "name": {
+          "maxLength": 160,
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "description": {
+          "maxLength": 8000,
+          "minLength": 1,
+          "title": "Description",
+          "type": "string"
+        },
+        "style_id": {
+          "maxLength": 80,
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "title": "Style Id",
+          "type": "string"
+        },
+        "style_version": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Style Version"
+        },
+        "faction": {
+          "anyOf": [
+            {
+              "maxLength": 80,
+              "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Faction"
+        },
+        "family_id": {
+          "anyOf": [
+            {
+              "maxLength": 80,
+              "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Family Id"
+        },
+        "depends_on": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/AssetRevision"
+          },
+          "title": "Depends On",
+          "type": "array"
+        },
+        "art": {
+          "$ref": "#/$defs/Art"
+        },
+        "generation": {
+          "$ref": "#/$defs/Generation"
+        },
+        "output": {
+          "$ref": "#/$defs/OutputSpec"
+        },
+        "kind": {
+          "const": "structure-transition",
+          "title": "Kind",
+          "type": "string"
+        },
+        "start": {
+          "$ref": "#/$defs/AssetRevision",
+          "description": "Approved revision shown on the first frame"
+        },
+        "end": {
+          "$ref": "#/$defs/AssetRevision",
+          "description": "Approved revision shown on the last frame"
+        },
+        "direction": {
+          "default": "se",
+          "enum": [
+            "n",
+            "ne",
+            "e",
+            "se",
+            "s",
+            "sw",
+            "w",
+            "nw"
+          ],
+          "title": "Direction",
+          "type": "string"
+        },
+        "style": {
+          "default": "build-up",
+          "description": "Reveal from the ground up, collapse with dust, or dither between states",
+          "enum": [
+            "build-up",
+            "collapse",
+            "dither"
+          ],
+          "title": "Style",
+          "type": "string"
+        },
+        "frame_count": {
+          "default": 10,
+          "maximum": 32,
+          "minimum": 4,
+          "title": "Frame Count",
+          "type": "integer"
+        },
+        "frame_ms": {
+          "default": 90,
+          "maximum": 1000,
+          "minimum": 20,
+          "title": "Frame Ms",
+          "type": "integer"
+        },
+        "hold_ms": {
+          "default": 0,
+          "description": "Extra time added to the first and last frames",
+          "maximum": 5000,
+          "minimum": 0,
+          "title": "Hold Ms",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "project_id",
+        "asset_id",
+        "name",
+        "description",
+        "style_id",
+        "kind",
+        "start",
+        "end"
+      ],
+      "title": "StructureTransitionSpec",
+      "type": "object"
+    },
+    "TerrainGeometry": {
+      "additionalProperties": false,
+      "properties": {
+        "tile_px": {
+          "default": 32,
+          "maximum": 128,
+          "minimum": 16,
+          "title": "Tile Px",
+          "type": "integer"
+        },
+        "pixels_per_unit": {
+          "default": 32,
+          "exclusiveMinimum": 0,
+          "maximum": 4096,
+          "title": "Pixels Per Unit",
+          "type": "number"
+        },
+        "variants": {
+          "default": 2,
+          "maximum": 4,
+          "minimum": 1,
+          "title": "Variants",
+          "type": "integer"
+        }
+      },
+      "title": "TerrainGeometry",
+      "type": "object"
+    },
+    "TerrainSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "1.0.0",
+          "default": "1.0.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "project_id": {
+          "maxLength": 80,
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "title": "Project Id",
+          "type": "string"
+        },
+        "asset_id": {
+          "maxLength": 80,
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "title": "Asset Id",
+          "type": "string"
+        },
+        "name": {
+          "maxLength": 160,
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "description": {
+          "maxLength": 8000,
+          "minLength": 1,
+          "title": "Description",
+          "type": "string"
+        },
+        "style_id": {
+          "maxLength": 80,
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "title": "Style Id",
+          "type": "string"
+        },
+        "style_version": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Style Version"
+        },
+        "faction": {
+          "anyOf": [
+            {
+              "maxLength": 80,
+              "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Faction"
+        },
+        "family_id": {
+          "anyOf": [
+            {
+              "maxLength": 80,
+              "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Family Id"
+        },
+        "depends_on": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/AssetRevision"
+          },
+          "title": "Depends On",
+          "type": "array"
+        },
+        "art": {
+          "$ref": "#/$defs/Art"
+        },
+        "generation": {
+          "$ref": "#/$defs/Generation"
+        },
+        "output": {
+          "$ref": "#/$defs/OutputSpec"
+        },
+        "kind": {
+          "const": "terrain-tileset",
+          "title": "Kind",
+          "type": "string"
+        },
+        "geometry": {
+          "$ref": "#/$defs/TerrainGeometry"
+        },
+        "base": {
+          "$ref": "#/$defs/TerrainSurface"
+        },
+        "overlay": {
+          "$ref": "#/$defs/TerrainSurface"
+        }
+      },
+      "required": [
+        "project_id",
+        "asset_id",
+        "name",
+        "description",
+        "style_id",
+        "kind",
+        "base",
+        "overlay"
+      ],
+      "title": "TerrainSpec",
+      "type": "object"
+    },
+    "TerrainSurface": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "maxLength": 80,
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "swatches": {
+          "items": {
+            "pattern": "^#[a-fA-F0-9]{6}$",
+            "type": "string"
+          },
+          "maxItems": 8,
+          "minItems": 2,
+          "title": "Swatches",
+          "type": "array"
+        },
+        "blocking": {
+          "default": false,
+          "title": "Blocking",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id",
+        "swatches"
+      ],
+      "title": "TerrainSurface",
+      "type": "object"
+    },
+    "TowerGeometry": {
+      "additionalProperties": false,
+      "properties": {
+        "sprite_px": {
+          "default": 96,
+          "maximum": 512,
+          "minimum": 32,
+          "title": "Sprite Px",
+          "type": "integer"
+        },
+        "directions": {
+          "default": [
+            "n",
+            "ne",
+            "e",
+            "se",
+            "s",
+            "sw",
+            "w",
+            "nw"
+          ],
+          "items": {
+            "enum": [
+              "n",
+              "ne",
+              "e",
+              "se",
+              "s",
+              "sw",
+              "w",
+              "nw"
+            ],
+            "type": "string"
+          },
+          "maxItems": 8,
+          "minItems": 1,
+          "title": "Directions",
+          "type": "array"
+        },
+        "triangle_limit": {
+          "default": 10000,
+          "maximum": 100000,
+          "minimum": 100,
+          "title": "Triangle Limit",
+          "type": "integer"
+        },
+        "footprint_m": {
+          "default": 3.2,
+          "maximum": 20,
+          "minimum": 1,
+          "title": "Footprint M",
+          "type": "number"
+        },
+        "height_m": {
+          "default": 7.5,
+          "maximum": 35,
+          "minimum": 2,
+          "title": "Height M",
+          "type": "number"
+        },
+        "levels": {
+          "default": 2,
+          "maximum": 4,
+          "minimum": 1,
+          "title": "Levels",
+          "type": "integer"
+        },
+        "roof": {
+          "default": "pyramid",
+          "enum": [
+            "pyramid",
+            "gable"
+          ],
+          "title": "Roof",
+          "type": "string"
+        }
+      },
+      "title": "TowerGeometry",
+      "type": "object"
+    },
+    "TowerSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "1.0.0",
+          "default": "1.0.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "project_id": {
+          "maxLength": 80,
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "title": "Project Id",
+          "type": "string"
+        },
+        "asset_id": {
+          "maxLength": 80,
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "title": "Asset Id",
+          "type": "string"
+        },
+        "name": {
+          "maxLength": 160,
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "description": {
+          "maxLength": 8000,
+          "minLength": 1,
+          "title": "Description",
+          "type": "string"
+        },
+        "style_id": {
+          "maxLength": 80,
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "title": "Style Id",
+          "type": "string"
+        },
+        "style_version": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Style Version"
+        },
+        "faction": {
+          "anyOf": [
+            {
+              "maxLength": 80,
+              "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Faction"
+        },
+        "family_id": {
+          "anyOf": [
+            {
+              "maxLength": 80,
+              "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Family Id"
+        },
+        "depends_on": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/AssetRevision"
+          },
+          "title": "Depends On",
+          "type": "array"
+        },
+        "art": {
+          "$ref": "#/$defs/Art"
+        },
+        "generation": {
+          "$ref": "#/$defs/Generation"
+        },
+        "output": {
+          "$ref": "#/$defs/OutputSpec"
+        },
+        "kind": {
+          "const": "watchtower",
+          "title": "Kind",
+          "type": "string"
+        },
+        "geometry": {
+          "$ref": "#/$defs/TowerGeometry"
+        },
+        "materials": {
+          "anyOf": [
+            {
+              "additionalProperties": {
+                "$ref": "#/$defs/AssetRevision"
+              },
+              "maxProperties": 3,
+              "minProperties": 1,
+              "propertyNames": {
+                "enum": [
+                  "stone",
+                  "timber",
+                  "roof"
+                ]
+              },
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Materials"
+        }
+      },
+      "required": [
+        "project_id",
+        "asset_id",
+        "name",
+        "description",
+        "style_id",
+        "kind"
+      ],
+      "title": "TowerSpec",
+      "type": "object"
+    },
+    "TowerStateSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "1.0.0",
+          "default": "1.0.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "project_id": {
+          "maxLength": 80,
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "title": "Project Id",
+          "type": "string"
+        },
+        "asset_id": {
+          "maxLength": 80,
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "title": "Asset Id",
+          "type": "string"
+        },
+        "name": {
+          "maxLength": 160,
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "description": {
+          "maxLength": 8000,
+          "minLength": 1,
+          "title": "Description",
+          "type": "string"
+        },
+        "style_id": {
+          "maxLength": 80,
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "title": "Style Id",
+          "type": "string"
+        },
+        "style_version": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Style Version"
+        },
+        "faction": {
+          "anyOf": [
+            {
+              "maxLength": 80,
+              "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Faction"
+        },
+        "family_id": {
+          "anyOf": [
+            {
+              "maxLength": 80,
+              "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Family Id"
+        },
+        "depends_on": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/AssetRevision"
+          },
+          "title": "Depends On",
+          "type": "array"
+        },
+        "art": {
+          "$ref": "#/$defs/Art"
+        },
+        "generation": {
+          "$ref": "#/$defs/Generation"
+        },
+        "output": {
+          "$ref": "#/$defs/OutputSpec"
+        },
+        "kind": {
+          "const": "tower-state",
+          "title": "Kind",
+          "type": "string"
+        },
+        "base": {
+          "$ref": "#/$defs/AssetRevision"
+        },
+        "state": {
+          "enum": [
+            "foundation",
+            "framed",
+            "reinforced",
+            "damaged",
+            "ruined"
+          ],
+          "title": "State",
+          "type": "string"
+        }
+      },
+      "required": [
+        "project_id",
+        "asset_id",
+        "name",
+        "description",
+        "style_id",
+        "kind",
+        "base",
+        "state"
+      ],
+      "title": "TowerStateSpec",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0",
+      "default": "1.0.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "request_id": {
+      "format": "uuid",
+      "title": "Request Id",
+      "type": "string"
+    },
+    "project_id": {
+      "maxLength": 80,
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+      "title": "Project Id",
+      "type": "string"
+    },
+    "items": {
+      "items": {
+        "$ref": "#/$defs/BatchItem"
+      },
+      "maxItems": 128,
+      "minItems": 1,
+      "title": "Items",
+      "type": "array"
+    }
+  },
+  "required": [
+    "request_id",
+    "project_id",
+    "items"
+  ],
+  "title": "BatchSubmission",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

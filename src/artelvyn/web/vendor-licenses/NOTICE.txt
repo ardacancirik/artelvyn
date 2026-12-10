@@ -1,0 +1,8 @@
+Artelvyn bundles the unmodified browser distribution of Google model-viewer 4.4.0 (Apache-2.0).
+Source: https://github.com/google/model-viewer
+Package: https://registry.npmjs.org/@google/model-viewer/-/model-viewer-4.4.0.tgz
+SHA-256 of package/dist/model-viewer.min.js: 18b2e711035aa4705ee281530a55dc2338ff05eed3d70ae16d54105282a75ed5
+
+The distribution includes Three.js r183 and MONOGRID gainmap-js 3.4.0 under MIT,
+and Lit's reactive-element 2.1.2, lit-element 4.2.2, and lit-html 3.3.3 under BSD-3-Clause.
+The corresponding upstream license texts are in this directory.

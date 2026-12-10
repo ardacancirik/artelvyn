@@ -1,0 +1,15 @@
+{
+  "schema_version": "1.0.0",
+  "project_id": "medieval-strategy",
+  "asset_id": "winter-forest-pack",
+  "name": "Winter forest asset pack",
+  "kind": "asset-pack",
+  "description": "A reviewed parallax background, forest path tiles, and the water ripple effect",
+  "style_id": "forest-medieval",
+  "assets": [
+    {"asset_id": "winter-forest-parallax", "revision": 1},
+    {"asset_id": "forest-path-terrain", "revision": 1},
+    {"asset_id": "forest-water-ripple", "revision": 1}
+  ],
+  "output": {"target": "godot", "destination": "generated"}
+}

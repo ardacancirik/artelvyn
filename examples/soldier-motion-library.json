@@ -1,0 +1,16 @@
+{
+  "project_id": "medieval-strategy",
+  "asset_id": "soldier-motion-library",
+  "name": "Soldier motion library",
+  "kind": "rigged-character",
+  "description": "An armored humanoid with in-place idle, walk and run clips, plus attack, hurt, death, jump, block, cast and shoot actions",
+  "style_id": "medieval",
+  "geometry": {
+    "height_m": 1.8,
+    "build": "standard",
+    "sprite_px": 96,
+    "directions": ["s", "se", "e"],
+    "clips": ["idle", "walk", "run", "attack", "hurt", "death", "jump", "block", "cast", "shoot"]
+  },
+  "generation": {"recipe": "blender-rig", "seed": 42}
+}

@@ -1,0 +1,17 @@
+{
+  "FileVersion": 3,
+  "Version": 1,
+  "VersionName": "0.1.0",
+  "FriendlyName": "Artelvyn Importer",
+  "Description": "Imports reviewed Artelvyn textures, sprite sheets and glTF models from their versioned manifests.",
+  "Category": "Editor",
+  "CreatedBy": "Artelvyn",
+  "CanContainContent": true,
+  "IsBetaVersion": true,
+  "EnabledByDefault": false,
+  "Plugins": [
+    {"Name": "PythonScriptPlugin", "Enabled": true},
+    {"Name": "EditorScriptingUtilities", "Enabled": true},
+    {"Name": "Interchange", "Enabled": true}
+  ]
+}

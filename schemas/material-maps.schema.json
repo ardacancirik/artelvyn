@@ -1,0 +1,175 @@
+{
+  "$defs": {
+    "MaterialGeometry": {
+      "additionalProperties": false,
+      "properties": {
+        "pattern": {
+          "enum": [
+            "stone",
+            "wood",
+            "earth",
+            "metal"
+          ],
+          "title": "Pattern",
+          "type": "string"
+        },
+        "texture_px": {
+          "default": 256,
+          "enum": [
+            64,
+            128,
+            256,
+            512,
+            1024
+          ],
+          "title": "Texture Px",
+          "type": "integer"
+        },
+        "repeat_m": {
+          "default": 2.0,
+          "maximum": 32,
+          "minimum": 0.1,
+          "title": "Repeat M",
+          "type": "number"
+        },
+        "relief_m": {
+          "default": 0.02,
+          "maximum": 0.2,
+          "minimum": 0,
+          "title": "Relief M",
+          "type": "number"
+        },
+        "roughness": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Roughness"
+        },
+        "metallic": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Metallic"
+        }
+      },
+      "required": [
+        "pattern"
+      ],
+      "title": "MaterialGeometry",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0",
+      "default": "1.0.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "geometry": {
+      "$ref": "#/$defs/MaterialGeometry"
+    },
+    "albedo": {
+      "const": "albedo.png",
+      "default": "albedo.png",
+      "title": "Albedo",
+      "type": "string"
+    },
+    "normal": {
+      "const": "normal.png",
+      "default": "normal.png",
+      "title": "Normal",
+      "type": "string"
+    },
+    "height": {
+      "const": "height.png",
+      "default": "height.png",
+      "title": "Height",
+      "type": "string"
+    },
+    "roughness": {
+      "const": "roughness.png",
+      "default": "roughness.png",
+      "title": "Roughness",
+      "type": "string"
+    },
+    "metallic": {
+      "const": "metallic.png",
+      "default": "metallic.png",
+      "title": "Metallic",
+      "type": "string"
+    },
+    "occlusion": {
+      "const": "occlusion.png",
+      "default": "occlusion.png",
+      "title": "Occlusion",
+      "type": "string"
+    },
+    "orm": {
+      "const": "orm.png",
+      "default": "orm.png",
+      "title": "Orm",
+      "type": "string"
+    },
+    "orm_channels": {
+      "default": [
+        "occlusion",
+        "roughness",
+        "metallic"
+      ],
+      "maxItems": 3,
+      "minItems": 3,
+      "prefixItems": [
+        {
+          "const": "occlusion",
+          "type": "string"
+        },
+        {
+          "const": "roughness",
+          "type": "string"
+        },
+        {
+          "const": "metallic",
+          "type": "string"
+        }
+      ],
+      "title": "Orm Channels",
+      "type": "array"
+    },
+    "normal_convention": {
+      "const": "tangent-space-positive-y",
+      "default": "tangent-space-positive-y",
+      "title": "Normal Convention",
+      "type": "string"
+    },
+    "height_bits": {
+      "const": 16,
+      "default": 16,
+      "title": "Height Bits",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "geometry"
+  ],
+  "title": "MaterialMaps",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

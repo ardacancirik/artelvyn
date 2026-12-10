@@ -1,0 +1,297 @@
+{
+  "$defs": {
+    "BiomeCell": {
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "maximum": 15,
+          "minimum": 0,
+          "title": "Code",
+          "type": "integer"
+        },
+        "variant": {
+          "maximum": 3,
+          "minimum": 0,
+          "title": "Variant",
+          "type": "integer"
+        },
+        "atlas_cell": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "maximum": 63,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "maximum": 63,
+              "minimum": 0,
+              "type": "integer"
+            }
+          ],
+          "title": "Atlas Cell",
+          "type": "array"
+        },
+        "walkable": {
+          "title": "Walkable",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "code",
+        "variant",
+        "atlas_cell",
+        "walkable"
+      ],
+      "title": "BiomeCell",
+      "type": "object"
+    },
+    "BiomeObject": {
+      "additionalProperties": false,
+      "properties": {
+        "cell": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "maximum": 63,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "maximum": 63,
+              "minimum": 0,
+              "type": "integer"
+            }
+          ],
+          "title": "Cell",
+          "type": "array"
+        },
+        "source_manifest": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Source Manifest",
+          "type": "string"
+        },
+        "source_artifact": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Source Artifact",
+          "type": "string"
+        },
+        "texture": {
+          "title": "Texture",
+          "type": "string"
+        },
+        "sprite": {
+          "$ref": "#/$defs/SpriteMetadata"
+        }
+      },
+      "required": [
+        "cell",
+        "source_manifest",
+        "source_artifact",
+        "texture",
+        "sprite"
+      ],
+      "title": "BiomeObject",
+      "type": "object"
+    },
+    "SpriteMetadata": {
+      "additionalProperties": false,
+      "properties": {
+        "width": {
+          "maximum": 4096,
+          "minimum": 1,
+          "title": "Width",
+          "type": "integer"
+        },
+        "height": {
+          "maximum": 4096,
+          "minimum": 1,
+          "title": "Height",
+          "type": "integer"
+        },
+        "pivot_x": {
+          "title": "Pivot X",
+          "type": "number"
+        },
+        "pivot_y": {
+          "title": "Pivot Y",
+          "type": "number"
+        },
+        "pixels_per_unit": {
+          "title": "Pixels Per Unit",
+          "type": "number"
+        },
+        "direction": {
+          "enum": [
+            "n",
+            "ne",
+            "e",
+            "se",
+            "s",
+            "sw",
+            "w",
+            "nw"
+          ],
+          "title": "Direction",
+          "type": "string"
+        }
+      },
+      "required": [
+        "width",
+        "height",
+        "pivot_x",
+        "pivot_y",
+        "pixels_per_unit",
+        "direction"
+      ],
+      "title": "SpriteMetadata",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0",
+      "default": "1.0.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "width": {
+      "maximum": 64,
+      "minimum": 8,
+      "title": "Width",
+      "type": "integer"
+    },
+    "height": {
+      "maximum": 64,
+      "minimum": 8,
+      "title": "Height",
+      "type": "integer"
+    },
+    "tile_px": {
+      "maximum": 128,
+      "minimum": 16,
+      "title": "Tile Px",
+      "type": "integer"
+    },
+    "pixels_per_unit": {
+      "exclusiveMinimum": 0,
+      "maximum": 4096,
+      "title": "Pixels Per Unit",
+      "type": "number"
+    },
+    "terrain_manifest": {
+      "pattern": "^[a-f0-9]{64}$",
+      "title": "Terrain Manifest",
+      "type": "string"
+    },
+    "cells": {
+      "description": "Row-major from the top left",
+      "items": {
+        "$ref": "#/$defs/BiomeCell"
+      },
+      "maxItems": 4096,
+      "minItems": 64,
+      "title": "Cells",
+      "type": "array"
+    },
+    "route": {
+      "items": {
+        "maxItems": 2,
+        "minItems": 2,
+        "prefixItems": [
+          {
+            "maximum": 63,
+            "minimum": 0,
+            "type": "integer"
+          },
+          {
+            "maximum": 63,
+            "minimum": 0,
+            "type": "integer"
+          }
+        ],
+        "type": "array"
+      },
+      "maxItems": 4096,
+      "minItems": 2,
+      "title": "Route",
+      "type": "array"
+    },
+    "spawn": {
+      "anyOf": [
+        {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "maximum": 63,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "maximum": 63,
+              "minimum": 0,
+              "type": "integer"
+            }
+          ],
+          "type": "array"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Spawn"
+    },
+    "goal": {
+      "anyOf": [
+        {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "maximum": 63,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "maximum": 63,
+              "minimum": 0,
+              "type": "integer"
+            }
+          ],
+          "type": "array"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Goal"
+    },
+    "props": {
+      "items": {
+        "$ref": "#/$defs/BiomeObject"
+      },
+      "maxItems": 256,
+      "title": "Props",
+      "type": "array"
+    }
+  },
+  "required": [
+    "width",
+    "height",
+    "tile_px",
+    "pixels_per_unit",
+    "terrain_manifest",
+    "cells",
+    "route",
+    "props"
+  ],
+  "title": "BiomeLayout",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

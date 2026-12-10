@@ -1,0 +1,19 @@
+{
+  "schema_version": "1.0.0",
+  "project_id": "medieval-strategy",
+  "asset_id": "winter-forest-parallax",
+  "name": "Snowbound forest at dusk",
+  "kind": "parallax-background",
+  "description": "A dusk sky, low clouds, distant snowy mountain ridges, and a dark pine silhouette",
+  "style_id": "forest-medieval",
+  "geometry": {
+    "width_px": 480,
+    "height_px": 192,
+    "landscape": "forest",
+    "time_of_day": "dusk",
+    "season": "winter",
+    "scroll_x": [0, 0.13, 0.33, 0.68]
+  },
+  "generation": {"recipe": "procedural-parallax", "seed": 41},
+  "output": {"target": "godot", "destination": "generated"}
+}

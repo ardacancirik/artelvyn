@@ -1,0 +1,14 @@
+{
+  "schema_version": "1.0.0",
+  "project_id": "medieval-strategy",
+  "asset_id": "forest-path-terrain",
+  "name": "Moss and forest path",
+  "kind": "terrain-tileset",
+  "description": "Corner-based moss and dirt tiles with a collision mask for the moss banks",
+  "style_id": "forest-medieval",
+  "geometry": {"tile_px": 32, "pixels_per_unit": 32, "variants": 2},
+  "base": {"id": "moss", "swatches": ["#262D25", "#354332", "#4D5739", "#637048"], "blocking": true},
+  "overlay": {"id": "path", "swatches": ["#393127", "#5C4937", "#7A6145", "#987C58"]},
+  "generation": {"recipe": "terrain-corners", "seed": 42},
+  "output": {"target": "standard", "destination": "generated"}
+}

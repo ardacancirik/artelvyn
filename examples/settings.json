@@ -1,0 +1,64 @@
+{
+  "comfy": {
+    "url": "http://127.0.0.1:8188",
+    "version": "0.47.5",
+    "model_root": "C:/Artelvyn/ComfyUI/models",
+    "recipes": {
+      "sdxl-pixel": {
+        "checkpoint": {
+          "name": "sd_xl_base_1.0.safetensors",
+          "sha256": "31e35c80fc4829d14f90153f4c74cd59c90b779f6afe05a74cd6120b893f7e5b",
+          "license": {
+            "identifier": "SDXL Base 1.0",
+            "source": "https://huggingface.co/stabilityai/stable-diffusion-xl-base-1.0/tree/462165984030d82259a11f4367a4eed129e94a7b",
+            "terms": "CreativeML Open RAIL++-M. Review use and distribution restrictions for the project.",
+            "commercial_use_reviewed": false
+          }
+        },
+        "lora": {
+          "name": "pixel-art-xl.safetensors",
+          "sha256": "4234637cb80c998f41e348e6a6cb6bc20d8d038b2b0f256b6129b3b5e353eef7",
+          "license": {
+            "identifier": "Pixel Art XL",
+            "source": "https://huggingface.co/glabs/pixel-art-xl/tree/7ea3bcc1e47e6282d59e7a5648416eb5686858d4",
+            "terms": "CreativeML OpenRAIL-M per model card. Review alongside the SDXL base terms.",
+            "commercial_use_reviewed": false
+          }
+        },
+        "lora_strength": 1.0
+      },
+      "sdxl-pose": {
+        "checkpoint": {
+          "name": "sd_xl_base_1.0.safetensors",
+          "sha256": "31e35c80fc4829d14f90153f4c74cd59c90b779f6afe05a74cd6120b893f7e5b",
+          "license": {
+            "identifier": "SDXL Base 1.0",
+            "source": "https://huggingface.co/stabilityai/stable-diffusion-xl-base-1.0/tree/462165984030d82259a11f4367a4eed129e94a7b",
+            "terms": "CreativeML Open RAIL++-M. Review use and distribution restrictions for the project.",
+            "commercial_use_reviewed": false
+          }
+        },
+        "lora": {
+          "name": "pixel-art-xl.safetensors",
+          "sha256": "4234637cb80c998f41e348e6a6cb6bc20d8d038b2b0f256b6129b3b5e353eef7",
+          "license": {
+            "identifier": "Pixel Art XL",
+            "source": "https://huggingface.co/glabs/pixel-art-xl/tree/7ea3bcc1e47e6282d59e7a5648416eb5686858d4",
+            "terms": "CreativeML OpenRAIL-M per model card. Review alongside the SDXL base terms.",
+            "commercial_use_reviewed": false
+          }
+        },
+        "pose_controlnet": {
+          "name": "xinsir-openpose-sdxl-1.0.safetensors",
+          "sha256": "b8524e557a7df60d081f5d4a0eb109967d107df217943bf88c2d99b9ebcc06c5",
+          "license": {
+            "identifier": "Xinsir OpenPose SDXL 1.0",
+            "source": "https://huggingface.co/xinsir/controlnet-openpose-sdxl-1.0/tree/86d911d2a502fcf1cbfa54b22d9f0763eaa0261d",
+            "terms": "Apache-2.0 per model card. Evaluate alongside the base model terms.",
+            "commercial_use_reviewed": false
+          }
+        }
+      }
+    }
+  }
+}

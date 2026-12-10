@@ -1,0 +1,18 @@
+{
+  "project_id": "medieval-strategy",
+  "asset_id": "soldier-walk-hand-attached",
+  "name": "Soldier walking with a hand-mounted shield",
+  "kind": "animation-composite",
+  "description": "Align the approved shield's grip pivot to the left hand on each rendered walk frame",
+  "style_id": "medieval",
+  "base": {"asset_id": "armored-soldier-walk-sprites", "revision": 1},
+  "layers": [
+    {
+      "name": "shield",
+      "source": {"asset_id": "soldier-shield-south-east", "revision": 1},
+      "attachment": "left-hand",
+      "offset_px": [0, 0]
+    }
+  ],
+  "output": {"target": "godot", "destination": "generated"}
+}

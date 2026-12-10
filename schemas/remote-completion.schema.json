@@ -1,0 +1,116 @@
+{
+  "$defs": {
+    "RemoteImageResult": {
+      "additionalProperties": false,
+      "properties": {
+        "capability": {
+          "const": "comfyui",
+          "default": "comfyui",
+          "title": "Capability",
+          "type": "string"
+        },
+        "png": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Png",
+          "type": "string"
+        },
+        "comfyui_version": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9 ._+()/-]{0,119}$",
+          "title": "Comfyui Version",
+          "type": "string"
+        },
+        "pytorch_version": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9 ._+()/-]{0,119}$",
+          "title": "Pytorch Version",
+          "type": "string"
+        },
+        "weights": {
+          "additionalProperties": {
+            "pattern": "^[a-f0-9]{64}$",
+            "type": "string"
+          },
+          "maxProperties": 16,
+          "propertyNames": {
+            "maxLength": 260
+          },
+          "title": "Weights",
+          "type": "object"
+        }
+      },
+      "required": [
+        "png",
+        "comfyui_version",
+        "pytorch_version",
+        "weights"
+      ],
+      "title": "RemoteImageResult",
+      "type": "object"
+    },
+    "RemoteMeshResult": {
+      "additionalProperties": false,
+      "properties": {
+        "capability": {
+          "const": "triposr",
+          "default": "triposr",
+          "title": "Capability",
+          "type": "string"
+        },
+        "mesh": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Mesh",
+          "type": "string"
+        },
+        "preview": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Preview",
+          "type": "string"
+        },
+        "components": {
+          "maxProperties": 24,
+          "patternProperties": {
+            "^[a-z0-9_.-]{1,40}$": {
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9 ._+()/-]{0,119}$",
+              "type": "string"
+            }
+          },
+          "title": "Components",
+          "type": "object"
+        }
+      },
+      "required": [
+        "mesh",
+        "preview",
+        "components"
+      ],
+      "title": "RemoteMeshResult",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "result": {
+      "discriminator": {
+        "mapping": {
+          "comfyui": "#/$defs/RemoteImageResult",
+          "triposr": "#/$defs/RemoteMeshResult"
+        },
+        "propertyName": "capability"
+      },
+      "oneOf": [
+        {
+          "$ref": "#/$defs/RemoteImageResult"
+        },
+        {
+          "$ref": "#/$defs/RemoteMeshResult"
+        }
+      ],
+      "title": "Result"
+    }
+  },
+  "required": [
+    "result"
+  ],
+  "title": "RemoteCompletion",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

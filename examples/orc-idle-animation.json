@@ -1,0 +1,19 @@
+{
+  "schema_version": "1.0.0",
+  "project_id": "medieval-strategy",
+  "asset_id": "orc-idle",
+  "name": "Orc idle loop",
+  "kind": "sprite-animation",
+  "description": "Pack the reviewed right-facing idle frames for the orc infantry character",
+  "style_id": "medieval",
+  "faction": "orc",
+  "character": {"asset_id": "orc-infantry", "revision": 1},
+  "direction": "e",
+  "loop": true,
+  "frames": [
+    {"source": {"asset_id": "orc-idle-a", "revision": 1}, "duration_ms": 150},
+    {"source": {"asset_id": "orc-idle-b", "revision": 1}, "duration_ms": 100, "events": ["idle-peak"]},
+    {"source": {"asset_id": "orc-idle-a", "revision": 1}, "duration_ms": 150}
+  ],
+  "output": {"target": "unity", "destination": "generated"}
+}

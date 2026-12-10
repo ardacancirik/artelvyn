@@ -1,0 +1,160 @@
+{
+  "$defs": {
+    "AttachmentFrame": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "maxLength": 80,
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "title": "Name",
+          "type": "string"
+        },
+        "start_ms": {
+          "minimum": 0,
+          "title": "Start Ms",
+          "type": "integer"
+        },
+        "points_px": {
+          "additionalProperties": {
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "type": "array"
+          },
+          "maxProperties": 7,
+          "minProperties": 1,
+          "propertyNames": {
+            "enum": [
+              "left-hand",
+              "right-hand",
+              "head",
+              "chest",
+              "hips",
+              "left-foot",
+              "right-foot"
+            ]
+          },
+          "title": "Points Px",
+          "type": "object"
+        },
+        "angles_deg": {
+          "additionalProperties": {
+            "maximum": 180,
+            "minimum": -180,
+            "type": "number"
+          },
+          "description": "Projected joint direction from head to tail, clockwise from +X with Y down",
+          "maxProperties": 7,
+          "propertyNames": {
+            "enum": [
+              "left-hand",
+              "right-hand",
+              "head",
+              "chest",
+              "hips",
+              "left-foot",
+              "right-foot"
+            ]
+          },
+          "title": "Angles Deg",
+          "type": "object"
+        }
+      },
+      "required": [
+        "name",
+        "start_ms",
+        "points_px"
+      ],
+      "title": "AttachmentFrame",
+      "type": "object"
+    },
+    "SpriteMetadata": {
+      "additionalProperties": false,
+      "properties": {
+        "width": {
+          "maximum": 4096,
+          "minimum": 1,
+          "title": "Width",
+          "type": "integer"
+        },
+        "height": {
+          "maximum": 4096,
+          "minimum": 1,
+          "title": "Height",
+          "type": "integer"
+        },
+        "pivot_x": {
+          "title": "Pivot X",
+          "type": "number"
+        },
+        "pivot_y": {
+          "title": "Pivot Y",
+          "type": "number"
+        },
+        "pixels_per_unit": {
+          "title": "Pixels Per Unit",
+          "type": "number"
+        },
+        "direction": {
+          "enum": [
+            "n",
+            "ne",
+            "e",
+            "se",
+            "s",
+            "sw",
+            "w",
+            "nw"
+          ],
+          "title": "Direction",
+          "type": "string"
+        }
+      },
+      "required": [
+        "width",
+        "height",
+        "pivot_x",
+        "pivot_y",
+        "pixels_per_unit",
+        "direction"
+      ],
+      "title": "SpriteMetadata",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0",
+      "default": "1.0.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "cel": {
+      "$ref": "#/$defs/SpriteMetadata"
+    },
+    "frames": {
+      "items": {
+        "$ref": "#/$defs/AttachmentFrame"
+      },
+      "maxItems": 128,
+      "minItems": 1,
+      "title": "Frames",
+      "type": "array"
+    }
+  },
+  "required": [
+    "cel",
+    "frames"
+  ],
+  "title": "AttachmentTrack",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

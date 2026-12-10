@@ -1,0 +1,15 @@
+{
+  "schema_version": "1.0.0",
+  "project_id": "medieval-strategy",
+  "asset_id": "broad-soldier-walk",
+  "name": "Broad soldier walk",
+  "kind": "retargeted-rig",
+  "description": "Transfer the approved standard soldier walk onto an approved broad armored humanoid",
+  "style_id": "medieval",
+  "source": {"asset_id": "armored-soldier-rig", "revision": 1},
+  "target": {"asset_id": "broad-soldier-rig", "revision": 1},
+  "clips": ["walk"],
+  "sample_fps": 30,
+  "generation": {"recipe": "blender-retarget", "seed": 42},
+  "output": {"target": "godot", "destination": "generated"}
+}

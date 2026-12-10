@@ -1,0 +1,101 @@
+{
+  "$defs": {
+    "AuthoredAnimation": {
+      "additionalProperties": false,
+      "properties": {
+        "index": {
+          "maximum": 63,
+          "minimum": 0,
+          "title": "Index",
+          "type": "integer"
+        },
+        "name": {
+          "maxLength": 160,
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "duration_ms": {
+          "maximum": 60000,
+          "minimum": 1,
+          "title": "Duration Ms",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "index",
+        "name",
+        "duration_ms"
+      ],
+      "title": "AuthoredAnimation",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0",
+      "default": "1.0.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "rig_id": {
+      "maxLength": 80,
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+      "title": "Rig Id",
+      "type": "string"
+    },
+    "sha256": {
+      "pattern": "^[a-f0-9]{64}$",
+      "title": "Sha256",
+      "type": "string"
+    },
+    "bytes": {
+      "exclusiveMinimum": 0,
+      "maximum": 33554432,
+      "title": "Bytes",
+      "type": "integer"
+    },
+    "rights": {
+      "maxLength": 1200,
+      "minLength": 1,
+      "title": "Rights",
+      "type": "string"
+    },
+    "commercial_use_reviewed": {
+      "default": false,
+      "title": "Commercial Use Reviewed",
+      "type": "boolean"
+    },
+    "joints": {
+      "items": {
+        "maxLength": 63,
+        "minLength": 1,
+        "type": "string"
+      },
+      "maxItems": 256,
+      "minItems": 1,
+      "title": "Joints",
+      "type": "array"
+    },
+    "animations": {
+      "items": {
+        "$ref": "#/$defs/AuthoredAnimation"
+      },
+      "maxItems": 64,
+      "title": "Animations",
+      "type": "array"
+    }
+  },
+  "required": [
+    "rig_id",
+    "sha256",
+    "bytes",
+    "rights",
+    "joints",
+    "animations"
+  ],
+  "title": "RegisteredRig",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

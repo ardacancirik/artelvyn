@@ -1,0 +1,127 @@
+{
+  "$defs": {
+    "AssetRevision": {
+      "additionalProperties": false,
+      "properties": {
+        "asset_id": {
+          "maxLength": 80,
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "title": "Asset Id",
+          "type": "string"
+        },
+        "revision": {
+          "maximum": 9223372036854775807,
+          "minimum": 1,
+          "title": "Revision",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "asset_id",
+        "revision"
+      ],
+      "title": "AssetRevision",
+      "type": "object"
+    },
+    "PackMember": {
+      "additionalProperties": false,
+      "properties": {
+        "asset": {
+          "$ref": "#/$defs/AssetRevision"
+        },
+        "kind": {
+          "enum": [
+            "pixel-sprite",
+            "watchtower",
+            "sprite-animation",
+            "rigged-character",
+            "terrain-tileset",
+            "biome-layout",
+            "environment-prop",
+            "pbr-material",
+            "sprite-effect",
+            "training-dataset",
+            "retargeted-rig",
+            "parallax-background",
+            "asset-pack",
+            "rig-sprite-animation",
+            "sprite-composite",
+            "animation-composite",
+            "tower-state",
+            "atlas-animation",
+            "authored-rig-animation",
+            "authored-rig-retarget",
+            "image-to-3d",
+            "structure-transition",
+            "mesh-refine"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "target": {
+          "enum": [
+            "standard",
+            "unity",
+            "godot",
+            "unreal"
+          ],
+          "title": "Target",
+          "type": "string"
+        },
+        "manifest_digest": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Manifest Digest",
+          "type": "string"
+        },
+        "manifest_path": {
+          "title": "Manifest Path",
+          "type": "string"
+        }
+      },
+      "required": [
+        "asset",
+        "kind",
+        "target",
+        "manifest_digest",
+        "manifest_path"
+      ],
+      "title": "PackMember",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0",
+      "default": "1.0.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "target": {
+      "enum": [
+        "standard",
+        "unity",
+        "godot",
+        "unreal"
+      ],
+      "title": "Target",
+      "type": "string"
+    },
+    "members": {
+      "items": {
+        "$ref": "#/$defs/PackMember"
+      },
+      "maxItems": 32,
+      "minItems": 2,
+      "title": "Members",
+      "type": "array"
+    }
+  },
+  "required": [
+    "target",
+    "members"
+  ],
+  "title": "PackIndex",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

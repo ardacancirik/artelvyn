@@ -1,0 +1,20 @@
+__pycache__/
+.pytest_cache/
+.venv/
+.validation/
+*.egg-info/
+build/
+dist/
+*.sqlite3*
+*.pyc
+.env
+.env.*
+!.env.example
+*.token
+*.safetensors
+*.ckpt
+*.gguf
+/models/
+
+# Local agent and editor settings
+.claude/

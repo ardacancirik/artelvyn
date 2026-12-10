@@ -1,0 +1,191 @@
+{
+  "$defs": {
+    "Art": {
+      "additionalProperties": false,
+      "properties": {
+        "direction": {
+          "anyOf": [
+            {
+              "maxLength": 1200,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Direction"
+        },
+        "palette": {
+          "anyOf": [
+            {
+              "items": {
+                "pattern": "^#[a-fA-F0-9]{6}$",
+                "type": "string"
+              },
+              "maxItems": 64,
+              "minItems": 2,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Palette"
+        },
+        "outline": {
+          "anyOf": [
+            {
+              "enum": [
+                "none",
+                "selective",
+                "full"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Outline"
+        },
+        "shading": {
+          "anyOf": [
+            {
+              "maxLength": 400,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Shading"
+        },
+        "lighting": {
+          "anyOf": [
+            {
+              "maxLength": 200,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Lighting"
+        },
+        "detail": {
+          "anyOf": [
+            {
+              "enum": [
+                "simple",
+                "moderate",
+                "detailed"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Detail"
+        },
+        "negative": {
+          "anyOf": [
+            {
+              "maxLength": 800,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Negative"
+        }
+      },
+      "title": "Art",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0",
+      "default": "1.0.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "project_id": {
+      "maxLength": 80,
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+      "title": "Project Id",
+      "type": "string"
+    },
+    "style_id": {
+      "maxLength": 80,
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+      "title": "Style Id",
+      "type": "string"
+    },
+    "version": {
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
+      "title": "Version",
+      "type": "string"
+    },
+    "defaults": {
+      "$ref": "#/$defs/Art"
+    },
+    "factions": {
+      "patternProperties": {
+        "^[a-z0-9]+(?:-[a-z0-9]+)*$": {
+          "$ref": "#/$defs/Art"
+        }
+      },
+      "propertyNames": {
+        "maxLength": 80
+      },
+      "title": "Factions",
+      "type": "object"
+    },
+    "categories": {
+      "patternProperties": {
+        "^[a-z0-9]+(?:-[a-z0-9]+)*$": {
+          "$ref": "#/$defs/Art"
+        }
+      },
+      "propertyNames": {
+        "maxLength": 80
+      },
+      "title": "Categories",
+      "type": "object"
+    },
+    "locked_fields": {
+      "default": [],
+      "items": {
+        "enum": [
+          "palette",
+          "outline",
+          "lighting",
+          "direction"
+        ],
+        "type": "string"
+      },
+      "title": "Locked Fields",
+      "type": "array"
+    }
+  },
+  "required": [
+    "project_id",
+    "style_id",
+    "version",
+    "defaults"
+  ],
+  "title": "StyleProfile",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

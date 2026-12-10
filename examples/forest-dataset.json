@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0.0",
+  "project_id": "medieval-strategy",
+  "asset_id": "forest-style-dataset",
+  "name": "Forest style dataset",
+  "kind": "training-dataset",
+  "description": "A train and validation split for a local SDXL LoRA experiment",
+  "style_id": "forest-medieval",
+  "geometry": {"image_px": 512, "matte": "#202020", "pixel_art": true, "repeats": 1},
+  "items": [
+    {"source": {"kind": "asset", "asset": {"asset_id": "forest-pine", "revision": 1}, "artifact": "prop-se.png"},
+     "split": "train", "training_rights": "Example for original procedural artwork approved by the project owner.",
+     "training_rights_confirmed": true,
+     "tags": ["mosswood-style", "pixel-art", "isometric"]},
+    {"source": {"kind": "reference", "reference_id": "original-forest-validation"}, "split": "validation",
+     "caption": "A mossy forest path with a fallen log", "training_rights": "Example for an original reference image cleared for training.",
+     "training_rights_confirmed": true,
+     "tags": ["mosswood-style", "pixel-art"]}
+  ],
+  "generation": {"recipe": "prepare-dataset", "seed": 0},
+  "output": {"target": "standard", "destination": "training"}
+}

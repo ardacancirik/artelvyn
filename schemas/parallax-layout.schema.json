@@ -1,0 +1,92 @@
+{
+  "$defs": {
+    "ParallaxLayer": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "enum": [
+            "sky",
+            "clouds",
+            "mountains",
+            "foreground"
+          ],
+          "title": "Name",
+          "type": "string"
+        },
+        "texture": {
+          "title": "Texture",
+          "type": "string"
+        },
+        "scroll_x": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Scroll X",
+          "type": "number"
+        }
+      },
+      "required": [
+        "name",
+        "texture",
+        "scroll_x"
+      ],
+      "title": "ParallaxLayer",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0",
+      "default": "1.0.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "width_px": {
+      "maximum": 4096,
+      "minimum": 1,
+      "title": "Width Px",
+      "type": "integer"
+    },
+    "height_px": {
+      "maximum": 4096,
+      "minimum": 1,
+      "title": "Height Px",
+      "type": "integer"
+    },
+    "repeat_x_px": {
+      "maximum": 4096,
+      "minimum": 1,
+      "title": "Repeat X Px",
+      "type": "integer"
+    },
+    "layers": {
+      "maxItems": 4,
+      "minItems": 4,
+      "prefixItems": [
+        {
+          "$ref": "#/$defs/ParallaxLayer"
+        },
+        {
+          "$ref": "#/$defs/ParallaxLayer"
+        },
+        {
+          "$ref": "#/$defs/ParallaxLayer"
+        },
+        {
+          "$ref": "#/$defs/ParallaxLayer"
+        }
+      ],
+      "title": "Layers",
+      "type": "array"
+    }
+  },
+  "required": [
+    "width_px",
+    "height_px",
+    "repeat_x_px",
+    "layers"
+  ],
+  "title": "ParallaxLayout",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

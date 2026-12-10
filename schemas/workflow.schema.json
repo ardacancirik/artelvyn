@@ -1,0 +1,119 @@
+{
+  "$defs": {
+    "WorkflowStep": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "maxLength": 80,
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "operation": {
+          "maxLength": 80,
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "title": "Operation",
+          "type": "string"
+        },
+        "resource": {
+          "enum": [
+            "cpu",
+            "gpu"
+          ],
+          "title": "Resource",
+          "type": "string"
+        },
+        "depends_on": {
+          "default": [],
+          "items": {
+            "maxLength": 80,
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+            "type": "string"
+          },
+          "title": "Depends On",
+          "type": "array"
+        },
+        "timeout_s": {
+          "maximum": 3600,
+          "minimum": 1,
+          "title": "Timeout S",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "id",
+        "operation",
+        "resource",
+        "timeout_s"
+      ],
+      "title": "WorkflowStep",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0",
+      "default": "1.0.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "workflow_id": {
+      "maxLength": 80,
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+      "title": "Workflow Id",
+      "type": "string"
+    },
+    "version": {
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
+      "title": "Version",
+      "type": "string"
+    },
+    "kind": {
+      "enum": [
+        "pixel-sprite",
+        "watchtower",
+        "sprite-animation",
+        "rigged-character",
+        "terrain-tileset",
+        "biome-layout",
+        "environment-prop",
+        "pbr-material",
+        "sprite-effect",
+        "training-dataset",
+        "retargeted-rig",
+        "parallax-background",
+        "asset-pack",
+        "rig-sprite-animation",
+        "sprite-composite",
+        "animation-composite",
+        "tower-state",
+        "atlas-animation",
+        "authored-rig-animation",
+        "authored-rig-retarget",
+        "image-to-3d",
+        "structure-transition",
+        "mesh-refine"
+      ],
+      "title": "Kind",
+      "type": "string"
+    },
+    "steps": {
+      "items": {
+        "$ref": "#/$defs/WorkflowStep"
+      },
+      "minItems": 1,
+      "title": "Steps",
+      "type": "array"
+    }
+  },
+  "required": [
+    "workflow_id",
+    "version",
+    "kind",
+    "steps"
+  ],
+  "title": "Workflow",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

@@ -1,0 +1,13 @@
+{
+  "schema_version": "1.0.0",
+  "project_id": "medieval-strategy",
+  "style_id": "forest-medieval",
+  "version": "1.0.0",
+  "defaults": {
+    "direction": "Pixel art for a misty medieval forest with moss banks and a weathered earth path",
+    "palette": ["#262D25", "#354332", "#4D5739", "#637048", "#393127", "#5C4937", "#7A6145", "#987C58"],
+    "outline": "selective",
+    "lighting": "Diffuse overcast daylight"
+  },
+  "locked_fields": ["palette"]
+}

@@ -1,0 +1,14 @@
+{
+  "schema_version": "1.0.0",
+  "project_id": "medieval-strategy",
+  "asset_id": "orc-step-right",
+  "name": "Orc infantry right step",
+  "kind": "pixel-sprite",
+  "description": "A single right-facing orc infantryman taking a long step, with his near foot planted in front and far foot behind. Keep the iron armor, sword, shield and dark red cloth of the master sprite.",
+  "style_id": "medieval",
+  "faction": "orc",
+  "geometry": {"native_px": [64, 64], "generate_px": [768, 768], "facing": "e", "pixels_per_unit": 64},
+  "pose": {"character": {"asset_id": "orc-infantry", "revision": 1}, "reference_id": "orc-step-guide", "strength": 1.5},
+  "generation": {"recipe": "sdxl-pose", "seed": 42, "steps": 28, "guidance": 6, "denoise": 0.88},
+  "output": {"target": "unity", "destination": "generated"}
+}

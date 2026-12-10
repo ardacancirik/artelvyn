@@ -1,0 +1,181 @@
+{
+  "$defs": {
+    "TerrainGeometry": {
+      "additionalProperties": false,
+      "properties": {
+        "tile_px": {
+          "default": 32,
+          "maximum": 128,
+          "minimum": 16,
+          "title": "Tile Px",
+          "type": "integer"
+        },
+        "pixels_per_unit": {
+          "default": 32,
+          "exclusiveMinimum": 0,
+          "maximum": 4096,
+          "title": "Pixels Per Unit",
+          "type": "number"
+        },
+        "variants": {
+          "default": 2,
+          "maximum": 4,
+          "minimum": 1,
+          "title": "Variants",
+          "type": "integer"
+        }
+      },
+      "title": "TerrainGeometry",
+      "type": "object"
+    },
+    "TerrainSurface": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "maxLength": 80,
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "swatches": {
+          "items": {
+            "pattern": "^#[a-fA-F0-9]{6}$",
+            "type": "string"
+          },
+          "maxItems": 8,
+          "minItems": 2,
+          "title": "Swatches",
+          "type": "array"
+        },
+        "blocking": {
+          "default": false,
+          "title": "Blocking",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id",
+        "swatches"
+      ],
+      "title": "TerrainSurface",
+      "type": "object"
+    },
+    "TerrainTile": {
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "maximum": 15,
+          "minimum": 0,
+          "title": "Code",
+          "type": "integer"
+        },
+        "variant": {
+          "maximum": 3,
+          "minimum": 0,
+          "title": "Variant",
+          "type": "integer"
+        },
+        "x": {
+          "maximum": 4095,
+          "minimum": 0,
+          "title": "X",
+          "type": "integer"
+        },
+        "y": {
+          "maximum": 4095,
+          "minimum": 0,
+          "title": "Y",
+          "type": "integer"
+        },
+        "corners": {
+          "description": "Northwest, northeast, southeast, southwest",
+          "maxItems": 4,
+          "minItems": 4,
+          "prefixItems": [
+            {
+              "maxLength": 80,
+              "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            {
+              "maxLength": 80,
+              "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            {
+              "maxLength": 80,
+              "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            {
+              "maxLength": 80,
+              "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+              "type": "string"
+            }
+          ],
+          "title": "Corners",
+          "type": "array"
+        }
+      },
+      "required": [
+        "code",
+        "variant",
+        "x",
+        "y",
+        "corners"
+      ],
+      "title": "TerrainTile",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0",
+      "default": "1.0.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "width": {
+      "maximum": 4096,
+      "minimum": 1,
+      "title": "Width",
+      "type": "integer"
+    },
+    "height": {
+      "maximum": 4096,
+      "minimum": 1,
+      "title": "Height",
+      "type": "integer"
+    },
+    "geometry": {
+      "$ref": "#/$defs/TerrainGeometry"
+    },
+    "base": {
+      "$ref": "#/$defs/TerrainSurface"
+    },
+    "overlay": {
+      "$ref": "#/$defs/TerrainSurface"
+    },
+    "tiles": {
+      "items": {
+        "$ref": "#/$defs/TerrainTile"
+      },
+      "maxItems": 64,
+      "minItems": 16,
+      "title": "Tiles",
+      "type": "array"
+    }
+  },
+  "required": [
+    "width",
+    "height",
+    "geometry",
+    "base",
+    "overlay",
+    "tiles"
+  ],
+  "title": "TerrainSheet",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0.0",
+  "request_id": "5e1a94ac-d144-4362-9983-cd7c6f34a71c",
+  "project_id": "medieval-strategy",
+  "items": [
+    {"spec": {"project_id": "medieval-strategy", "asset_id": "watchtower-foundation", "name": "Watchtower foundation",
+      "kind": "tower-state", "description": "Stone footing and stockpiled blocks", "style_id": "medieval",
+      "base": {"asset_id": "watchtower", "revision": 1}, "state": "foundation"}},
+    {"spec": {"project_id": "medieval-strategy", "asset_id": "watchtower-framed", "name": "Framed watchtower",
+      "kind": "tower-state", "description": "Unfinished shaft with timber scaffolding", "style_id": "medieval",
+      "base": {"asset_id": "watchtower", "revision": 1}, "state": "framed"}},
+    {"spec": {"project_id": "medieval-strategy", "asset_id": "watchtower-reinforced", "name": "Reinforced watchtower",
+      "kind": "tower-state", "description": "Finished tower with dressed stone buttresses", "style_id": "medieval",
+      "base": {"asset_id": "watchtower", "revision": 1}, "state": "reinforced"}},
+    {"spec": {"project_id": "medieval-strategy", "asset_id": "watchtower-damaged", "name": "Damaged watchtower",
+      "kind": "tower-state", "description": "Missing roof slope, gallery panels and guard rails", "style_id": "medieval",
+      "base": {"asset_id": "watchtower", "revision": 1}, "state": "damaged"}},
+    {"spec": {"project_id": "medieval-strategy", "asset_id": "watchtower-ruined", "name": "Watchtower ruins",
+      "kind": "tower-state", "description": "Broken masonry and scattered rubble inside the footing", "style_id": "medieval",
+      "base": {"asset_id": "watchtower", "revision": 1}, "state": "ruined"}}
+  ]
+}

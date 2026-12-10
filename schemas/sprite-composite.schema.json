@@ -1,0 +1,129 @@
+{
+  "$defs": {
+    "CompositeLayer": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "maxLength": 80,
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "title": "Name",
+          "type": "string"
+        },
+        "source_manifest": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Source Manifest",
+          "type": "string"
+        },
+        "source_artifact": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Source Artifact",
+          "type": "string"
+        },
+        "position_px": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "integer"
+            }
+          ],
+          "title": "Position Px",
+          "type": "array"
+        }
+      },
+      "required": [
+        "name",
+        "source_manifest",
+        "source_artifact",
+        "position_px"
+      ],
+      "title": "CompositeLayer",
+      "type": "object"
+    },
+    "SpriteMetadata": {
+      "additionalProperties": false,
+      "properties": {
+        "width": {
+          "maximum": 4096,
+          "minimum": 1,
+          "title": "Width",
+          "type": "integer"
+        },
+        "height": {
+          "maximum": 4096,
+          "minimum": 1,
+          "title": "Height",
+          "type": "integer"
+        },
+        "pivot_x": {
+          "title": "Pivot X",
+          "type": "number"
+        },
+        "pivot_y": {
+          "title": "Pivot Y",
+          "type": "number"
+        },
+        "pixels_per_unit": {
+          "title": "Pixels Per Unit",
+          "type": "number"
+        },
+        "direction": {
+          "enum": [
+            "n",
+            "ne",
+            "e",
+            "se",
+            "s",
+            "sw",
+            "w",
+            "nw"
+          ],
+          "title": "Direction",
+          "type": "string"
+        }
+      },
+      "required": [
+        "width",
+        "height",
+        "pivot_x",
+        "pivot_y",
+        "pixels_per_unit",
+        "direction"
+      ],
+      "title": "SpriteMetadata",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0",
+      "default": "1.0.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "cel": {
+      "$ref": "#/$defs/SpriteMetadata"
+    },
+    "layers": {
+      "description": "Layer order from back to front",
+      "items": {
+        "$ref": "#/$defs/CompositeLayer"
+      },
+      "maxItems": 9,
+      "minItems": 2,
+      "title": "Layers",
+      "type": "array"
+    }
+  },
+  "required": [
+    "cel",
+    "layers"
+  ],
+  "title": "CompositeLayout",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

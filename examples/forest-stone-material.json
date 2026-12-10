@@ -1,0 +1,13 @@
+{
+  "schema_version": "1.0.0",
+  "project_id": "medieval-strategy",
+  "asset_id": "moss-stone-material",
+  "name": "Moss-weathered masonry",
+  "kind": "pbr-material",
+  "description": "A repeatable moss-weathered stone wall with mortar seams and shallow relief",
+  "style_id": "forest-medieval",
+  "geometry": {"pattern": "stone", "texture_px": 256, "repeat_m": 2.0, "relief_m": 0.024, "roughness": 0.86},
+  "swatches": ["#262D25", "#354332", "#4D5739", "#637048"],
+  "generation": {"recipe": "procedural-pbr", "seed": 67},
+  "output": {"target": "godot", "destination": "generated"}
+}

@@ -1,0 +1,19 @@
+{
+  "project_id": "medieval-strategy",
+  "asset_id": "manta-swim",
+  "name": "Manta swim sprites",
+  "kind": "authored-rig-animation",
+  "description": "Render the selected swimming action from an original rigged manta GLB",
+  "style_id": "medieval",
+  "rig_id": "manta",
+  "animation": 1,
+  "direction": "se",
+  "sprite_px": 96,
+  "frame_count": 8,
+  "frame_padding": 1.2,
+  "loop": true,
+  "attachments": {"left-hand": {"joint": "port-fin", "endpoint": "tail"}},
+  "markers": {"4": ["fin-stroke"]},
+  "generation": {"recipe": "blender-authored-clip", "seed": 42},
+  "output": {"target": "godot", "destination": "generated"}
+}

@@ -1,0 +1,183 @@
+{
+  "$defs": {
+    "SpriteMetadata": {
+      "additionalProperties": false,
+      "properties": {
+        "width": {
+          "maximum": 4096,
+          "minimum": 1,
+          "title": "Width",
+          "type": "integer"
+        },
+        "height": {
+          "maximum": 4096,
+          "minimum": 1,
+          "title": "Height",
+          "type": "integer"
+        },
+        "pivot_x": {
+          "title": "Pivot X",
+          "type": "number"
+        },
+        "pivot_y": {
+          "title": "Pivot Y",
+          "type": "number"
+        },
+        "pixels_per_unit": {
+          "title": "Pixels Per Unit",
+          "type": "number"
+        },
+        "direction": {
+          "enum": [
+            "n",
+            "ne",
+            "e",
+            "se",
+            "s",
+            "sw",
+            "w",
+            "nw"
+          ],
+          "title": "Direction",
+          "type": "string"
+        }
+      },
+      "required": [
+        "width",
+        "height",
+        "pivot_x",
+        "pivot_y",
+        "pixels_per_unit",
+        "direction"
+      ],
+      "title": "SpriteMetadata",
+      "type": "object"
+    },
+    "TowerGeometry": {
+      "additionalProperties": false,
+      "properties": {
+        "sprite_px": {
+          "default": 96,
+          "maximum": 512,
+          "minimum": 32,
+          "title": "Sprite Px",
+          "type": "integer"
+        },
+        "directions": {
+          "default": [
+            "n",
+            "ne",
+            "e",
+            "se",
+            "s",
+            "sw",
+            "w",
+            "nw"
+          ],
+          "items": {
+            "enum": [
+              "n",
+              "ne",
+              "e",
+              "se",
+              "s",
+              "sw",
+              "w",
+              "nw"
+            ],
+            "type": "string"
+          },
+          "maxItems": 8,
+          "minItems": 1,
+          "title": "Directions",
+          "type": "array"
+        },
+        "triangle_limit": {
+          "default": 10000,
+          "maximum": 100000,
+          "minimum": 100,
+          "title": "Triangle Limit",
+          "type": "integer"
+        },
+        "footprint_m": {
+          "default": 3.2,
+          "maximum": 20,
+          "minimum": 1,
+          "title": "Footprint M",
+          "type": "number"
+        },
+        "height_m": {
+          "default": 7.5,
+          "maximum": 35,
+          "minimum": 2,
+          "title": "Height M",
+          "type": "number"
+        },
+        "levels": {
+          "default": 2,
+          "maximum": 4,
+          "minimum": 1,
+          "title": "Levels",
+          "type": "integer"
+        },
+        "roof": {
+          "default": "pyramid",
+          "enum": [
+            "pyramid",
+            "gable"
+          ],
+          "title": "Roof",
+          "type": "string"
+        }
+      },
+      "title": "TowerGeometry",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0",
+      "default": "1.0.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "base_manifest": {
+      "pattern": "^[a-f0-9]{64}$",
+      "title": "Base Manifest",
+      "type": "string"
+    },
+    "state": {
+      "enum": [
+        "foundation",
+        "framed",
+        "reinforced",
+        "damaged",
+        "ruined"
+      ],
+      "title": "State",
+      "type": "string"
+    },
+    "geometry": {
+      "$ref": "#/$defs/TowerGeometry"
+    },
+    "views": {
+      "items": {
+        "$ref": "#/$defs/SpriteMetadata"
+      },
+      "maxItems": 8,
+      "minItems": 1,
+      "title": "Views",
+      "type": "array"
+    }
+  },
+  "required": [
+    "base_manifest",
+    "state",
+    "geometry",
+    "views"
+  ],
+  "title": "TowerStateLayout",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

@@ -1,0 +1,14 @@
+{
+  "schema_version": "1.0.0",
+  "project_id": "medieval-strategy",
+  "asset_id": "moss-watchtower",
+  "name": "Mossy forest watchtower",
+  "kind": "watchtower",
+  "description": "A stone watchtower using a reviewed and tiled moss masonry material",
+  "style_id": "forest-medieval",
+  "geometry": {"footprint_m": 3.5, "height_m": 7.0, "levels": 2, "roof": "gable", "sprite_px": 128,
+               "directions": ["s", "se", "e"]},
+  "materials": {"stone": {"asset_id": "moss-stone-material", "revision": 1}},
+  "generation": {"recipe": "blender-tower", "seed": 36},
+  "output": {"target": "godot", "destination": "generated"}
+}

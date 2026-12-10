@@ -1,0 +1,81 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0",
+      "default": "1.0.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "canvas_px": {
+      "maxItems": 2,
+      "minItems": 2,
+      "prefixItems": [
+        {
+          "maximum": 1024,
+          "minimum": 256,
+          "multipleOf": 8,
+          "type": "integer"
+        },
+        {
+          "maximum": 1024,
+          "minimum": 256,
+          "multipleOf": 8,
+          "type": "integer"
+        }
+      ],
+      "title": "Canvas Px",
+      "type": "array"
+    },
+    "joints": {
+      "additionalProperties": {
+        "maxItems": 2,
+        "minItems": 2,
+        "prefixItems": [
+          {
+            "maximum": 1,
+            "minimum": 0,
+            "type": "number"
+          },
+          {
+            "maximum": 1,
+            "minimum": 0,
+            "type": "number"
+          }
+        ],
+        "type": "array"
+      },
+      "propertyNames": {
+        "enum": [
+          "nose",
+          "neck",
+          "right-shoulder",
+          "right-elbow",
+          "right-wrist",
+          "left-shoulder",
+          "left-elbow",
+          "left-wrist",
+          "right-hip",
+          "right-knee",
+          "right-ankle",
+          "left-hip",
+          "left-knee",
+          "left-ankle",
+          "right-eye",
+          "left-eye",
+          "right-ear",
+          "left-ear"
+        ]
+      },
+      "title": "Joints",
+      "type": "object"
+    }
+  },
+  "required": [
+    "canvas_px",
+    "joints"
+  ],
+  "title": "PoseGuide",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

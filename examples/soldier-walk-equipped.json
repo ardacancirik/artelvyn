@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0.0",
+  "project_id": "medieval-strategy",
+  "asset_id": "armored-soldier-walk-equipped",
+  "name": "Armored soldier walking with a shield",
+  "kind": "animation-composite",
+  "description": "Add a shield with per-frame offsets to the approved south-east walk cycle",
+  "style_id": "medieval",
+  "base": {"asset_id": "armored-soldier-walk-sprites", "revision": 1},
+  "layers": [
+    {
+      "name": "shield",
+      "source": {"asset_id": "soldier-shield-south-east", "revision": 1},
+      "offset_px": [4, -10],
+      "frames": {
+        "1": {"offset_px": [5, -11]},
+        "4": {"offset_px": [2, -10]},
+        "6": {"visible": false}
+      }
+    }
+  ],
+  "output": {"target": "godot", "destination": "generated"}
+}

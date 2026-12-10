@@ -1,0 +1,194 @@
+{
+  "$defs": {
+    "SheetFrame": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "maxLength": 80,
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "title": "Name",
+          "type": "string"
+        },
+        "x": {
+          "maximum": 4095,
+          "minimum": 0,
+          "title": "X",
+          "type": "integer"
+        },
+        "y": {
+          "maximum": 4095,
+          "minimum": 0,
+          "title": "Y",
+          "type": "integer"
+        },
+        "start_ms": {
+          "minimum": 0,
+          "title": "Start Ms",
+          "type": "integer"
+        },
+        "duration_ms": {
+          "minimum": 1,
+          "title": "Duration Ms",
+          "type": "integer"
+        },
+        "source_manifest": {
+          "anyOf": [
+            {
+              "pattern": "^[a-f0-9]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Source Manifest"
+        },
+        "source_artifact": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Source Artifact",
+          "type": "string"
+        },
+        "events": {
+          "default": [],
+          "items": {
+            "maxLength": 80,
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+            "type": "string"
+          },
+          "title": "Events",
+          "type": "array"
+        }
+      },
+      "required": [
+        "name",
+        "x",
+        "y",
+        "start_ms",
+        "duration_ms",
+        "source_artifact"
+      ],
+      "title": "SheetFrame",
+      "type": "object"
+    },
+    "SpriteMetadata": {
+      "additionalProperties": false,
+      "properties": {
+        "width": {
+          "maximum": 4096,
+          "minimum": 1,
+          "title": "Width",
+          "type": "integer"
+        },
+        "height": {
+          "maximum": 4096,
+          "minimum": 1,
+          "title": "Height",
+          "type": "integer"
+        },
+        "pivot_x": {
+          "title": "Pivot X",
+          "type": "number"
+        },
+        "pivot_y": {
+          "title": "Pivot Y",
+          "type": "number"
+        },
+        "pixels_per_unit": {
+          "title": "Pixels Per Unit",
+          "type": "number"
+        },
+        "direction": {
+          "enum": [
+            "n",
+            "ne",
+            "e",
+            "se",
+            "s",
+            "sw",
+            "w",
+            "nw"
+          ],
+          "title": "Direction",
+          "type": "string"
+        }
+      },
+      "required": [
+        "width",
+        "height",
+        "pivot_x",
+        "pivot_y",
+        "pixels_per_unit",
+        "direction"
+      ],
+      "title": "SpriteMetadata",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0",
+      "default": "1.0.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "width": {
+      "maximum": 4096,
+      "minimum": 1,
+      "title": "Width",
+      "type": "integer"
+    },
+    "height": {
+      "maximum": 4096,
+      "minimum": 1,
+      "title": "Height",
+      "type": "integer"
+    },
+    "cel": {
+      "$ref": "#/$defs/SpriteMetadata"
+    },
+    "character_manifest": {
+      "anyOf": [
+        {
+          "pattern": "^[a-f0-9]{64}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Character Manifest"
+    },
+    "loop": {
+      "title": "Loop",
+      "type": "boolean"
+    },
+    "duration_ms": {
+      "minimum": 1,
+      "title": "Duration Ms",
+      "type": "integer"
+    },
+    "frames": {
+      "items": {
+        "$ref": "#/$defs/SheetFrame"
+      },
+      "maxItems": 128,
+      "minItems": 1,
+      "title": "Frames",
+      "type": "array"
+    }
+  },
+  "required": [
+    "width",
+    "height",
+    "cel",
+    "loop",
+    "duration_ms",
+    "frames"
+  ],
+  "title": "AnimationSheet",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

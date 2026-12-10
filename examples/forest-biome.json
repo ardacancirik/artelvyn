@@ -1,0 +1,17 @@
+{
+  "schema_version": "1.0.0",
+  "project_id": "medieval-strategy",
+  "asset_id": "forest-watch-road",
+  "name": "Forest watch road",
+  "kind": "biome-layout",
+  "description": "A connected moss-lined road with watchtowers placed off the walkable path",
+  "style_id": "forest-medieval",
+  "geometry": {"width": 24, "height": 16, "path_width": 3},
+  "terrain": {"asset_id": "forest-path-terrain", "revision": 1},
+  "props": [
+    {"source": {"asset_id": "watchtower", "revision": 1}, "artifact": "tower-se.png", "count": 2,
+     "area": "blocked", "spacing": 6}
+  ],
+  "generation": {"recipe": "compose-biome", "seed": 301},
+  "output": {"target": "godot", "destination": "generated"}
+}

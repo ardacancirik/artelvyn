@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Artelvyn</title>
+  <link rel="stylesheet" href="/studio/studio.css">
+  <script src="/studio/studio.js" defer></script>
+  <script src="/studio/batch.js" defer></script>
+</head>
+<body>
+  <div class="app-shell" id="workspace" inert hidden>
+    <aside class="sidebar" aria-label="Workspace">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">A</span><span>Artelvyn</span></div>
+      <label class="project-field" for="project-picker">Project
+        <select id="project-picker"></select>
+      </label>
+      <nav class="navigation" aria-label="Studio">
+        <button type="button" data-view="create" aria-current="page"><span aria-hidden="true">⊞</span> Create asset</button>
+        <button type="button" data-view="batch"><span aria-hidden="true">⇢</span> Batch workflows</button>
+        <button type="button" data-view="queue"><span aria-hidden="true">≡</span> Generation queue <small id="queue-badge" hidden></small></button>
+        <button type="button" data-view="library"><span aria-hidden="true">▤</span> Asset library</button>
+        <button type="button" data-view="references"><span aria-hidden="true">◇</span> References</button>
+        <button type="button" data-view="styles"><span aria-hidden="true">◈</span> Style profiles</button>
+      </nav>
+      <section class="runtime" aria-label="Runtime">
+        <p id="runtime-state"><span class="indicator"></span> Local studio</p>
+        <p class="muted" id="hardware-state">Reading GPU status</p>
+      </section>
+      <button class="connection" id="disconnect" type="button">Disconnect</button>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <div><p class="breadcrumb" id="project-label"></p><h1 id="view-title">Create asset</h1></div>
+        <div class="top-actions"><button id="refresh" type="button" class="secondary">Refresh</button></div>
+      </header>
+      <p id="global-status" class="status-message" role="status" hidden></p>
+
+      <section id="create-view" class="view" aria-labelledby="view-title">
+        <div class="create-grid">
+          <form class="panel composer" id="asset-form">
+            <div class="panel-heading"><h2>Asset setup</h2><div class="spec-file-actions">
+              <button class="secondary" type="button" id="open-spec-file">Load JSON</button>
+              <button class="secondary" type="button" id="save-spec-file">Save JSON</button>
+              <input hidden id="spec-file" type="file" accept="application/json,.json">
+            </div></div>
+            <div class="fields">
+              <label for="kind-field">Asset type<select id="kind-field" name="kind"></select></label>
+              <label for="workflow-field">Workflow<select id="workflow-field" name="workflow"></select></label>
+              <label for="name-field">Name<input id="name-field" name="name" required maxlength="160" placeholder="Forest watchtower"></label>
+              <label for="id-field">Asset ID<input id="id-field" name="asset_id" pattern="[a-z0-9]+(-[a-z0-9]+)*" maxlength="80" required placeholder="forest-watchtower"></label>
+              <label for="style-field">Style profile<select id="style-field" name="style_id"></select></label>
+              <label for="seed-field" id="seed-row">Seed<input id="seed-field" name="seed" type="number" min="0" max="4294967295" step="1" placeholder="Random"></label>
+              <label for="description-field" class="wide">Description<textarea id="description-field" name="description" rows="5" maxlength="8000" required placeholder="Describe the subject, view, and details to preserve."></textarea></label>
+              <label for="reference-field" class="wide" id="reference-row" hidden><span id="reference-label">Source image</span><select id="reference-field"></select></label>
+              <label for="mesh-resolution" id="mesh-resolution-row" hidden>Reconstruction resolution<select id="mesh-resolution"><option value="64">64</option><option value="96">96</option><option value="128" selected>128</option><option value="160">160</option></select></label>
+              <label for="mesh-size" id="mesh-size-row" hidden>Longest side (m)<input type="number" id="mesh-size" min="0.05" max="30" step="any" value="1"></label>
+              <label for="mesh-texture" id="mesh-texture-row" hidden>Surface color<select id="mesh-texture"><option value="">Vertex colors</option><option value="256">256 × 256 texture</option><option value="512">512 × 512 texture</option><option value="1024">1024 × 1024 texture</option></select></label>
+              <label for="mesh-budget" id="mesh-budget-row" hidden>Triangle budget<input type="number" id="mesh-budget" min="500" max="100000" step="1" placeholder="Original mesh"></label>
+              <label class="checkbox" id="mesh-cleanup-row" for="mesh-cleanup" hidden><input type="checkbox" id="mesh-cleanup"> Smooth uneven surfaces</label>
+              <label class="checkbox" id="mesh-source-row" for="mesh-source" hidden><input type="checkbox" id="mesh-source"> Include editable Blender scene</label>
+              <label for="target-field">Export target<select id="target-field" name="target"><option value="standard">Portable assets</option><option value="unity">Unity</option><option value="godot">Godot</option><option value="unreal">Unreal</option></select></label>
+              <label for="destination-field">Destination<select id="destination-field" name="destination"></select></label>
+              <label class="checkbox wide" id="editable-row" for="editable-field" hidden><input type="checkbox" id="editable-field"> Include editable OpenRaster</label>
+            </div>
+            <section id="animation-options" class="animation-options" aria-label="Animation options" hidden>
+              <label for="animation-search">Find approved revisions<input id="animation-search" type="search" maxlength="120" placeholder="Name or asset ID"></label>
+              <div id="animation-fields"></div>
+            </section>
+            <details class="advanced" id="spec-details">
+              <summary>Specification JSON</summary>
+              <label class="sr-only" for="spec-editor">Specification JSON</label><textarea id="spec-editor" spellcheck="false" rows="13"></textarea>
+              <button type="button" class="secondary" id="apply-json">Apply JSON to form</button>
+            </details>
+            <footer class="form-actions">
+              <button class="secondary" id="cancel-batch-edit" type="button" hidden>Cancel batch edit</button>
+              <button class="secondary" id="add-to-batch" type="button">Add to batch</button>
+              <button class="secondary" id="validate" type="button">Validate</button>
+              <button class="primary" id="submit" type="submit">Queue generation <span aria-hidden="true">→</span></button>
+            </footer>
+          </form>
+          <aside class="panel inspection" aria-labelledby="workflow-title">
+            <div class="panel-heading"><h2 id="workflow-title">Workflow</h2><small id="workflow-version"></small></div>
+            <ol id="workflow-steps" class="step-list"></ol>
+            <div id="style-preview" class="style-preview" hidden><h3>Style palette</h3><div id="swatches" class="palette"></div></div>
+            <div id="resolved-panel" class="resolved" hidden><h3>Validation result</h3><p id="resolved-summary"></p><details id="prompt-details" hidden><summary>Compiled prompt</summary><pre id="compiled-prompt"></pre></details></div>
+          </aside>
+        </div>
+      </section>
+
+      <section id="batch-view" class="view" aria-labelledby="view-title" hidden>
+        <div class="batch-toolbar">
+          <div class="batch-actions">
+            <button id="open-batch" class="secondary" type="button">Load batch JSON</button>
+            <button id="save-batch" class="secondary" type="button">Save batch JSON</button>
+            <input id="batch-file" type="file" accept="application/json,.json" hidden>
+          </div>
+          <div class="batch-actions">
+            <button id="new-batch-run" class="secondary" type="button" hidden>Prepare another run</button>
+            <button id="validate-batch" class="secondary" type="button">Validate batch</button>
+            <button id="submit-batch" class="primary" type="button">Queue batch</button>
+          </div>
+        </div>
+        <p id="batch-progress" class="batch-progress muted" role="status" hidden></p>
+        <div class="batch-grid">
+          <section class="panel" aria-labelledby="batch-map-title">
+            <div class="panel-heading"><h2 id="batch-map-title">Execution order</h2><button id="batch-add-asset" class="secondary" type="button">Add asset</button></div>
+            <p id="empty-batch" class="batch-empty muted">Add an asset or load a batch JSON file.</p>
+            <div id="batch-map" hidden>
+              <div id="batch-viewport" tabindex="0" aria-label="Batch execution stages"><div id="batch-stages"></div></div>
+              <canvas id="batch-edges" aria-hidden="true"></canvas>
+            </div>
+          </section>
+          <aside class="panel" aria-labelledby="batch-job-title" id="batch-inspector" hidden>
+            <div class="panel-heading"><h2 id="batch-job-title"></h2></div>
+            <div class="batch-job-details">
+              <p class="muted" id="batch-job-workflow"></p>
+              <fieldset class="batch-prerequisites"><legend>Runs after</legend><div id="batch-prerequisites"></div></fieldset>
+              <div class="batch-actions">
+                <button id="batch-edit-spec" class="secondary" type="button">Edit spec</button>
+                <button id="batch-remove-asset" class="secondary" type="button">Remove asset</button>
+                <button id="batch-open-job" class="secondary" type="button" hidden>View job</button>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <section id="queue-view" class="view" aria-labelledby="view-title" hidden>
+        <div class="queue-grid">
+          <div class="panel"><div class="panel-heading"><h2>Recent jobs</h2><span id="jobs-count" class="muted"></span></div><div id="jobs-list" class="stack"></div></div>
+          <div class="panel"><div class="panel-heading"><h2>Job activity</h2><button class="secondary" type="button" id="cancel-job" hidden>Cancel job</button></div><div id="job-info" class="stack"></div></div>
+        </div>
+      </section>
+
+      <section id="library-view" class="view" aria-labelledby="view-title" hidden>
+        <div class="library-tools"><label class="search" for="asset-search">Find assets <input type="search" id="asset-search" placeholder="Name or asset ID" maxlength="120"></label><span id="assets-count" class="muted"></span></div>
+        <div id="asset-cards" class="asset-cards"></div>
+      </section>
+
+      <section id="references-view" class="view" aria-labelledby="view-title" hidden>
+        <div class="reference-grid">
+          <form id="reference-form" class="panel" hidden>
+            <div class="panel-heading"><h2>Register an image</h2></div>
+            <div class="reference-fields">
+              <label for="reference-id">Reference ID<input id="reference-id" pattern="[a-z0-9]+(-[a-z0-9]+)*" required maxlength="80" placeholder="forest-color-study"></label>
+              <label for="reference-file">PNG or OpenRaster<input id="reference-file" type="file" accept="image/png,image/openraster,.png,.ora" required></label>
+              <label for="reference-rights">Usage rights<textarea id="reference-rights" rows="3" maxlength="1200" required placeholder="Original artwork or applicable license"></textarea></label>
+              <label class="checkbox" for="reference-commercial"><input id="reference-commercial" type="checkbox"> Commercial use reviewed</label>
+            </div>
+            <footer class="form-actions"><button class="primary" id="register-reference" type="submit">Register reference</button></footer>
+          </form>
+          <div class="panel"><div class="panel-heading"><h2>Registered references</h2><span class="muted" id="reference-count"></span></div><div class="reference-list" id="reference-list"></div></div>
+        </div>
+      </section>
+      <section id="styles-view" class="view" aria-labelledby="view-title" hidden>
+        <form id="style-form" class="panel composer">
+          <div class="panel-heading"><label for="style-profile-picker">Registered style<select id="style-profile-picker"></select></label></div>
+          <div class="reference-fields">
+            <label for="style-editor">Style profile JSON<textarea id="style-editor" class="code" rows="19" required spellcheck="false"></textarea></label>
+          </div>
+          <footer class="form-actions" id="style-actions" hidden>
+            <button class="secondary" type="button" id="new-style">New style</button>
+            <button class="secondary" type="button" id="next-style-version">Copy to next version</button>
+            <button class="primary" type="submit" id="save-style">Save version</button>
+          </footer>
+        </form>
+      </section>
+    </main>
+  </div>
+
+  <dialog class="connect-dialog" id="connect-dialog" aria-labelledby="connect-title">
+    <form id="connect-form">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">A</span><span>Artelvyn</span></div>
+      <h1 id="connect-title">Connect to the studio</h1>
+      <p id="connect-instructions">Paste the project token created with <code>artelvyn project grant</code>.</p>
+      <label id="access-token-row" for="access-token">Access token<input id="access-token" type="password" required autocomplete="off" spellcheck="false"></label>
+      <p id="desktop-welcome" hidden>Choose <strong>Project → Open Game Folder</strong> to start using Artelvyn.</p>
+      <p id="connect-error" class="status-message error" role="alert" hidden></p>
+      <button class="primary" id="connect-button" type="submit">Connect</button>
+    </form>
+  </dialog>
+
+  <dialog class="asset-dialog" id="asset-detail" aria-labelledby="asset-title">
+    <header class="panel-heading"><div><p id="asset-subtitle" class="breadcrumb"></p><h2 id="asset-title">Asset details</h2></div><button type="button" id="close-asset" class="secondary" aria-label="Close asset details">Close</button></header>
+    <div class="detail-grid">
+      <section class="asset-preview" aria-label="Preview">
+        <div class="preview-controls"><label for="artifact-picker">Preview<select id="artifact-picker"></select></label><button type="button" class="secondary" id="download-artifact">Download</button></div>
+        <label class="compare-control" id="compare-row" for="compare-picker" hidden>Compare with<select id="compare-picker"></select></label>
+        <div class="preview-frames"><div class="art-frame"><img id="detail-image" alt=""><div id="model-frame" hidden></div><p id="no-preview" class="muted" role="status" hidden>Preview unavailable</p></div><div class="art-frame" id="compare-frame" hidden><img id="compare-image" alt=""></div></div>
+        <div class="preview-controls model-controls" id="model-controls" hidden><label for="model-animation">Animation<select id="model-animation"></select></label><button type="button" id="model-play" class="secondary">Play</button></div>
+      </section>
+      <section class="review-panel" aria-label="Review and export">
+        <div id="artifact-status" role="status" class="status-message" hidden></div>
+        <h3>Quality checks</h3><ul class="findings" id="findings"></ul>
+        <details id="licenses-details"><summary>Model licenses</summary><ul class="findings" id="licenses"></ul></details>
+        <div id="review-controls"><label for="review-note">Review note</label><textarea id="review-note" maxlength="1200" rows="2"></textarea><div class="review-actions"><button type="button" class="secondary" id="reject-asset">Reject</button><button type="button" class="primary" id="approve-asset">Approve</button></div></div>
+        <div id="export-controls"><label for="export-destination">Export destination<select id="export-destination"></select></label><button type="button" class="secondary" id="plan-export">Plan export</button><pre id="export-plan" hidden></pre><button type="button" class="primary" id="apply-export" hidden>Apply export</button></div>
+      </section>
+    </div>
+  </dialog>
+</body>
+</html>

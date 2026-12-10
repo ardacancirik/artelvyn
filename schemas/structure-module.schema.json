@@ -1,0 +1,196 @@
+{
+  "$defs": {
+    "ModuleCollider": {
+      "additionalProperties": false,
+      "properties": {
+        "center_m": {
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Center M",
+          "type": "array"
+        },
+        "size_m": {
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "exclusiveMinimum": 0,
+              "maximum": 20,
+              "type": "number"
+            },
+            {
+              "exclusiveMinimum": 0,
+              "maximum": 20,
+              "type": "number"
+            },
+            {
+              "exclusiveMinimum": 0,
+              "maximum": 20,
+              "type": "number"
+            }
+          ],
+          "title": "Size M",
+          "type": "array"
+        }
+      },
+      "required": [
+        "center_m",
+        "size_m"
+      ],
+      "title": "ModuleCollider",
+      "type": "object"
+    },
+    "ModuleSocket": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "maxLength": 80,
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "title": "Name",
+          "type": "string"
+        },
+        "position_m": {
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Position M",
+          "type": "array"
+        },
+        "outward": {
+          "enum": [
+            "positive-x",
+            "negative-x",
+            "negative-z",
+            "positive-z"
+          ],
+          "title": "Outward",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "position_m",
+        "outward"
+      ],
+      "title": "ModuleSocket",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0",
+      "default": "1.0.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "form": {
+      "enum": [
+        "wall-section",
+        "wall-corner",
+        "gate-section",
+        "palisade-section",
+        "palisade-gate",
+        "cottage",
+        "longhouse",
+        "storehouse"
+      ],
+      "title": "Form",
+      "type": "string"
+    },
+    "grid_m": {
+      "exclusiveMinimum": 0,
+      "maximum": 20,
+      "title": "Grid M",
+      "type": "number"
+    },
+    "height_m": {
+      "exclusiveMinimum": 0,
+      "maximum": 20,
+      "title": "Height M",
+      "type": "number"
+    },
+    "coordinate_system": {
+      "const": "gltf-y-up-meters",
+      "default": "gltf-y-up-meters",
+      "title": "Coordinate System",
+      "type": "string"
+    },
+    "sockets": {
+      "items": {
+        "$ref": "#/$defs/ModuleSocket"
+      },
+      "maxItems": 2,
+      "minItems": 1,
+      "title": "Sockets",
+      "type": "array"
+    },
+    "collision": {
+      "items": {
+        "$ref": "#/$defs/ModuleCollider"
+      },
+      "maxItems": 8,
+      "minItems": 1,
+      "title": "Collision",
+      "type": "array"
+    },
+    "opening_m": {
+      "anyOf": [
+        {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "exclusiveMinimum": 0,
+              "maximum": 20,
+              "type": "number"
+            },
+            {
+              "exclusiveMinimum": 0,
+              "maximum": 20,
+              "type": "number"
+            }
+          ],
+          "type": "array"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Width and height of a building's doorway, centered on its door socket's axis",
+      "title": "Opening M"
+    }
+  },
+  "required": [
+    "form",
+    "grid_m",
+    "height_m",
+    "sockets",
+    "collision"
+  ],
+  "title": "StructureModule",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

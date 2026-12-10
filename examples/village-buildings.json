@@ -1,0 +1,32 @@
+{
+  "schema_version": "1.0.0",
+  "request_id": "7d3e9c21-5b1f-4a6e-9f2d-8c4b1a0e6d53",
+  "project_id": "medieval-strategy",
+  "items": [
+    {"spec": {"project_id": "medieval-strategy", "asset_id": "village-palisade", "name": "Timber palisade section",
+      "kind": "environment-prop", "description": "Sharpened upright logs with two back rails on a four-metre grid",
+      "style_id": "medieval", "family_id": "palisade", "faction": "human",
+      "geometry": {"form": "palisade-section", "height_m": 3.2, "footprint_m": 4, "directions": ["s", "se"]},
+      "generation": {"seed": 61}, "output": {"target": "godot"}}},
+    {"spec": {"project_id": "medieval-strategy", "asset_id": "village-palisade-gate", "name": "Timber palisade gate",
+      "kind": "environment-prop", "description": "Two gate posts and a beam over a traversable opening",
+      "style_id": "medieval", "family_id": "palisade", "faction": "human",
+      "geometry": {"form": "palisade-gate", "height_m": 3.2, "footprint_m": 4, "directions": ["s", "se"]},
+      "generation": {"seed": 62}, "output": {"target": "godot"}}},
+    {"spec": {"project_id": "medieval-strategy", "asset_id": "village-cottage", "name": "Thatched cottage",
+      "kind": "environment-prop", "description": "A timber-framed plaster cottage with a thatched gable roof, chimney and open door",
+      "style_id": "medieval", "family_id": "village", "faction": "human",
+      "geometry": {"form": "cottage", "height_m": 6, "footprint_m": 8, "directions": ["s", "se"]},
+      "generation": {"seed": 63}, "output": {"target": "godot"}}},
+    {"spec": {"project_id": "medieval-strategy", "asset_id": "village-longhouse", "name": "Longhouse",
+      "kind": "environment-prop", "description": "A long low hall with shuttered windows and a central door",
+      "style_id": "medieval", "family_id": "village", "faction": "human",
+      "geometry": {"form": "longhouse", "height_m": 6, "footprint_m": 8, "directions": ["s", "se"]},
+      "generation": {"seed": 64}, "output": {"target": "godot"}}},
+    {"spec": {"project_id": "medieval-strategy", "asset_id": "village-storehouse", "name": "Stone storehouse",
+      "kind": "environment-prop", "description": "A dressed-stone storehouse with a wide cart door and a shed roof",
+      "style_id": "medieval", "family_id": "village", "faction": "human",
+      "geometry": {"form": "storehouse", "height_m": 6, "footprint_m": 8, "directions": ["s", "se"]},
+      "generation": {"seed": 65}, "output": {"target": "godot"}}}
+  ]
+}

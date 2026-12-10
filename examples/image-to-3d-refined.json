@@ -1,0 +1,16 @@
+{
+  "schema_version": "1.0.0",
+  "kind": "image-to-3d",
+  "project_id": "medieval-strategy",
+  "asset_id": "copper-lantern-refined",
+  "name": "Refined copper lantern",
+  "description": "Reconstruct the lantern, reduce its triangle count, smooth uneven surfaces, and package an editable scene.",
+  "style_id": "medieval",
+  "reference_id": "lantern-cutout",
+  "resolution": 128,
+  "size_m": 0.45,
+  "texture_px": 512,
+  "triangle_budget": 4000,
+  "surface_cleanup": true,
+  "output": {"target": "standard", "destination": "generated", "editable": "blender"}
+}

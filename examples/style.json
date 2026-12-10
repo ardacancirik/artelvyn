@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0.0",
+  "project_id": "medieval-strategy",
+  "style_id": "medieval",
+  "version": "1.0.0",
+  "defaults": {
+    "direction": "Handcrafted 16-bit dark medieval fantasy",
+    "palette": ["#273950", "#416EAB", "#A8B5C2", "#D9BD79", "#74513A", "#30261E", "#57708C"],
+    "outline": "selective",
+    "shading": "Two or three compact shade ramps per material",
+    "lighting": "Soft light from the upper left"
+  },
+  "factions": {
+    "human": {"palette": ["#273950", "#416EAB", "#A8B5C2", "#D9BD79", "#74513A", "#30261E", "#57708C"]},
+    "orc": {"palette": ["#283D26", "#648844", "#A33F32", "#493027", "#85847B", "#201A18", "#E2C690", "#A4B76B"]},
+    "elf": {"palette": ["#193E35", "#43835D", "#8CBA72", "#DAC380", "#E5E6C9"]},
+    "dwarf": {"palette": ["#3C3431", "#8D512F", "#C18A45", "#B6A38B", "#6B3D29"]}
+  },
+  "categories": {
+    "watchtower": {"direction": "Low-poly medieval stone and timber, clearly separated structural elements"}
+  },
+  "locked_fields": ["palette"]
+}

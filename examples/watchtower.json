@@ -1,0 +1,13 @@
+{
+  "schema_version": "1.0.0",
+  "project_id": "medieval-strategy",
+  "asset_id": "watchtower",
+  "name": "Medieval watchtower",
+  "kind": "watchtower",
+  "description": "Low-poly stone watchtower with a timber guard gallery and a pitched roof",
+  "style_id": "medieval",
+  "faction": "human",
+  "geometry": {"footprint_m": 3.2, "height_m": 7.5, "levels": 2, "roof": "gable", "sprite_px": 96},
+  "generation": {"recipe": "blender-tower", "seed": 7},
+  "output": {"target": "standard", "destination": "generated"}
+}

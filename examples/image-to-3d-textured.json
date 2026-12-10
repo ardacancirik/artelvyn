@@ -1,0 +1,15 @@
+{
+  "schema_version": "1.0.0",
+  "kind": "image-to-3d",
+  "project_id": "medieval-strategy",
+  "asset_id": "copper-lantern-textured",
+  "name": "Textured copper lantern",
+  "description": "Reconstruct a lantern and bake its base color after reducing the triangle count.",
+  "style_id": "medieval",
+  "reference_id": "lantern-cutout",
+  "resolution": 128,
+  "size_m": 0.45,
+  "texture_px": 512,
+  "triangle_budget": 4000,
+  "output": {"target": "standard", "destination": "generated"}
+}

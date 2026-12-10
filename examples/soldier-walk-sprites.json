@@ -1,0 +1,17 @@
+{
+  "schema_version": "1.0.0",
+  "project_id": "medieval-strategy",
+  "asset_id": "armored-soldier-walk-sprites",
+  "name": "Armored soldier walk sprites",
+  "kind": "rig-sprite-animation",
+  "description": "Render one uniform sprite sheet from the approved Blender rig's walk cycle",
+  "style_id": "medieval",
+  "source": {"asset_id": "armored-soldier-rig", "revision": 1},
+  "clip": "walk",
+  "direction": "se",
+  "frame_count": 8,
+  "loop": true,
+  "markers": {"0": ["right-contact"], "4": ["left-contact"]},
+  "generation": {"recipe": "blender-sprite-clip", "seed": 42},
+  "output": {"target": "godot", "destination": "generated"}
+}

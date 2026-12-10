@@ -1,0 +1,23 @@
+{
+  "project_id": "medieval-strategy",
+  "asset_id": "ray-bank",
+  "name": "Ray banking animation",
+  "kind": "authored-rig-retarget",
+  "description": "Transfer the manta's turn to the ray's different joint names and proportions",
+  "style_id": "medieval",
+  "source_rig_id": "manta",
+  "target_rig_id": "ray",
+  "animation": 0,
+  "joint_map": {"thorax": "hull", "port-fin": "port-flipper", "starboard-fin": "starboard-flipper", "rudder": "aft-fin"},
+  "root_motion": {"joint": "thorax", "scale": 1.25},
+  "sample_fps": 30,
+  "direction": "se",
+  "sprite_px": 96,
+  "frame_count": 8,
+  "frame_padding": 1.35,
+  "loop": false,
+  "attachments": {"left-hand": {"joint": "port-flipper", "endpoint": "tail"}},
+  "markers": {"4": ["bank-peak"]},
+  "generation": {"recipe": "blender-authored-retarget", "seed": 42},
+  "output": {"target": "godot", "destination": "generated"}
+}

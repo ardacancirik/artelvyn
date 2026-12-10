@@ -1,0 +1,14 @@
+{
+  "schema_version": "1.0.0",
+  "project_id": "medieval-strategy",
+  "asset_id": "armored-soldier-rig",
+  "name": "Armored soldier rig",
+  "kind": "rigged-character",
+  "description": "A low-poly armored infantry character with an editable humanoid rig, idle and in-place walk",
+  "style_id": "medieval",
+  "faction": "human",
+  "geometry": {"height_m": 1.8, "build": "standard", "sprite_px": 96, "directions": ["s", "se", "e"], "clips": ["idle", "walk"],
+               "pose_guides": {"direction": "se", "frames_per_clip": 4, "canvas_px": 768}},
+  "generation": {"recipe": "blender-rig", "seed": 42},
+  "output": {"target": "standard", "destination": "generated"}
+}

@@ -1,0 +1,5 @@
+{
+  "schema_version": "1.0.0",
+  "project_id": "medieval-strategy",
+  "destinations": {"generated": "Assets/Artelvyn"}
+}

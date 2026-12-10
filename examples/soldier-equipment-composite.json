@@ -1,0 +1,16 @@
+{
+  "schema_version": "1.0.0",
+  "project_id": "medieval-strategy",
+  "asset_id": "human-soldier-equipped",
+  "name": "Equipped human soldier",
+  "kind": "sprite-composite",
+  "description": "Layer an approved cape behind the base sprite and an approved shield in front",
+  "style_id": "medieval",
+  "base": {"asset_id": "human-soldier-base", "revision": 1},
+  "direction": "e",
+  "layers": [
+    {"name": "cape", "source": {"asset_id": "human-cape", "revision": 1}, "offset_px": [-6, -6], "depth": "behind"},
+    {"name": "shield", "source": {"asset_id": "human-shield", "revision": 1}, "offset_px": [6, -16], "depth": "in-front"}
+  ],
+  "output": {"target": "standard", "editable": "openraster"}
+}

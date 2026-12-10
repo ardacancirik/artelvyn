@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0.0",
+  "request_id": "0677ec2b-d0ea-4d04-83e9-e79cd10bb364",
+  "project_id": "medieval-strategy",
+  "items": [
+    {"spec": {"project_id": "medieval-strategy", "asset_id": "forest-pine", "name": "Forest pine",
+              "kind": "environment-prop", "description": "A layered pine with a narrow exposed trunk", "style_id": "forest-medieval",
+              "geometry": {"form": "pine", "height_m": 4.0, "footprint_m": 2.0, "directions": ["se", "e"]},
+              "generation": {"recipe": "blender-prop", "seed": 21}}},
+    {"spec": {"project_id": "medieval-strategy", "asset_id": "forest-boulder", "name": "Mossy boulder",
+              "kind": "environment-prop", "description": "A faceted boulder with moss on its upper surfaces", "style_id": "forest-medieval",
+              "geometry": {"form": "boulder", "height_m": 0.8, "footprint_m": 1.6, "directions": ["se", "e"]},
+              "generation": {"recipe": "blender-prop", "seed": 24}}},
+    {"spec": {"project_id": "medieval-strategy", "asset_id": "forest-shrub", "name": "Woodland shrub",
+              "kind": "environment-prop", "description": "A broad, low cluster of contrasting leaves", "style_id": "forest-medieval",
+              "geometry": {"form": "shrub", "height_m": 0.7, "footprint_m": 1.2, "directions": ["se", "e"]},
+              "generation": {"recipe": "blender-prop", "seed": 29}}},
+    {"spec": {"project_id": "medieval-strategy", "asset_id": "forest-log", "name": "Fallen log",
+              "kind": "environment-prop", "description": "A weathered trunk with exposed rings and broken branches", "style_id": "forest-medieval",
+              "geometry": {"form": "fallen-log", "height_m": 0.5, "footprint_m": 3.2, "directions": ["se", "e"]},
+              "generation": {"recipe": "blender-prop", "seed": 32}}}
+  ]
+}

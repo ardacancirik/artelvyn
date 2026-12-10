@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0.0",
+  "request_id": "f5f825a0-1c63-41ec-8a93-2937ea200fb2",
+  "project_id": "medieval-strategy",
+  "items": [
+    {"spec": {"project_id": "medieval-strategy", "asset_id": "masonry-wall", "name": "Stone wall section",
+      "kind": "environment-prop", "description": "Dressed masonry with stone blocks on a four-metre grid",
+      "style_id": "medieval", "family_id": "masonry", "faction": "human",
+      "geometry": {"form": "wall-section", "height_m": 3.2, "footprint_m": 4, "directions": ["s", "se"]},
+      "generation": {"seed": 49}, "output": {"target": "godot"}}},
+    {"spec": {"project_id": "medieval-strategy", "asset_id": "masonry-corner", "name": "Stone wall corner",
+      "kind": "environment-prop", "description": "A right-angle connection between two wall sections",
+      "style_id": "medieval", "family_id": "masonry", "faction": "human",
+      "geometry": {"form": "wall-corner", "height_m": 3.2, "footprint_m": 4, "directions": ["s", "se"]},
+      "generation": {"seed": 50}, "output": {"target": "godot"}}},
+    {"spec": {"project_id": "medieval-strategy", "asset_id": "masonry-gate", "name": "Open stone gateway",
+      "kind": "environment-prop", "description": "An open gate with two stone piers and a traversable opening under the lintel",
+      "style_id": "medieval", "family_id": "masonry", "faction": "human",
+      "geometry": {"form": "gate-section", "height_m": 3.2, "footprint_m": 4, "directions": ["s", "se"]},
+      "generation": {"seed": 51}, "output": {"target": "godot"}}}
+  ]
+}

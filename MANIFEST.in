@@ -1,0 +1,11 @@
+include AGENTS.md CONTRIBUTING.md README.md SECURITY.md uv.lock
+include .gitignore .github/workflows/ci.yml .github/workflows/windows-package.yml
+graft docs
+graft examples
+graft integrations
+graft schemas
+graft scripts
+graft tests
+prune .validation
+prune .venv
+global-exclude *.pyc *.pyo *.token *.sqlite3* *.safetensors *.ckpt *.gguf

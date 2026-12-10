@@ -1,0 +1,17 @@
+{
+  "schema_version": "1.0.0",
+  "kind": "mesh-refine",
+  "project_id": "medieval-strategy",
+  "asset_id": "copper-lantern-game-ready",
+  "name": "Game-ready copper lantern",
+  "description": "Rebuild the reconstructed lantern as mirrored quads and bake its surface into a PBR texture set.",
+  "style_id": "medieval",
+  "source": {"asset_id": "copper-lantern-refined", "revision": 1},
+  "target_faces": 3000,
+  "symmetry": "x",
+  "preserve_sharp": true,
+  "sharp_angle_deg": 40,
+  "texture_px": 1024,
+  "bake_samples": 16,
+  "output": {"target": "godot", "destination": "generated"}
+}

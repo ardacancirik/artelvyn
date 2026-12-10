@@ -1,0 +1,173 @@
+{
+  "$defs": {
+    "ComparedSprite": {
+      "additionalProperties": false,
+      "properties": {
+        "manifest_digest": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Manifest Digest",
+          "type": "string"
+        },
+        "artifact_sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Artifact Sha256",
+          "type": "string"
+        },
+        "sprite": {
+          "$ref": "#/$defs/SpriteMetadata"
+        }
+      },
+      "required": [
+        "manifest_digest",
+        "artifact_sha256",
+        "sprite"
+      ],
+      "title": "ComparedSprite",
+      "type": "object"
+    },
+    "SpriteMetadata": {
+      "additionalProperties": false,
+      "properties": {
+        "width": {
+          "maximum": 4096,
+          "minimum": 1,
+          "title": "Width",
+          "type": "integer"
+        },
+        "height": {
+          "maximum": 4096,
+          "minimum": 1,
+          "title": "Height",
+          "type": "integer"
+        },
+        "pivot_x": {
+          "title": "Pivot X",
+          "type": "number"
+        },
+        "pivot_y": {
+          "title": "Pivot Y",
+          "type": "number"
+        },
+        "pixels_per_unit": {
+          "title": "Pixels Per Unit",
+          "type": "number"
+        },
+        "direction": {
+          "enum": [
+            "n",
+            "ne",
+            "e",
+            "se",
+            "s",
+            "sw",
+            "w",
+            "nw"
+          ],
+          "title": "Direction",
+          "type": "string"
+        }
+      },
+      "required": [
+        "width",
+        "height",
+        "pivot_x",
+        "pivot_y",
+        "pixels_per_unit",
+        "direction"
+      ],
+      "title": "SpriteMetadata",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "reference": {
+      "$ref": "#/$defs/ComparedSprite"
+    },
+    "candidate": {
+      "$ref": "#/$defs/ComparedSprite"
+    },
+    "canvas_matches": {
+      "title": "Canvas Matches",
+      "type": "boolean"
+    },
+    "facing_matches": {
+      "title": "Facing Matches",
+      "type": "boolean"
+    },
+    "pixels_per_unit_match": {
+      "title": "Pixels Per Unit Match",
+      "type": "boolean"
+    },
+    "pivot_delta_px": {
+      "maxItems": 2,
+      "minItems": 2,
+      "prefixItems": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "number"
+        }
+      ],
+      "title": "Pivot Delta Px",
+      "type": "array"
+    },
+    "exact_rgba": {
+      "title": "Exact Rgba",
+      "type": "boolean"
+    },
+    "silhouette_iou": {
+      "anyOf": [
+        {
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Silhouette Iou"
+    },
+    "shared_opaque_pixels": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Shared Opaque Pixels"
+    },
+    "color_match_on_shared_pixels": {
+      "anyOf": [
+        {
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Color Match On Shared Pixels"
+    }
+  },
+  "required": [
+    "reference",
+    "candidate",
+    "canvas_matches",
+    "facing_matches",
+    "pixels_per_unit_match",
+    "pivot_delta_px",
+    "exact_rgba"
+  ],
+  "title": "SpriteComparison",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

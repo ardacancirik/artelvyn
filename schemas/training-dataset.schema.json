@@ -1,0 +1,146 @@
+{
+  "$defs": {
+    "DatasetGeometry": {
+      "additionalProperties": false,
+      "properties": {
+        "image_px": {
+          "default": 512,
+          "enum": [
+            256,
+            512,
+            768,
+            1024
+          ],
+          "title": "Image Px",
+          "type": "integer"
+        },
+        "matte": {
+          "default": "#202020",
+          "pattern": "^#[a-fA-F0-9]{6}$",
+          "title": "Matte",
+          "type": "string"
+        },
+        "pixel_art": {
+          "default": true,
+          "title": "Pixel Art",
+          "type": "boolean"
+        },
+        "repeats": {
+          "default": 1,
+          "maximum": 100,
+          "minimum": 1,
+          "title": "Repeats",
+          "type": "integer"
+        }
+      },
+      "title": "DatasetGeometry",
+      "type": "object"
+    },
+    "DatasetSample": {
+      "additionalProperties": false,
+      "properties": {
+        "image": {
+          "title": "Image",
+          "type": "string"
+        },
+        "caption": {
+          "title": "Caption",
+          "type": "string"
+        },
+        "sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Sha256",
+          "type": "string"
+        },
+        "source_sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Source Sha256",
+          "type": "string"
+        },
+        "source_manifest": {
+          "anyOf": [
+            {
+              "pattern": "^[a-f0-9]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Source Manifest"
+        },
+        "source_reference_id": {
+          "anyOf": [
+            {
+              "maxLength": 80,
+              "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Source Reference Id"
+        },
+        "training_rights": {
+          "title": "Training Rights",
+          "type": "string"
+        },
+        "training_rights_confirmed": {
+          "const": true,
+          "default": true,
+          "title": "Training Rights Confirmed",
+          "type": "boolean"
+        },
+        "split": {
+          "enum": [
+            "train",
+            "validation"
+          ],
+          "title": "Split",
+          "type": "string"
+        }
+      },
+      "required": [
+        "image",
+        "caption",
+        "sha256",
+        "source_sha256",
+        "training_rights",
+        "split"
+      ],
+      "title": "DatasetSample",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0",
+      "default": "1.0.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "geometry": {
+      "$ref": "#/$defs/DatasetGeometry"
+    },
+    "samples": {
+      "items": {
+        "$ref": "#/$defs/DatasetSample"
+      },
+      "maxItems": 256,
+      "minItems": 1,
+      "title": "Samples",
+      "type": "array"
+    }
+  },
+  "required": [
+    "geometry",
+    "samples"
+  ],
+  "title": "DatasetManifest",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

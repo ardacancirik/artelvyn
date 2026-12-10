@@ -1,0 +1,39 @@
+name: Package Artelvyn for Windows
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: windows-2025
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: latest-known
+          require-checksums: true
+          python-version: '3.12'
+      - name: Build and test the Windows installer
+        shell: pwsh
+        run: |
+          $work = Join-Path $env:RUNNER_TEMP 'Artelvyn'
+          $release = ./scripts/Build-WindowsInstaller.ps1 -WorkDirectory $work -ValidationInstaller | ConvertFrom-Json
+          ./scripts/Test-WindowsInstaller.ps1 -WorkDirectory $work -Installer $release.validation_setup
+      - name: Build the Python release files
+        run: uv build
+      - name: Upload verified artifacts
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: artelvyn-windows-x64
+          path: |
+            dist/windows/*-setup.exe
+            dist/windows/*-setup.exe.sha256
+            dist/*.whl
+            dist/*.tar.gz
+          if-no-files-found: error
