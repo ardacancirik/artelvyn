@@ -161,3 +161,38 @@ def test_painted_sprite_is_composed_from_pixel_keys(tmp_path):
         update={"legend": {**cast.geometry.legend, "o": "#010203"}})})
     with pytest.raises(Exception, match="legend color"):
         studio.submit(JobSubmission(request_id=uuid4(), spec=off_palette))
+
+
+def test_unoutlined_layers_and_instant_preview(tmp_path):
+    from fastapi.testclient import TestClient
+
+    from artelvyn.api import create_app, create_grant
+    from artelvyn.domain import PaintedGeometry
+    from artelvyn.painting import paint_frame
+
+    geometry = PaintedGeometry.model_validate({
+        "width": 12, "height": 12, "pivot": [6, 11], "legend": {"a": "#3A2152", "o": "#120B1A", "s": "#24133A"},
+        "outline": "o", "layers": [{"name": "shadow", "x": 0, "y": 10, "rows": ["ssssssssssss"], "outlined": False},
+                                   {"name": "body", "x": 4, "y": 4, "rows": ["aaaa"] * 4},
+                                   {"name": "spark", "x": 10, "y": 1, "rows": ["a"], "outlined": False}],
+        "frames": [{"layers": [{"layer": "shadow"}, {"layer": "body"}, {"layer": "spark"}]}]})
+    image = paint_frame(geometry, 0)
+    assert image.getpixel((3, 5))[:3] == (0x12, 0x0B, 0x1A)  # the figure is outlined
+    assert image.getpixel((10, 1))[:3] == (0x3A, 0x21, 0x52) and image.getpixel((10, 0))[3] == 0  # the spark is not
+    assert image.getpixel((0, 10))[:3] == (0x24, 0x13, 0x3A)  # the shadow stays behind, unoutlined
+    assert "outlined" not in geometry.layers[1].model_dump() and geometry.layers[0].model_dump()["outlined"] is False
+
+    game = tmp_path / "game"
+    game.mkdir()
+    (game / "project.godot").write_text("config_version=5\n", encoding="utf-8")
+    studio = Studio(tmp_path / "home")
+    studio.register_project(game, ProjectConfig(project_id="medieval-strategy", destinations={"generated": "generated"}))
+    studio.add_style(STYLE)
+    token = create_grant(studio, "medieval-strategy", {"generate"})
+    client = TestClient(create_app(studio, "admin"))
+    body = {"spec": json.loads((EXAMPLES / "hooded-mage-idle.json").read_text()), "frames": "all", "scale": 2}
+    response = client.post("/v1/painted/preview", json=body, headers={"Authorization": f"Bearer {token}"})
+    assert response.status_code == 200 and response.headers["content-type"] == "image/png"
+    with Image.open(BytesIO(response.content)) as preview:
+        frames = len(body["spec"]["geometry"]["frames"])
+        assert preview.size == ((72 + 2) * frames * 2 - 4, 144)

@@ -32,7 +32,7 @@ artelvyn = "artelvyn.cli:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-artelvyn = ["resources/*.py", "resources/*.txt", "web/*.html", "web/*.css", "web/*.js", "web/vendor-licenses/*.txt"]
+artelvyn = ["guides/*.md", "resources/*.py", "resources/*.txt", "web/*.html", "web/*.css", "web/*.js", "web/vendor-licenses/*.txt"]
 
 [tool.pytest.ini_options]
 pythonpath = ["src"]

@@ -514,6 +514,16 @@ class PixelLayer(Record):
     y: Annotated[int, Field(ge=-256, le=256)] = 0
     rows: tuple[PixelRow, ...] = Field(min_length=1, max_length=256, description=(
         "Top-to-bottom rows of equal length. Each character is a legend key, or '.' for transparent."))
+    outlined: bool = Field(default=True, description=(
+        "False keeps the layer out of the outline: ground shadows, wisps and loose sparks. Such layers placed before "
+        "the first outlined layer draw behind the outlined figure, the rest in front."))
+
+    @model_serializer(mode="wrap")
+    def omit_default_outline(self, handler):
+        data = handler(self)
+        if self.outlined:
+            data.pop("outlined", None)
+        return data
 
     @model_validator(mode="after")
     def rectangular(self) -> PixelLayer:
@@ -718,6 +728,13 @@ class SoundSpec(AssetSpecBase):
     """A game sound effect performed by SoundCraft's built-in instruments and effects, then measured and normalized."""
     kind: Literal["sound-effect"]
     geometry: SoundGeometry
+
+
+class PaintedPreviewRequest(Record):
+    spec: PaintedSpriteSpec
+    frames: Literal["first", "all"] = "all"
+    scale: Annotated[int, Field(ge=1, le=12)] = 4
+    background: Color | None = Field(default="#000000", description="None keeps transparency")
 
 
 class DatasetReference(Record):

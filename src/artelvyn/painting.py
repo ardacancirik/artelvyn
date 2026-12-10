@@ -28,24 +28,35 @@ def _outline(image: Image.Image, color: tuple[int, int, int]) -> Image.Image:
     return result
 
 
-def paint_frame(geometry: PaintedGeometry, index: int) -> Image.Image:
-    layers = {layer.name: layer for layer in geometry.layers}
-    colors = {key: (*rgb(value), 255) for key, value in geometry.legend.items()}
-    image = Image.new("RGBA", (geometry.width, geometry.height))
+def _draw(image: Image.Image, geometry: PaintedGeometry, placement, colors) -> None:
+    layer = next(item for item in geometry.layers if item.name == placement.layer)
     pixels = image.load()
-    for placement in geometry.frames[index].layers:
-        layer = layers[placement.layer]
-        for row_index, row in enumerate(layer.rows):
-            y = layer.y + placement.dy + row_index
-            if not 0 <= y < geometry.height:
-                continue
-            for column, key in enumerate(row):
-                x = layer.x + placement.dx + column
-                if key != "." and 0 <= x < geometry.width:
-                    pixels[x, y] = colors[placement.swap.get(key, key)]
+    for row_index, row in enumerate(layer.rows):
+        y = layer.y + placement.dy + row_index
+        if not 0 <= y < geometry.height:
+            continue
+        for column, key in enumerate(row):
+            x = layer.x + placement.dx + column
+            if key != "." and 0 <= x < geometry.width:
+                pixels[x, y] = colors[placement.swap.get(key, key)]
+
+
+def paint_frame(geometry: PaintedGeometry, index: int) -> Image.Image:
+    """Compose one frame: unoutlined layers behind, the outlined figure with its outline, then unoutlined layers in front."""
+    outlined = {layer.name for layer in geometry.layers if layer.outlined}
+    colors = {key: (*rgb(value), 255) for key, value in geometry.legend.items()}
+    placements = geometry.frames[index].layers
+    first = next((i for i, placement in enumerate(placements) if placement.layer in outlined), len(placements))
+    size = (geometry.width, geometry.height)
+    behind, figure, front = Image.new("RGBA", size), Image.new("RGBA", size), Image.new("RGBA", size)
+    for i, placement in enumerate(placements):
+        target = figure if placement.layer in outlined else behind if i < first else front
+        _draw(target, geometry, placement, colors)
     if geometry.outline is not None:
-        image = _outline(image, rgb(geometry.legend[geometry.outline]))
-    return image
+        figure = _outline(figure, rgb(geometry.legend[geometry.outline]))
+    behind.alpha_composite(figure)
+    behind.alpha_composite(front)
+    return behind
 
 
 def assemble_clip(cels, durations, events, pivot, pixels_per_unit, direction, loop) -> EffectClip:
@@ -70,6 +81,19 @@ def assemble_clip(cels, durations, events, pivot, pixels_per_unit, direction, lo
     sheet = AnimationSheet(width=atlas.width, height=atlas.height, cel=metadata, loop=loop, duration_ms=start,
                            frames=tuple(entries))
     return EffectClip(sheet, atlas, tuple(cels), tuple(pngs))
+
+
+def preview_strip(geometry: PaintedGeometry, every: bool, scale: int, background: str | None) -> bytes:
+    """Frames side by side, enlarged with square pixels, for an agent or a person to look at while painting."""
+    indexes = range(len(geometry.frames)) if every else range(1)
+    gap = 2
+    width = len(indexes) * (geometry.width + gap) - gap
+    scale = max(1, min(scale, 2048 // max(width, geometry.height)))
+    fill = (*rgb(background), 255) if background else (0, 0, 0, 0)
+    canvas = Image.new("RGBA", (width, geometry.height), fill)
+    for slot, index in enumerate(indexes):
+        canvas.alpha_composite(paint_frame(geometry, index), (slot * (geometry.width + gap), 0))
+    return png_bytes(canvas.resize((width * scale, geometry.height * scale), Image.Resampling.NEAREST))
 
 
 def paint_frames(spec: PaintedSpriteSpec, check: Callable[[], None]) -> EffectClip:

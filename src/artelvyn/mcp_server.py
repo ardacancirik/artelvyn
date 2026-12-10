@@ -6,7 +6,7 @@ from uuid import UUID
 
 from .client import ArtelvynClient
 from .domain import (
-    ApplyExportRequest, AssetKind, AssetManifest, AssetSearch, AssetSpec, BatchReceipt, BatchSubmission, BatchValidation, Capabilities, Digest,
+    ApplyExportRequest, PaintedPreviewRequest, PaintedSpriteSpec, AssetKind, AssetManifest, AssetSearch, AssetSpec, BatchReceipt, BatchSubmission, BatchValidation, Capabilities, Digest,
     ExportPlanReceipt, ExportReceipt, ExportRequest, Hardware, JobStatus, JointMapSuggestion, JobSubmission, LibraryItem, LibraryLimit,
     ManifestReceipt, ModelReadiness, RegisteredReference, RegisteredRig, ResolvedSpec, ReviewFilter, ReviewReceipt, ReviewRequest,
     RevisionNumber, Slug, SpriteComparison, SpriteComparisonRequest, StyleProfile, Version, Workflow,
@@ -59,6 +59,21 @@ def build_server(home: Path, port: int, project_id: str, token: str):
         every parameter's range. Commands that touch files, plug-ins or scripts are not listed and are refused."""
         params = {"contains": contains} if contains else None
         return call("GET", f"/v1/artcraft/{app}/commands", params=params)
+
+    @server.tool()
+    def pixel_art_guide() -> str:
+        """Read the checklist for painting pixel-art characters with painted-sprite specs: silhouette, light, tones,
+        faces, held items, outlines and animation. Read it before painting a character."""
+        return (Path(__file__).with_name("guides") / "pixel_art.md").read_text(encoding="utf-8")
+
+    @server.tool(structured_output=False)
+    def preview_painted_sprite(spec: PaintedSpriteSpec, frames: Literal["first", "all"] = "all", scale: int = 4,
+                               background: str | None = "#000000"):
+        """Render a painted-sprite spec at once, without a job, enlarged with square pixels. Use it after every change
+        to see the sprite as a player will, then fix shapes, tones and outlines before submit_job."""
+        assert_project(spec)
+        body = PaintedPreviewRequest(spec=spec, frames=frames, scale=scale, background=background)
+        return Image(data=call("POST", "/v1/painted/preview", body, raw=True), format="png")
 
     @server.tool()
     def list_available_workflows() -> list[Workflow]:

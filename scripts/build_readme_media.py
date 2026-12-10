@@ -133,8 +133,17 @@ def mcp_build(show, specs, port=18771):
                 listed = await client.call_tool("list_artcraft_commands", {"app": app, "contains": needle})
                 assert not listed.isError and listed.structuredContent["result"], listed
                 print(f"MCP list_artcraft_commands {app}: {len(listed.structuredContent['result'])} {needle} entries")
+            if any(spec.kind == "painted-sprite" for spec in specs):
+                guide = await client.call_tool("pixel_art_guide", {})
+                assert not guide.isError and "silhouette" in guide.content[0].text
+                print("MCP pixel_art_guide: read")
             for spec in specs:
                 body = spec.model_dump(mode="json")
+                if spec.kind == "painted-sprite":
+                    # Look at the painted frames before submitting, as an agent iterating on pixel art does.
+                    preview = await client.call_tool("preview_painted_sprite", {"spec": body, "frames": "all"})
+                    assert not preview.isError and preview.content[0].type == "image", preview
+                    print(f"MCP preview_painted_sprite {spec.asset_id}: image returned")
                 checked = await client.call_tool("validate_asset_specification", {"spec": body})
                 assert not checked.isError, checked
                 job = await client.call_tool("submit_job", {"spec": body, "request_id": str(uuid4())})
@@ -204,8 +213,11 @@ def painted_scene(show):
     # Scene timeline at native resolution, scaled up whole so pixels stay square.
     painted = json.loads((EXAMPLES / "hooded-mage-cast.json").read_text())["geometry"]
     release = next(i for i, frame in enumerate(painted["frames"]) if "release-spell" in frame.get("events", ()))
-    thrown = next(p for p in painted["frames"][release]["layers"] if p["layer"] == "orb")
-    origin = (48 + thrown.get("dx", 0), 32 + thrown.get("dy", 0))
+    thrown = next(p for p in painted["frames"][release]["layers"] if p["layer"].startswith("orb-") and p["layer"] != "orb-arm")
+    orb_layer = next(layer for layer in painted["layers"] if layer["name"] == thrown["layer"])
+    body = [(layer_x, layer_y) for layer_y, row in enumerate(orb_layer["rows"]) for layer_x, key in enumerate(row) if key == "G"]
+    origin = (orb_layer["x"] + sum(x for x, _ in body) / len(body) + thrown.get("dx", 0),
+              orb_layer["y"] + sum(y for _, y in body) / len(body) + thrown.get("dy", 0))
     bolt = json.loads((EXAMPLES / "void-bolt.json").read_text())["geometry"]
     core = (bolt["sprite_px"] * 0.7, bolt["sprite_px"] * 0.5)
     width, height, x0 = 240, 72, 4

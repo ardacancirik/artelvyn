@@ -237,7 +237,9 @@ The README's hooded mage is a `painted-sprite`: pure 2D pixel art with no model 
 1. `legend`: one printable character per palette color. `.` is transparent.
 2. `layers`: named pixel grids, one string per row, placed at `x` and `y`.
 3. `frames`: each lists layers back to front, with `dx`/`dy` offsets and `swap` recolors such as a crystal that flares, plus timing and events like `release-spell`.
-4. `outline`: an optional legend key drawn around every frame's silhouette.
+4. `outline`: an optional legend key drawn around the figure. Layers with `"outlined": false`, such as ground shadows, wisps and sparks, stay soft: those placed before the first outlined layer draw behind the figure, the rest in front.
+
+Agents should call `pixel_art_guide` first: it covers silhouette, light direction, hue-shifted tones, faces, held items, dithering and animation timing. While painting, `preview_painted_sprite` renders the spec at once, without a job, so the agent can look at the sprite and fix it before `submit_job`.
 
 Every legend color must be in the style palette. [scripts/paint_hooded_mage.py](../scripts/paint_hooded_mage.py) shows how the example was authored. An agent can also write the rows directly.
 

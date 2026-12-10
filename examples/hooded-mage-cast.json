@@ -7,105 +7,119 @@
  "description": "The hooded mage charges its orb and hurls it east",
  "style_id": "arcane",
  "geometry": {
-  "width": 64,
-  "height": 64,
+  "width": 72,
+  "height": 72,
   "pivot": [
-   31,
-   61
+   36,
+   66
   ],
   "pixels_per_unit": 32,
-  "direction": "se",
+  "direction": "s",
   "legend": {
    "o": "#120B1A",
-   "r": "#24133A",
-   "R": "#3A2152",
-   "Q": "#4E2C6E",
-   "t": "#5B2D86",
-   "T": "#8A4FC0",
-   "U": "#B57BE8",
-   "e": "#FFD34D",
-   "S": "#B9AFC4",
-   "w": "#3F2C22",
-   "W": "#5E4433",
-   "C": "#D69BFF",
+   "d": "#170C24",
+   "r": "#221333",
+   "R": "#2F1A48",
+   "Q": "#40245F",
+   "t": "#7A2DB5",
+   "T": "#A24DE0",
+   "U": "#C77DFF",
+   "C": "#E09CFF",
    "X": "#F2E1FF",
-   "g": "#1C3D30",
-   "G": "#2A9E6A",
-   "h": "#46E89A",
-   "H": "#B8FFD9"
+   "e": "#FFD34D",
+   "f": "#57372A",
+   "F": "#7A4E3C",
+   "k": "#9A6A50",
+   "w": "#33241C",
+   "W": "#5E4433",
+   "V": "#7A5A40",
+   "g": "#0F2A22",
+   "G": "#1C3D30",
+   "n": "#2A9E6A",
+   "N": "#46E89A",
+   "H": "#B8FFD9",
+   "s": "#1A1622",
+   "S": "#26212F"
   },
   "outline": "o",
   "layers": [
    {
-    "name": "shadow",
-    "x": 14,
-    "y": 59,
+    "name": "ground",
+    "x": 10,
+    "y": 64,
     "rows": [
-     ".......rrrrrrrrrrrrrrrrrrrrr.......",
-     "..rrrrrrrrooooooooooooooorrrrrrrr..",
-     "rrrrrrooooooooooooooooooooooorrrrrr",
-     "..rrrrrrrrooooooooooooooorrrrrrrr..",
-     ".......rrrrrrrrrrrrrrrrrrrrr......."
-    ]
+     "..............SSSSSSSSSSSSSSSSSSSSSSSSS..............",
+     "......SSSSSSSSSsssssssssssssssssssssssSSSSSSSSS......",
+     "S..SSSSSSsssssssssssssssssssssssssssssssssssSSSSSS..S",
+     "..SSSSSsssssssssssssssssssssssssssssssssssssssSSSSS..",
+     "...SSSSSSsssssssssssssssssssssssssssssssssssSSSSSS...",
+     "....S.SSSSSSSSSsssssssssssssssssssssssSSSSSSSSSS.....",
+     "..............SSSSSSSSSSSSSSSSSSSSSSSSS.............."
+    ],
+    "outlined": false
    },
    {
     "name": "body",
-    "x": 16,
-    "y": 8,
+    "x": 21,
+    "y": 10,
     "rows": [
-     "...................R...........",
-     ".................QRR...........",
-     "................QQRRR..........",
-     "...............QQRRRr..........",
-     "..............QQQRRRr..........",
-     ".............QQQQRRRRr.........",
-     "..........QQQQQQQRRRRr.........",
-     "........QQQQQQQQRRRRRrR........",
-     "........QQQQQQRQRRRRRRr........",
-     ".......QQQQQQQQRRRRRRRr........",
-     ".......QQQQQQTTTTRRRRRrR.......",
-     "......QQQQQQTooooTRRRRRr.......",
-     "......QQQQQTooooooTRRRRrR......",
-     "......QQQQTooooooooTRRRrR......",
-     "......QQQTTooooooooTTRRrR......",
-     "......QQQTooooooooooTRRrR......",
-     "......QQQTooeeooeeooTRRRr......",
-     "......QQQTooooooooooTRRRr......",
-     "......QQQTooooooooooTRRRr......",
-     "......QQQTooooooooooTRRRr......",
-     ".......QQQTrrrrrrrrTRRRRr......",
-     ".......QQQQrrrrrrrrRRRRR.......",
-     "......QQQQQrrrrrrrrRRRRRR......",
-     "......QQQQQQQooooRRRRRRRR......",
-     ".....QQQQQQQRRRRRRRRRRRRRR.....",
-     ".....QQQQQQQRRRRRRRRRRRRRR.....",
-     "....QQQQQQQRRRRRRRRRRRRRRRR....",
-     "...QQQQQQQRRRRRRRRRRRRRRRRRR...",
-     "..TTTTTTTQRRRRRRRRRRRRRRRRRR...",
-     "..QrrrrrrrrrrrrrrrrrrrrrrrrrR..",
-     "....QQQQQQQRTtttttrRRRRRrrr....",
-     "....QQQQQQRRTtttttrRRRRRrrr....",
-     "....QQQQQQRRTtttttrRRRRRrrr....",
-     "...RQQQttttttttettttttttrrrr...",
-     "...RQQQQQQRRTtttttrRRRRRrrrr...",
-     "...RQQQQQQRRTtttttrRRRRRrrrr...",
-     "...QQQQQrQRRTttUttrRRrRRrrrr...",
-     "...QQQQQrQRRTtTtTtrRRrRRrrrr...",
-     "...QQQQQrQRRTtttttrRRrRRrrrr...",
-     "..RQQQQQrRRRTtttttrRRRrRRrrrr..",
-     "..RQQQQrQRRTtttttttrRRrRRrrrr..",
-     "..RQQQQrQRRTtttUtttrRRrRRrrrr..",
-     "..QQQQQrQRRTttTtTttrRRrRRrrrr..",
-     "..QQQQQrQRRTtttttttrRRRrRrrrr..",
-     ".RQQQQQrQRRTtttttttrRRRrRrrrrr.",
-     ".RQQQQQrQRRTtttttttrRRRrRrrrrr.",
-     ".RQQQQQrQRRTtttUtttrRRRrRrrrrr.",
-     ".RQQQQrQRRRTttTtTttrRRRrRRrrrr.",
-     ".QQQQQrQRRRTtttttttrRRRRrRrrrr.",
-     "RQQQQQrQRRRTtttttttrRRRRrRrrrrr",
-     "TTTTTTTTTTTTTTTtttttttttttttttt",
+     "................T..............",
+     "...............QR..............",
+     "..............QQRR.............",
+     "..............QQRR.............",
+     ".............QQQRRR............",
+     ".........QQQRQQQRRRRR..........",
+     "........QQQQQQQQRRRRRR.........",
+     ".......QQQQQQQRRRRRRRrr........",
+     "......QQQQQQQQQRRRRRrrrr.......",
+     "......QQQQQQQTTTTTRrrrrrr......",
+     "......QQQQQTTtttttTTrrrrr......",
+     ".....QQQQQTTttooottTTrrrr......",
+     ".....QQQQTTtoooooootTTrrrr.....",
+     ".....QQQQTtoooooooootTrrrr.....",
+     ".....QQQTTtdddddddddtTTrrr.....",
+     ".....QQQTtodddddddddotTrrr.....",
+     ".....QQQTtoofffffffootTrrr.....",
+     ".....QQQTtoffefffeffotTrrr.....",
+     ".....QQQTtoffFFkFFffotTrrr.....",
+     "......QQTtoffFFkFFffotTrrr.....",
+     "......QQQTofffFFFfffoTrrrr.....",
+     "......QQQTtodffFffdotTrrr......",
+     "......QQQQToofFfFfooTrrrr......",
+     "......QQQQQTodfffdoTrrrrr......",
+     ".....QQQQQQQRtoootRRrrrrrr.....",
+     ".....QQQQQRRRRRRRRRRRrrrrr.....",
+     "....QQQQQQRRRRRRRRRRRRrrrrr....",
+     "...QQQQQQRRRRRRRRRRRRRrrrrrr...",
+     "...QQQQQQRRRRRRRRRRRRRRrrrrr...",
+     "..QQQQQQRRRRRRRRRRRRRRRrrrrrr..",
+     ".TTTTTTTTTTTTttttttttttttttttt.",
+     ".tttUtttUtttUtttttUtttUtttUttt.",
+     "......QQQQRtTQQQQQttrrdrr......",
+     "......QQQQRtTQUQUQttRrrrr......",
+     ".....QQQQQttTQQUQQtttrrrrr.....",
+     ".....QQQQQttTUQUQUtttdrrdr.....",
+     ".....QQQQQtTQQQUQQQttrrrrr.....",
+     ".....QQQQQtTQQTQTQQttrrrrr.....",
+     "....QQQrQRtTQQQQQQQttrrdddd....",
+     "....QQQrQrtTQQQQQQQttrrrddd....",
+     "....QQQrQQtTQQUQUQQttrrrddd....",
+     "....QQrQQRtTQQQUQQQttrdrrddd...",
+     "...QQQrQQttTQUQUQUQtttrrrddd...",
+     "...QQQrQQttTQQQUQQQtttrrrddd...",
+     "...QQQdQQttTQQTQTQQtttrrdddd...",
+     "..QQQrQQQttTQQQQQQQtttrrrrddd..",
+     "..QQQrQQRttTQQQQQQQtttrrrrddd..",
+     "..QQQdQQQtTQQQUQUQQQttrdrrddd..",
+     "..QQQrQQrtTQQQQUQQQQttrrrrddd..",
+     ".QQQQrQQQtTQQUQUQUQQttrrrrdddd.",
+     ".QQQdQQQttTQQQQUQQQQtttrrdrddd.",
+     ".QQQrQQQttTQQQTQTQQQtttrrrrddd.",
+     ".QQQrQQRttTQQQQQQQQQtttrrrrddd.",
+     "TTTTTTTTTTTTTTttttttttttttttttt",
      "ttttttttttttttttttttttttttttttt",
-     "........oooo......oooo........."
+     "......rrrrdd.......rrrrdd......",
+     "......dddddd.......dddddd......"
     ]
    },
    {
@@ -113,106 +127,183 @@
     "x": 11,
     "y": 1,
     "rows": [
-     "..C............",
-     "..CC...........",
-     ".CXC...........",
-     ".CXCC..........",
-     "WCCCCw.........",
-     "wCCT.w.........",
-     "w.CT.w.........",
-     ".wC.w..........",
-     ".wC.w..........",
-     ".wwww..........",
-     "..ww...........",
-     "..ww...........",
-     "..Ww...........",
-     "..Ww...........",
-     "..Ww...........",
-     "..Ww...........",
-     "..Ww...........",
-     "..Ww...........",
-     "..Ww...........",
-     "..Ww...........",
-     "..Ww...........",
-     "..Ww...........",
-     "..Ww...........",
-     "..Ww...........",
-     "..Ww...........",
-     "..Ww...........",
-     "..Ww...........",
-     "..Ww...........",
-     "..Ww...........",
-     "..Www..........",
-     "..Ww...........",
-     "..Ww...........",
-     "..Ww.....Q.....",
-     "..Ww....QQQQ...",
-     "..Ww...QQQQQRRR",
-     "..Ww...QQQQQRRR",
-     "..Ww..QQQQQRRRR",
-     "..Ww.UQQQQQRRR.",
-     "..WwQUQQQQQRRR.",
-     "..WwUQQQQQQRRR.",
-     "..WQUQQQQQRRRR.",
-     "..WQUQQQQQRRRR.",
-     "..WQUQQQQQRRRR.",
-     "..WUQQQQQQRRR..",
-     "..TTTTTTTTTTT..",
-     "..ttttttttttt..",
-     "SSSSSUttttttt..",
-     "SQSQSS.........",
-     "SSSSSS.........",
-     "QQQQQQ.........",
-     "..Ww...........",
-     ".wWw...........",
-     "..Ww...........",
-     "..Ww...........",
-     "..Ww...........",
-     "..Ww...........",
-     "..Ww...........",
-     "..Ww...........",
-     "..Ww...........",
-     "..Ww...........",
-     "..Ww..........."
+     "......C.............",
+     ".....CCT............",
+     "...w.CXT.w..........",
+     "..w.CXCTT.w.........",
+     ".w..CXCTT..w........",
+     ".w.CCCCTTT.w........",
+     ".w..CCCTt..w........",
+     "..w.CCCTT.w.........",
+     "..w..CCt..w.........",
+     "...W.CCT.W..........",
+     "...W..C..W..........",
+     "....W.C.W...........",
+     ".....WwW............",
+     ".....wVW............",
+     ".....wwW............",
+     ".....wwW............",
+     ".....wwW............",
+     "......VWw...........",
+     "......VWw...........",
+     ".....VWw..W.........",
+     ".....Vww..w.........",
+     ".....Vww.w..........",
+     ".....Vww............",
+     "....wVW.............",
+     "....wVW.............",
+     "....wVW.............",
+     "....wwW.............",
+     "...wwW..............",
+     "...wwW..............",
+     "....VWw.............",
+     "....VWw.............",
+     "....VWw.............",
+     "....Vww.............",
+     "W...Vww.............",
+     ".w..Vww.............",
+     "..wwVW..............",
+     "...wVW........Q.....",
+     "...wVW.......QQQQ...",
+     "...wwW......QQQQQRRR",
+     "....wwW....QQQQQRRRd",
+     "....wwW...TQQQQQRRrd",
+     ".....VWw.QTQQQQRRRrd",
+     ".....VWw.TQQQQQRRRrd",
+     ".....VWwQTQQQQRRRRrd",
+     ".....VwwQTQQQQRRRRr.",
+     ".....VwwTQQQQRRRRrd.",
+     ".....VwQTQQQQRRRRrd.",
+     ".....wVQTQQQRRRRRrd.",
+     ".....wVTQQQQRRRRRrd.",
+     ".....wTTTTTTTTTTTTd.",
+     ".....wtttttttttttt..",
+     "....kkkkdddddddddt..",
+     "....FFFFF...........",
+     "....FfFfF...........",
+     "....ffffw...........",
+     "......VWw...........",
+     "......Vww...........",
+     "......Vwww..........",
+     "......Vww...........",
+     "....wVW.............",
+     "....wVW.............",
+     "....wVW.............",
+     "....wwW.............",
+     "....wwW.............",
+     "....wwW.............",
+     ".....VWw............"
     ]
+   },
+   {
+    "name": "wisps-a",
+    "x": 9,
+    "y": 0,
+    "rows": [
+     "...........t.....",
+     "..U..............",
+     "..............U..",
+     ".U...............",
+     ".................",
+     ".................",
+     "...............U.",
+     ".................",
+     "t................",
+     ".................",
+     "................t",
+     ".................",
+     "...t............."
+    ],
+    "outlined": false
+   },
+   {
+    "name": "wisps-b",
+    "x": 9,
+    "y": 0,
+    "rows": [
+     "...U..............",
+     "............t.....",
+     "U.................",
+     "...............U..",
+     "..................",
+     "..................",
+     "..t...............",
+     ".................t",
+     "..............U...",
+     "..................",
+     ".t................"
+    ],
+    "outlined": false
    },
    {
     "name": "orb-arm",
-    "x": 37,
-    "y": 33,
+    "x": 45,
+    "y": 37,
     "rows": [
-     ".....r.........",
-     "RRRRRrr........",
-     "RRRRRRrr.......",
-     ".QRRRRrrr......",
-     ".RQRRRRrrr.....",
-     "..QRRRRrSrr...S",
-     "..RQRRRRSSSSSSS",
-     "...QRRRRQQQQQQQ",
-     "...RQRRRRTTttt.",
-     "...RQRRTTttttt.",
-     "....RQTtttttttt",
-     "....RQRttttttr.",
-     ".....RRtttt....",
-     ".....R..t......"
+     "R.................",
+     "RRRRRr............",
+     "dRRRRrr...........",
+     "dRQRRRrr..........",
+     "dRQRRRrrr.........",
+     ".dRQRRRrrFr.....FF",
+     ".dRQRRRrrkkkkkkkk.",
+     ".d.RQRRRrFFFFFFFF.",
+     ".d.RQRRRrffffffff.",
+     ".d.RRQRRrrTTtt....",
+     ".d..RQRRTTtttt....",
+     "..d.RRTTttttttt...",
+     "..d.RTtttttttttt..",
+     "..d..Rttttttttr...",
+     ".....R.tttt.......",
+     "........t........."
     ]
    },
    {
-    "name": "orb",
-    "x": 43,
-    "y": 26,
+    "name": "orb-a",
+    "x": 51,
+    "y": 25,
     "rows": [
-     "........h..",
-     "h..........",
-     "....ggg....",
-     "..ghhhGgg..",
-     "..hHHhhGg..",
-     ".ghHhhhGGgh",
-     ".ghhhhhGGg.",
-     ".gGhhhGGGg.",
-     "..gGGGGGg..",
-     "..ggGGGgg..",
-     "....ggg...."
+     "......g.g.U..",
+     "..g.....gg...",
+     "...gg....g...",
+     ".U.g...gg....",
+     "....g..g..g..",
+     "....ggggg....",
+     "Ng.ggggggg.g.",
+     "..ggnGGNggg..",
+     ".ggnGGGGGgggN",
+     "gggGGHGGGGgg.",
+     "gggGGGGGGGgg.",
+     ".ggGGGGGNGggg",
+     ".gggNGGGGgggg",
+     "..gggGGGggg..",
+     "...ggggggg.N.",
+     "..g.ggggg....",
+     "........g...."
+    ]
+   },
+   {
+    "name": "orb-b",
+    "x": 51,
+    "y": 25,
+    "rows": [
+     ".......g.g...",
+     ".gU......gg..",
+     "..g..g....gU.",
+     "..g.g...gg...",
+     "...g....g..g.",
+     "....ggggg...N",
+     ".g.ggggggg.g.",
+     "..ggnNGGggg..",
+     "NggnGGGGGggg.",
+     ".ggGGGGHGGggg",
+     ".ggGGGGGGGggg",
+     "gggGNGGGGGgg.",
+     "ggggGGGGNggg.",
+     "..gggGGGggg..",
+     ".N.ggggggg...",
+     "....ggggg.g..",
+     "....g........"
     ]
    }
   ],
@@ -221,7 +312,7 @@
     "duration_ms": 120,
     "layers": [
      {
-      "layer": "shadow"
+      "layer": "ground"
      },
      {
       "layer": "body"
@@ -230,10 +321,13 @@
       "layer": "staff"
      },
      {
+      "layer": "wisps-a"
+     },
+     {
       "layer": "orb-arm"
      },
      {
-      "layer": "orb"
+      "layer": "orb-a"
      }
     ]
    },
@@ -241,7 +335,7 @@
     "duration_ms": 100,
     "layers": [
      {
-      "layer": "shadow"
+      "layer": "ground"
      },
      {
       "layer": "body"
@@ -250,11 +344,14 @@
       "layer": "staff"
      },
      {
+      "layer": "wisps-b"
+     },
+     {
       "layer": "orb-arm",
       "dy": -1
      },
      {
-      "layer": "orb",
+      "layer": "orb-b",
       "dy": -3
      }
     ]
@@ -263,7 +360,7 @@
     "duration_ms": 100,
     "layers": [
      {
-      "layer": "shadow"
+      "layer": "ground"
      },
      {
       "layer": "body"
@@ -272,20 +369,24 @@
       "layer": "staff",
       "swap": {
        "C": "X",
-       "T": "C"
+       "T": "C",
+       "t": "T"
       }
+     },
+     {
+      "layer": "wisps-a"
      },
      {
       "layer": "orb-arm",
       "dy": -2
      },
      {
-      "layer": "orb",
+      "layer": "orb-a",
       "dy": -5,
       "swap": {
        "g": "G",
-       "G": "h",
-       "h": "H"
+       "G": "n",
+       "n": "N"
       }
      }
     ]
@@ -294,7 +395,7 @@
     "duration_ms": 120,
     "layers": [
      {
-      "layer": "shadow"
+      "layer": "ground"
      },
      {
       "layer": "body"
@@ -303,20 +404,24 @@
       "layer": "staff",
       "swap": {
        "C": "X",
-       "T": "C"
+       "T": "C",
+       "t": "T"
       }
+     },
+     {
+      "layer": "wisps-b"
      },
      {
       "layer": "orb-arm",
       "dy": -2
      },
      {
-      "layer": "orb",
+      "layer": "orb-b",
       "dy": -5,
       "swap": {
        "g": "G",
-       "G": "h",
-       "h": "H"
+       "G": "n",
+       "n": "N"
       }
      }
     ]
@@ -325,7 +430,7 @@
     "duration_ms": 70,
     "layers": [
      {
-      "layer": "shadow"
+      "layer": "ground"
      },
      {
       "layer": "body"
@@ -334,8 +439,12 @@
       "layer": "staff",
       "swap": {
        "C": "X",
-       "T": "C"
+       "T": "C",
+       "t": "T"
       }
+     },
+     {
+      "layer": "wisps-a"
      },
      {
       "layer": "orb-arm",
@@ -343,13 +452,13 @@
       "dy": -1
      },
      {
-      "layer": "orb",
+      "layer": "orb-a",
       "dx": 4,
       "dy": -3,
       "swap": {
        "g": "G",
-       "G": "h",
-       "h": "H"
+       "G": "n",
+       "n": "N"
       }
      }
     ]
@@ -358,7 +467,7 @@
     "duration_ms": 70,
     "layers": [
      {
-      "layer": "shadow"
+      "layer": "ground"
      },
      {
       "layer": "body"
@@ -367,21 +476,25 @@
       "layer": "staff",
       "swap": {
        "C": "X",
-       "T": "C"
+       "T": "C",
+       "t": "T"
       }
+     },
+     {
+      "layer": "wisps-b"
      },
      {
       "layer": "orb-arm",
       "dx": 2
      },
      {
-      "layer": "orb",
+      "layer": "orb-b",
       "dx": 8,
       "dy": -1,
       "swap": {
        "g": "G",
-       "G": "h",
-       "h": "H"
+       "G": "n",
+       "n": "N"
       }
      }
     ],
@@ -393,13 +506,16 @@
     "duration_ms": 100,
     "layers": [
      {
-      "layer": "shadow"
+      "layer": "ground"
      },
      {
       "layer": "body"
      },
      {
       "layer": "staff"
+     },
+     {
+      "layer": "wisps-a"
      },
      {
       "layer": "orb-arm",
@@ -411,13 +527,16 @@
     "duration_ms": 120,
     "layers": [
      {
-      "layer": "shadow"
+      "layer": "ground"
      },
      {
       "layer": "body"
      },
      {
       "layer": "staff"
+     },
+     {
+      "layer": "wisps-b"
      },
      {
       "layer": "orb-arm",
@@ -429,13 +548,16 @@
     "duration_ms": 160,
     "layers": [
      {
-      "layer": "shadow"
+      "layer": "ground"
      },
      {
       "layer": "body"
      },
      {
       "layer": "staff"
+     },
+     {
+      "layer": "wisps-a"
      },
      {
       "layer": "orb-arm"
@@ -446,7 +568,7 @@
     "duration_ms": 180,
     "layers": [
      {
-      "layer": "shadow"
+      "layer": "ground"
      },
      {
       "layer": "body"
@@ -455,14 +577,18 @@
       "layer": "staff"
      },
      {
+      "layer": "wisps-b"
+     },
+     {
       "layer": "orb-arm"
      },
      {
-      "layer": "orb",
+      "layer": "orb-b",
       "swap": {
        "G": "g",
-       "h": "g",
-       "H": "G"
+       "n": "g",
+       "N": "n",
+       "H": "N"
       }
      }
     ]

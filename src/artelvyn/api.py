@@ -17,7 +17,7 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
 from .config import ARTCRAFT_APPS, find_artcraft, find_blender
 from .domain import (
-    ApplyExportRequest, AssetKind, AssetManifest, AssetSearch, AssetSpec, BatchReceipt, BatchSubmission, BatchValidation, Capabilities, Digest,
+    ApplyExportRequest, PaintedPreviewRequest, AssetKind, AssetManifest, AssetSearch, AssetSpec, BatchReceipt, BatchSubmission, BatchValidation, Capabilities, Digest,
     ExportPlanReceipt, ExportReceipt, ExportRequest, Hardware, JobEvent, JobStatus, JobSubmission, LibraryItem, LibraryLimit,
     JointMapSuggestion, ManifestReceipt, ModelReadiness, ProjectConfig, RegisteredReference, RegisteredRig, RemoteClaim, RemoteCompletion,
     RemoteFailure, RemoteLease, ResolvedSpec, ReviewFilter, ReviewReceipt, ReviewRequest,
@@ -281,6 +281,14 @@ def create_app(studio: Studio, admin_token: str, *, clock: Callable[[], float] =
     def validate(spec: AssetSpec, auth: Actor) -> ResolvedSpec:
         auth.require("generate", spec.project_id)
         return studio.resolve(spec)
+
+    @app.post("/v1/painted/preview")
+    def painted_preview(request: PaintedPreviewRequest, auth: Actor) -> Response:
+        auth.require("generate", request.spec.project_id)
+        studio.resolve(request.spec)
+        from .painting import preview_strip
+        return Response(preview_strip(request.spec.geometry, request.frames == "all", request.scale, request.background),
+                        media_type="image/png")
 
     @app.post("/v1/prompts/compile")
     def compile_asset_prompt(spec: AssetSpec, auth: Actor) -> ResolvedSpec:

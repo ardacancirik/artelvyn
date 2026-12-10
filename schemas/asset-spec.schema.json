@@ -3987,6 +3987,12 @@
           "minItems": 1,
           "title": "Rows",
           "type": "array"
+        },
+        "outlined": {
+          "default": true,
+          "description": "False keeps the layer out of the outline: ground shadows, wisps and loose sparks. Such layers placed before the first outlined layer draw behind the outlined figure, the rest in front.",
+          "title": "Outlined",
+          "type": "boolean"
         }
       },
       "required": [
